@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schematica — CAD для схематик Minecraft</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <header id="topbar">
+    <button id="toggleLeft" class="icon" title="Сховати/показати ліву панель ([)">◧</button>
+    <div class="logo">▦ Schematica</div>
+    <button data-act="new" title="Новий проект">Новий</button>
+    <button data-act="open" title="Відкрити: проект .json, схематику .nbt/.schem/.litematic, модель .stl/.obj, ескіз .dxf">Відкрити…</button>
+    <button data-act="save" title="Зберегти проект (.json)">Зберегти</button>
+    <div class="dropdown">
+      <button>Експорт ▾</button>
+      <div class="menu">
+        <button data-act="exp-nbt">Create / ванільна схематика (.nbt)</button>
+        <button data-act="exp-nbt-air">.nbt з повітрям (очищає область)</button>
+        <button data-act="exp-schem">WorldEdit / Sponge (.schem)</button>
+        <button data-act="exp-mcf">Команди (.mcfunction)</button>
+        <button data-act="exp-mat">Список матеріалів (.txt)</button>
+        <button data-act="exp-png">Знімок екрану (.png)</button>
+      </div>
+    </div>
+    <span class="sep"></span>
+    <button data-act="undo" title="Ctrl+Z">↶</button>
+    <button data-act="redo" title="Ctrl+Y">↷</button>
+    <span class="sep"></span>
+    <button data-act="view-iso">Ізо</button>
+    <button data-act="view-top">Зверху</button>
+    <button data-act="view-front">Спереду</button>
+    <button data-act="view-side">Збоку</button>
+    <button data-act="frame" title="Показати все (F)">⤢ Все</button>
+    <span class="grow"></span>
+    <label class="exp-scope"><input type="checkbox" id="expSel"> експорт лише виділення</label>
+    <button id="togglePreview" title="Показати/сховати попередній перегляд фігури (H)">👁 Перегляд</button>
+    <button id="toggleRight" class="icon" title="Сховати/показати праву панель (])">◨</button>
+    <input type="file" id="fileInput" hidden>
+  </header>
+
+  <aside id="left">
+    <h3>Інструменти</h3>
+    <div id="tools"></div>
+    <h3>Блок</h3>
+    <div id="curBlock"><span class="swatch"></span><input id="blockId" spellcheck="false"></div>
+    <input id="blockSearch" placeholder="Пошук блоку…">
+    <div id="palette"></div>
+  </aside>
+
+  <main id="viewport"></main>
+  <div id="splitter" title="Потягніть, щоб змінити ширину панелі. Подвійний клік — стандартна ширина"></div>
+
+  <aside id="right">
+    <nav id="tabs"></nav>
+    <div id="panels"></div>
+  </aside>
+
+  <footer id="status">
+    <span id="stCursor">—</span>
+    <span id="stCount">0 блоків</span>
+    <span id="stSel"></span>
+    <span class="grow"></span>
+    <span id="stMsg"></span>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

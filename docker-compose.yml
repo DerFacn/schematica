@@ -1,0 +1,42 @@
+# Schematica — static web app. Default: tiny BusyBox web server.
+#   docker compose up -d --build
+# Optional nginx variant (instead of the default one):
+#   docker compose --profile nginx up -d --build schematica-nginx
+# Port on the host: SCHEMATICA_PORT in .env (default 24817).
+
+services:
+  schematica:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: schematica:latest
+    container_name: schematica
+    restart: unless-stopped
+    ports:
+      - "${SCHEMATICA_PORT:-24817}:24817"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:24817/"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
+  schematica-nginx:
+    profiles: ["nginx"]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.nginx
+    image: schematica-nginx:latest
+    container_name: schematica-nginx
+    restart: unless-stopped
+    ports:
+      - "${SCHEMATICA_PORT:-24817}:24817"
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:24817/"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
