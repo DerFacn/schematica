@@ -11,10 +11,28 @@ export const boxSize = b => [b.max[0] - b.min[0] + 1, b.max[1] - b.min[1] + 1, b
 /** `id` may be a block id string or a pattern function (x,y,z) -> id */
 const idFn = id => typeof id === 'function' ? id : () => id;
 
-/** blocks inside a selection; a selection may carry `mask` (Set of keys) = only those blocks */
+/** the boxes of a selection: several areas (Ctrl+select) are kept in `parts`, min/max is their bounding box */
+export const partsOf = box => box.parts || [box];
+/** blocks inside a selection; a selection may carry `mask` (Set of keys) = only those blocks, or `parts` = several boxes */
 export function blocksIn(grid, box) {
+  if (box && box.parts) {
+    const seen = new Set(), out = [];
+    for (const p of box.parts) for (const b of grid.list(p)) { const k = key(b[0], b[1], b[2]); if (!seen.has(k)) { seen.add(k); out.push(b); } }
+    return out;
+  }
   const l = grid.list(box);
   return box && box.mask ? l.filter(b => box.mask.has(key(b[0], b[1], b[2]))) : l;
+}
+/** add a box to a selection (Ctrl+select): boxes stay separate areas; a block-mask selection grows by the blocks in the box */
+export function addToSelection(grid, sel, box) {
+  if (!sel) return box;
+  if (sel.mask) {
+    const list = [...sel.mask].map(unkeyLocal);
+    for (const b of grid.list(box)) list.push(b.slice(0, 3));
+    return maskSelection(list) || sel;
+  }
+  const parts = [...partsOf(sel).map(p => ({ min: p.min.slice(), max: p.max.slice() })), { min: box.min.slice(), max: box.max.slice() }];
+  return { min: [0, 1, 2].map(i => Math.min(...parts.map(p => p.min[i]))), max: [0, 1, 2].map(i => Math.max(...parts.map(p => p.max[i]))), parts };
 }
 export function boxFromKeys(keys, unkeyFn) {
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
@@ -74,10 +92,11 @@ export function applyPositions(grid, pos, mode, id, label) {
   grid.commit(label);
 }
 
-export function fillBox(grid, box, id, label = 'Заповнити') {
+export function fillBox(grid, sel, id, label = 'Заповнити') {
   const f = idFn(id);
   grid.begin();
-  for (let x = box.min[0]; x <= box.max[0]; x++) for (let y = box.min[1]; y <= box.max[1]; y++) for (let z = box.min[2]; z <= box.max[2]; z++) grid.set(x, y, z, f(x, y, z));
+  for (const box of partsOf(sel))
+    for (let x = box.min[0]; x <= box.max[0]; x++) for (let y = box.min[1]; y <= box.max[1]; y++) for (let z = box.min[2]; z <= box.max[2]; z++) grid.set(x, y, z, f(x, y, z));
   grid.commit(label);
 }
 
@@ -104,8 +123,15 @@ export function replaceInBox(grid, box, from, to, surfaceOnly = false) {
  *       '3d' => closed volumes.  floorClosed: the bottom face of the region counts as a wall
  * (so an arch / dome standing on the ground still gets filled). Returns number of filled blocks.
  */
-export function fillEnclosed(grid, box, axis, floorClosed, id, label = 'Заливка контуру') {
+export function fillEnclosed(grid, sel, axis, floorClosed, id, label = 'Заливка контуру') {
   const f = idFn(id);
+  grid.begin();
+  let count = 0;
+  for (const p of partsOf(sel)) count += fillEnclosedOne(grid, { min: p.min, max: p.max }, axis, floorClosed, f);
+  grid.commit(label);
+  return count;
+}
+function fillEnclosedOne(grid, box, axis, floorClosed, f) {
   const [sx, sy, sz] = boxSize(box);
   const n = sx * sy * sz;
   if (n > 40e6) throw new Error('Область завелика для заливки');
@@ -137,14 +163,12 @@ export function fillEnclosed(grid, box, axis, floorClosed, id, label = 'Зали
     }
   }
   let count = 0;
-  grid.begin();
   for (let x = 0; x < sx; x++) for (let y = 0; y < sy; y++) for (let z = 0; z < sz; z++) {
     const i = idx(x, y, z);
     if (solid[i] || outside[i]) continue;
     const X = x + box.min[0], Y = y + box.min[1], Z = z + box.min[2];
     grid.set(X, Y, Z, f(X, Y, Z)); count++;
   }
-  grid.commit(label);
   return count;
 }
 
@@ -184,10 +208,11 @@ export function bucketFill(grid, seed, plane, bounds, floorClosed, id, recolor =
 }
 
 /** walls: 4 side walls (no floor/ceiling); frame: 12 edges; shellBox: all 6 faces */
-export function boxOutline(grid, box, id, kind) {
+export function boxOutline(grid, sel, id, kind) {
   const f = idFn(id);
-  const [x0, y0, z0] = box.min, [x1, y1, z1] = box.max;
   grid.begin();
+  for (const box of partsOf(sel)) {
+  const [x0, y0, z0] = box.min, [x1, y1, z1] = box.max;
   for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) {
     const ex = x === x0 || x === x1, ey = y === y0 || y === y1, ez = z === z0 || z === z1;
     let on = false;
@@ -196,20 +221,24 @@ export function boxOutline(grid, box, id, kind) {
     else on = ex || ey || ez;
     if (on) grid.set(x, y, z, f(x, y, z));
   }
+  }
   grid.commit(kind === 'walls' ? 'Стіни' : kind === 'frame' ? 'Каркас' : 'Коробка');
 }
 
 /** Hollow existing blocks inside box keeping a shell of t blocks */
-export function hollow(grid, box, t, thick) {
+export function hollow(grid, sel, t, thick) {
+  grid.begin();
+  for (const box of partsOf(sel)) hollowOne(grid, sel.parts ? box : sel, t, thick);
+  grid.commit('Порожнина (shell)');
+}
+function hollowOne(grid, box, t, thick) {
   const [sx, sy, sz] = boxSize(box).map(v => v + 2);
   const vol = new Uint8Array(sx * sy * sz);
   const idx = (x, y, z) => ((x - box.min[0] + 1) * sy + (y - box.min[1] + 1)) * sz + (z - box.min[2] + 1);
   const blocks = blocksIn(grid, box);
   for (const [x, y, z] of blocks) vol[idx(x, y, z)] = 1;
   const sh = shellVolume(vol, sx, sy, sz, t, thick);
-  grid.begin();
   for (const [x, y, z] of blocks) if (!sh[idx(x, y, z)]) grid.set(x, y, z, null);
-  grid.commit('Порожнина (shell)');
 }
 
 /* ---------------- block state rotation ---------------- */
@@ -254,7 +283,11 @@ export function transformBox(grid, box, fn, copy, label) {
 
 export function moveBox(grid, box, d, copy) {
   const placed = transformBox(grid, box, ([x, y, z, id]) => [x + d[0], y + d[1], z + d[2], id], copy, copy ? 'Копіювати зі зсувом' : 'Перемістити');
-  return remask(box, { min: box.min.map((v, i) => v + d[i]), max: box.max.map((v, i) => v + d[i]) }, placed, copy);
+  const shift = b => ({ min: b.min.map((v, i) => v + d[i]), max: b.max.map((v, i) => v + d[i]) });
+  const moved = shift(box);
+  if (box.parts) moved.parts = copy ? [...box.parts, ...box.parts.map(shift)] : box.parts.map(shift);
+  if (box.parts && copy) { moved.min = [0, 1, 2].map(i => Math.min(box.min[i], moved.min[i])); moved.max = [0, 1, 2].map(i => Math.max(box.max[i], moved.max[i])); }
+  return remask(box, moved, placed, copy);
 }
 
 /** Rotate around axis by 90°*times, anchored at box min corner. */

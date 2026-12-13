@@ -212,6 +212,22 @@ export class Renderer {
       mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.renderOrder = 3;
       this.selMask = mesh; this.scene.add(mesh);
     }
+    // several areas (Ctrl+select): one outline + light fill per area
+    if (!this.selParts) { this.selParts = new THREE.Group(); this.scene.add(this.selParts); }
+    this.selParts.clear();
+    if (box && box.parts) {
+      this.selBox.visible = this.selFill.visible = false;
+      for (const p of box.parts) {
+        const sx = p.max[0] - p.min[0] + 1, sy = p.max[1] - p.min[1] + 1, sz = p.max[2] - p.min[2] + 1;
+        for (const o of [new THREE.LineSegments(this.selBox.geometry, this.selBox.material), new THREE.Mesh(this.selFill.geometry, this.selFill.material)]) {
+          o.scale.set(sx + 0.04, sy + 0.04, sz + 0.04);
+          o.position.set(p.min[0] + sx / 2, p.min[1] + sy / 2, p.min[2] + sz / 2);
+          this.selParts.add(o);
+        }
+      }
+      this.selFill.material.opacity = 0.08;
+      return;
+    }
     if (!box) { this.selBox.visible = this.selFill.visible = false; return; }
     this.selFill.material.opacity = box.mask ? 0.0 : 0.08;
     const sx = box.max[0] - box.min[0] + 1, sy = box.max[1] - box.min[1] + 1, sz = box.max[2] - box.min[2] + 1;

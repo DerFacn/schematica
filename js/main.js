@@ -44,7 +44,8 @@ async function guardA(fn) { try { return await fn(); } catch (e) { console.error
 
 function updateStatus() {
   $('#stCount').textContent = `${grid.count.toLocaleString('uk')} блоків`;
-  if (state.sel) { const s = O.boxSize(state.sel); $('#stSel').textContent = `Виділення ${s.join('×')} (${state.sel.min.join(',')} → ${state.sel.max.join(',')})`; }
+  if (state.sel?.parts) $('#stSel').textContent = `Виділено областей: ${state.sel.parts.length}`;
+  else if (state.sel) { const s = O.boxSize(state.sel); $('#stSel').textContent = `Виділення ${s.join('×')} (${state.sel.min.join(',')} → ${state.sel.max.join(',')})`; }
   else $('#stSel').textContent = '';
 }
 
@@ -66,9 +67,9 @@ function setTool(t) {
   renderToolOpts();
   document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (t === 'point') msg('Клікніть у сцені — позиція (мін. кут) запишеться в активну фігуру');
-  if (t === 'select') msg('Клік — перший кут, другий клік — протилежний кут');
+  if (t === 'select') msg('Клік — перший кут, другий клік — протилежний кут. Ctrl+клік — додати ще одну область');
   if (t === 'line') msg('Клік — початок, другий клік — кінець лінії');
-  if (t === 'move') msg('Клік по блоку — виділити всю фігуру (Shift — додати, Alt — лише блоки того ж типу). Далі стрілки ←↑→↓ і PgUp/PgDn (Shift = ×5)');
+  if (t === 'move') msg('Клік по блоку — виділити всю фігуру (Shift або Ctrl — додати, Alt — лише блоки того ж типу). Далі стрілки ←↑→↓ і PgUp/PgDn (Shift = ×5)');
   if (t === 'fill') msg('Клік у порожнє місце всередині контуру — заливка (площина у вкладці "Заповнення"). Shift+клік по блоку — перефарбувати область');
 }
 /** options under the tool list: brush size for paint/erase, paint fill modes */
@@ -421,7 +422,7 @@ const panelCurve = genPanel('curve', 'Криві',
   const num = id => parseFloat($('#' + id).value) || 0;
   $('#selAll').onclick = () => { const b = grid.bounds(); if (b) setSel(b); };
   $('#selNone').onclick = () => setSel(null);
-  $('#selInvertMask').onclick = need(() => setSel(O.maskSelection(grid.list({ min: state.sel.min, max: state.sel.max }))));
+  $('#selInvertMask').onclick = need(() => setSel(O.maskSelection(O.blocksIn(grid, state.sel.mask ? { min: state.sel.min, max: state.sel.max } : state.sel))));
   $('#selNudge').append(nudgePad((ax, d) => moveSel(ax, d), 'Рух виділеного'));
   $('#opFill').onclick = need(() => O.fillBox(grid, state.sel, blk()));
   $('#opClear').onclick = need(() => O.clearBox(grid, state.sel));
@@ -434,12 +435,12 @@ const panelCurve = genPanel('curve', 'Криві',
   $('#opCut').onclick = need(() => { copySel(); O.clearBox(grid, state.sel, 'Вирізати'); });
   $('#opPaste').onclick = () => pasteAt(state.sel ? state.sel.min : [0, 0, 0]);
   $('#opMove').onclick = need(() => setSel(O.moveBox(grid, state.sel, [num('mvx'), num('mvy'), num('mvz')].map(Math.round), $('#mvCopy').checked)));
-  $('#opRotate').onclick = need(() => setSel(O.rotateBox(grid, state.sel, +$('#rotAxis').value, +$('#rotTimes').value, false)));
-  $('#opMirror').onclick = need(() => setSel(O.mirrorBox(grid, state.sel, +$('#mirAxis').value, $('#mirMode').value)));
-  $('#opScale').onclick = need(() => setSel(O.scaleBox(grid, state.sel, num('scaleK'))));
-  $('#opLinear').onclick = need(() => O.linearPattern(grid, state.sel, Math.max(1, num('lpN') | 0), [num('lpx'), num('lpy'), num('lpz')].map(Math.round)));
+  $('#opRotate').onclick = need(() => setSel(O.rotateBox(grid, solidSel(), +$('#rotAxis').value, +$('#rotTimes').value, false)));
+  $('#opMirror').onclick = need(() => setSel(O.mirrorBox(grid, solidSel(), +$('#mirAxis').value, $('#mirMode').value)));
+  $('#opScale').onclick = need(() => setSel(O.scaleBox(grid, solidSel(), num('scaleK'))));
+  $('#opLinear').onclick = need(() => O.linearPattern(grid, solidSel(), Math.max(1, num('lpN') | 0), [num('lpx'), num('lpy'), num('lpz')].map(Math.round)));
   $('#cpCenter').onclick = need(() => { $('#cpX').value = (state.sel.min[0] + state.sel.max[0] + 1) / 2; $('#cpZ').value = (state.sel.min[2] + state.sel.max[2] + 1) / 2; });
-  $('#opCircular').onclick = need(() => O.circularPattern(grid, state.sel, Math.max(1, num('cpN') | 0), num('cpX'), num('cpZ'), num('cpA') || 360));
+  $('#opCircular').onclick = need(() => O.circularPattern(grid, solidSel(), Math.max(1, num('cpN') | 0), num('cpX'), num('cpZ'), num('cpA') || 360));
 }
 /** arrows: move the selection (move/select tool) or else the shape preview of the open tab */
 function nudgeAny(axis, d) {
@@ -451,6 +452,8 @@ function moveSel(axis, d) {
   const v = [0, 0, 0]; v[axis] = d;
   setSel(O.moveBox(grid, state.sel, v, false));
 }
+/** several areas -> one block-mask figure (for rotate / mirror / scale / patterns) */
+function solidSel() { return state.sel.parts ? O.maskSelection(O.blocksIn(grid, state.sel)) : state.sel; }
 function copySel() { state.clip = O.copyBox(grid, state.sel); msg(`Скопійовано ${state.clip.blocks.length} блоків`); }
 function pasteAt(at) { if (!state.clip) return msg('Буфер порожній', true); setSel(O.paste(grid, state.clip, at)); }
 
@@ -458,7 +461,7 @@ function setSel(box) {
   state.sel = box; view.setSelection(box);
   const ids = ['s0x', 's0y', 's0z', 's1x', 's1y', 's1z'];
   ids.forEach((id, i) => { $('#' + id).value = box ? (i < 3 ? box.min[i] : box.max[i - 3]) : ''; });
-  $('#selInfo').innerHTML = box ? (box.mask ? `Виділена фігура: <b>${box.mask.size}</b> блоків, габарит <b>${O.boxSize(box).join(' × ')}</b>` : `Розмір <b>${O.boxSize(box).join(' × ')}</b>, блоків всередині: <b>${grid.list(box).length}</b>`) : 'Немає виділення';
+  $('#selInfo').innerHTML = box ? (box.mask ? `Виділена фігура: <b>${box.mask.size}</b> блоків, габарит <b>${O.boxSize(box).join(' × ')}</b>` : (box.parts ? `Областей: <b>${box.parts.length}</b>, блоків у них: <b>${O.blocksIn(grid, box).length}</b>` : `Розмір <b>${O.boxSize(box).join(' × ')}</b>, блоків всередині: <b>${grid.list(box).length}</b>`)) : 'Немає виділення';
   updateStatus();
 }
 
@@ -533,7 +536,7 @@ function fillOpts() { return fillForm.get(); }
   const go = el('button', { className: 'primary', textContent: 'Залити замкнені області' }); go.dataset.icon = 'fill';
   go.onclick = () => guard(() => {
     const f = fillOpts();
-    const box = state.sel ? { min: state.sel.min, max: state.sel.max } : grid.bounds();
+    const box = state.sel ? (state.sel.parts ? state.sel : { min: state.sel.min, max: state.sel.max }) : grid.bounds();
     if (!box) return msg('Немає блоків', true);
     const n = O.fillEnclosed(grid, box, f.axis, f.floor, blk());
     msg(n ? `Залито ${n} блоків` : 'Не знайдено замкнених областей — перевірте режим/виділення', !n);
@@ -616,7 +619,7 @@ syncPattern();
 }
 function renderMaterials() {
   const box = state.sel;
-  const list = grid.materials(box);
+  const list = materialsOf(box);
   $('#matScope').textContent = box ? '(у виділенні)' : '(уся модель)';
   const total = list.reduce((a, b) => a + b[1], 0);
   $('#materials').innerHTML = list.map(([id, n]) =>
@@ -652,7 +655,7 @@ canvas.addEventListener('pointermove', e => {
   const colors = { move: '#ffb02e', fill: '#7dffe0', place: '#7dff9a', erase: '#ff5a5a', paint: '#ffd43b', pick: '#ffffff', select: '#ffb02e', line: '#4fc3ff', point: '#c77dff' };
   view.setHover(t, colors[state.tool]);
   $('#stCursor').textContent = t ? `X ${t[0]}  Y ${t[1]}  Z ${t[2]}` + (h.block ? `  · ${grid.get(...h.block) || ''}` : '') : '—';
-  if (state.tool === 'select' && state.selStart && t) view.setSelection(O.normBox(state.selStart, t));
+  if (state.tool === 'select' && state.selStart && t) view.setSelection(state.selAdd ? O.addToSelection(grid, state.sel, O.normBox(state.selStart, t)) : O.normBox(state.selStart, t));
   if (state.tool === 'line' && state.lineStart && t) view.setGhost(S.line3D(state.lineStart, t), '#4fc3ff');
   if (state.dragging && t && (e.buttons & 1)) { brushAt(t, h.normal); grid.emit(); }
 });
@@ -675,13 +678,21 @@ canvas.addEventListener('pointerdown', e => {
       brushAt(t, h.normal); grid.emit();
       break;
     case 'pick': { const id = grid.get(...t); if (id) { setBlock(id); renderPalette(); msg('Вибрано ' + id); } break; }
-    case 'select':
-      if (!state.selStart) { state.selStart = t; view.setSelection(O.normBox(t, t)); }
-      else { setSel(O.normBox(state.selStart, t)); state.selStart = null; }
+    case 'select': {
+      // Ctrl (or ⌘) — add another area to the current selection
+      const add = (e.ctrlKey || e.metaKey) && state.sel;
+      if (!state.selStart) { state.selStart = t; state.selAdd = add; view.setSelection(state.selAdd ? O.addToSelection(grid, state.sel, O.normBox(t, t)) : O.normBox(t, t)); }
+      else {
+        const box = O.normBox(state.selStart, t);
+        setSel(state.selAdd || add ? O.addToSelection(grid, state.sel, box) : box);
+        state.selStart = null; state.selAdd = false;
+        if (state.sel?.parts) msg(`Додано область — усього ${state.sel.parts.length}. Ctrl+клік — ще одна, Esc — скинути`);
+      }
       break;
+    }
     case 'move': {
       const list = O.connectedBlocks(grid, t, e.altKey);
-      if (e.shiftKey && state.sel?.mask) { for (const k of state.sel.mask) list.push(unkey(k)); }
+      if ((e.shiftKey || e.ctrlKey || e.metaKey) && state.sel) { if (state.sel.mask) for (const k of state.sel.mask) list.push(unkey(k)); else for (const b of O.blocksIn(grid, state.sel)) list.push(b.slice(0, 3)); }
       setSel(O.maskSelection(list));
       msg(`Виділено фігуру: ${state.sel.mask.size} блоків. Стрілки / PgUp / PgDn — рух, Ctrl+C — копія, Del — видалити`);
       break;
@@ -801,7 +812,12 @@ function download(data, name, type = 'application/octet-stream') {
 }
 function projectName() { return (localStorage.getItem('schematica.name') || 'build').replace(/[^\w\-]+/g, '_'); }
 function askName(def) { const n = prompt(tr('Назва файлу (латиницею, без пробілів — для /place template):'), def || projectName()); if (n) localStorage.setItem('schematica.name', n); return n ? n.replace(/[^\w\-]+/g, '_').toLowerCase() : null; }
-function exportList() { return $('#expSel').checked && state.sel ? grid.list(state.sel) : grid.list(); }
+function exportList() { return $('#expSel').checked && state.sel ? O.blocksIn(grid, state.sel) : grid.list(); }
+function materialsOf(sel) {
+  if (!sel) return grid.materials(null);
+  const c = new Map(); for (const b of O.blocksIn(grid, sel)) c.set(b[3], (c.get(b[3]) || 0) + 1);
+  return [...c].sort((a, b) => b[1] - a[1]);
+}
 function saveProject() { download(JSON.stringify(grid.toJSON()), projectName() + '.schematica.json', 'application/json'); msg('Проект збережено'); }
 
 const ACTIONS = {
@@ -813,7 +829,7 @@ const ACTIONS = {
   'exp-schem': () => guardA(async () => { const n = askName(); if (!n) return; download(await exportSponge(exportList()), n + '.schem'); msg('Експортовано .schem (Sponge v3)'); }),
   'exp-mcf': () => guard(() => { const n = askName(); if (!n) return; download(exportMcfunction(exportList()), n + '.mcfunction', 'text/plain'); }),
   'exp-mat': () => {
-    const l = grid.materials($('#expSel').checked ? state.sel : null);
+    const l = materialsOf($('#expSel').checked ? state.sel : null);
     download(l.map(([id, n]) => `${id}\t${n}\t${Math.floor(n / 64)} stacks + ${n % 64}`).join('\n'), projectName() + '_materials.txt', 'text/plain');
   },
   'exp-png': () => { view.render(); view.renderer.domElement.toBlob(b => download(b, projectName() + '.png')); },

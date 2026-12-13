@@ -3,11 +3,22 @@
 import { LANG } from './i18n.js';
 import { icon } from './icons.js';
 
-export const APP_VERSION = '0.5.0';
+export const APP_VERSION = '0.5.1';
 export const REPO_URL = 'https://github.com/DerFacn/schematica';
 
 /** newest first; every entry has uk and en text */
 export const CHANGELOG = [
+  {
+    v: '0.5.1',
+    uk: ['Мультивиділення', [
+      '<b>Мультивиділення</b>: Ctrl+клік інструментом Виділення додає ще одну область; заповнення, видалення, заміна, стіни, копіювання й рух стрілками працюють з усіма областями одразу. Ctrl/Shift+клік інструментом Переміщення додає фігури.',
+      'Виправлено подвійний підпис на кнопці мови; експорт і матеріали «лише виділення» враховують виділену фігуру.',
+    ]],
+    en: ['Multi-selection', [
+      '<b>Multi-selection</b>: Ctrl+click with the Select tool adds another area; fill, delete, replace, walls, copy and arrow moves work on all areas at once. Ctrl/Shift+click with the Move tool adds shapes.',
+      'Fixed the doubled language button label; “selection only” export and materials respect a selected shape.',
+    ]],
+  },
   {
     v: '0.5.0',
     uk: ['Іконки та інвентар у прогулянці', [
@@ -122,8 +133,8 @@ const GUIDE_UK = `
   <tr><td>E — Ламати</td><td>видаляє блоки, можна протягувати; розмір пензля 1/3/5/9</td></tr>
   <tr><td>P — Фарбувати</td><td><b>Пензель</b> (1/3/5/9, протягувати) · <b>Грань</b> — уся видима поверхня того ж блоку в цій площині · <b>Фігура</b> — усі з'єднані блоки того ж типу</td></tr>
   <tr><td>I — Піпетка</td><td>бере блок зі сцени як поточний</td></tr>
-  <tr><td>S — Виділення</td><td>два кліки — два протилежні кути рамки</td></tr>
-  <tr><td>M — Переміщення</td><td>клік по блоку виділяє всю зв'язну фігуру (Shift — додати ще, Alt — лише той самий тип блоку)</td></tr>
+  <tr><td>S — Виділення</td><td>два кліки — два протилежні кути рамки; <b>Ctrl</b>+кліки — додати ще одну область (операції працюють з усіма)</td></tr>
+  <tr><td>M — Переміщення</td><td>клік по блоку виділяє всю зв'язну фігуру (Shift або Ctrl — додати ще, Alt — лише той самий тип блоку)</td></tr>
   <tr><td>G — Заливка</td><td>«Авто»: клік у дірку — заливається горизонтальний шар, обмежений блоками (будь-якої форми). Shift+клік по блоку — перефарбувати зв'язну область</td></tr>
   <tr><td>L — Лінія</td><td>клік — початок, наступні кліки — ламана лінія; Esc або інший інструмент — завершити</td></tr>
   <tr><td>O — Точка фігури</td><td>клік у сцені записує позицію в активну фігуру</td></tr>
@@ -212,8 +223,8 @@ const GUIDE_EN = `
   <tr><td>E — Erase</td><td>removes blocks, drag to erase more; brush size 1/3/5/9</td></tr>
   <tr><td>P — Paint</td><td><b>Brush</b> (1/3/5/9, drag) · <b>Face</b> — the whole visible surface of the same block in that plane · <b>Shape</b> — all connected blocks of the same type</td></tr>
   <tr><td>I — Pick</td><td>takes a block from the scene as the current one</td></tr>
-  <tr><td>S — Select</td><td>two clicks — two opposite corners of the box</td></tr>
-  <tr><td>M — Move</td><td>clicking a block selects the whole connected shape (Shift — add, Alt — same block type only)</td></tr>
+  <tr><td>S — Select</td><td>two clicks — two opposite corners of the box; <b>Ctrl</b>+clicks — add another area (operations act on all of them)</td></tr>
+  <tr><td>M — Move</td><td>clicking a block selects the whole connected shape (Shift or Ctrl — add, Alt — same block type only)</td></tr>
   <tr><td>G — Fill</td><td>“Auto”: click into a hole — the horizontal layer bounded by blocks (any shape) is filled. Shift+click a block — repaint the connected area</td></tr>
   <tr><td>L — Line</td><td>click — start, next clicks — polyline; Esc or another tool — finish</td></tr>
   <tr><td>O — Shape point</td><td>a click in the scene sets the position of the active shape</td></tr>
