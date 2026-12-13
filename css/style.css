@@ -222,3 +222,11 @@ kbd.k { background: #12161b; border: 1px solid var(--line); border-radius: 3px; 
 #gizmoBar button.on { background: #1f6f99; color: #fff; border-color: var(--acc); }
 .dropdown .menu.lang-menu { min-width: 150px; }
 .lang-menu button.on { color: var(--acc); font-weight: 600; }
+
+/* presets tab */
+.preset-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+.preset-card { flex-direction: column; align-items: stretch; gap: 3px; padding: 6px; text-align: left; background: #181d23; }
+.preset-card canvas { width: 100%; height: auto; border-radius: 5px; background: radial-gradient(#2a323d, #161a20); }
+.preset-card b { font-size: 13px; }
+.preset-card small { color: var(--dim); font-size: 11px; line-height: 1.25; }
+.preset-card.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }

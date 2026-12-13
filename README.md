@@ -25,6 +25,8 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 Застосунок повністю статичний (HTML + JavaScript, Three.js). Сервера, бази даних і збірки немає. Проекти зберігаються в браузері користувача (localStorage) і у файлах `.json`.
 
 ### Можливості
+- **Пресети:** готові будівлі для старту — будиночок, ангар, млин, заправка, заводик, маяк.
+- **Вбудовані текстури** для всіх блоків (свої, у стилі Bare Bones); оригінальні — з вашого клієнта Minecraft (.jar).
 - **3D-тіла:** паралелепіпед, сфера/еліпсоїд, циліндр, конус, піраміда, тор, параболоїд, гіперболоїд (градирня), суперeліпсоїд, хвиляста поверхня, своя формула `F(x,y,z) ≤ 0`. Підтримуються повороти, розрізи (купол = половина еліпсоїда) і порожнисті стінки заданої товщини.
 - **Ескіз → операція:** прямокутник, еліпс, многокутник, зірка, свої точки, своя нерівність, а також **математично точні арки**: напівеліпс (ангар), парабола, ланцюгова лінія, готична. Профіль можна видавити, обернути або лишити плоским. Режим «ребра» будує каркас.
 - **Криві:** синусоїда, парабола, ланцюгова, спіраль, гелікс, параметрична `x(t), y(t), z(t)`, Безьє. Задаються товщина і видавлювання.
@@ -48,7 +50,7 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 | Обертати / панорама / масштаб | ПКМ / СКМ / колесо (зум до курсора); Shift — швидше |
 | Прогулянка від першої особи | V або «Прогулянка»: WASD, пробіл, двічі W або R — біг, E — інвентар, 1–9 — хотбар, F — політ, Esc — вийти |
 | Мова | список мов у верхній панелі (UA / EN / RU) |
-| Інструменти | B ставити · E ламати · P фарбувати · I піпетка · S виділення · M переміщення · G заливка · L лінія · O точка фігури |
+| Інструменти | B ставити · E ламати · P фарбувати · I піпетка · S виділення · M переміщення · G заливка · L лінія · K рамка · C коло · O точка фігури (B: затисніть і ведіть — малювати) |
 | Рух фігури / виділення | ←↑→↓ (відносно камери), PgUp/PgDn або Ctrl+↑↓ по Y, Shift — крок 5 |
 | Маніпулятор | W стрілки (рух) · R кільця (поворот) · Q сховати |
 | Перегляд фігури | H — сховати/показати, Esc — сховати |
@@ -113,6 +115,8 @@ python -m http.server 8123
 | `js/textures.js` | Текстур-паки: читання zip/jar, кеш у браузері |
 | `js/i18n.js`, `js/i18n-ru.js` | Англійський і російський переклад інтерфейсу |
 | `js/gizmo.js` | Маніпулятор руху й повороту |
+| `js/proctex.js` | Вбудовані намальовані текстури блоків |
+| `js/presets.js` | Готові будівлі для вкладки «Пресети» |
 | `js/icons.js` | Набір іконок інтерфейсу |
 | `js/info.js` | Вікно «Інфо»: керівництво, **лог версій** (`CHANGELOG`), версія застосунку |
 | `docker/`, `docker-compose.yml` | Розгортання |
@@ -135,6 +139,8 @@ Schematica is an online CAD for Minecraft builds where everything is measured in
 The app is fully static (HTML + JavaScript, Three.js). There is no server, database or build step. Projects are stored in the user's browser (localStorage) and in `.json` files.
 
 ### Features
+- **Presets:** ready-made builds to start from — cottage, hangar, windmill, gas station, small factory, lighthouse.
+- **Built-in textures** for every block (our own, Bare Bones style); the originals come from your Minecraft client (.jar).
 - **3D solids:** box, sphere/ellipsoid, cylinder, cone, pyramid, torus, paraboloid, hyperboloid (cooling tower), superellipsoid, wave surface, custom formula `F(x,y,z) ≤ 0`. Rotation, cuts (dome = half ellipsoid) and hollow walls of any thickness are supported.
 - **Sketch → feature:** rectangle, ellipse, polygon, star, custom points, custom inequality, plus **mathematically exact arches**: half-ellipse (hangar), parabola, catenary, gothic. A profile can be extruded, revolved or kept flat. "Ribs" mode builds a skeleton frame.
 - **Curves:** sine, parabola, catenary, spiral, helix, parametric `x(t), y(t), z(t)`, Bézier, with thickness and extrusion.
@@ -158,7 +164,7 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 | Orbit / pan / zoom | RMB / MMB / wheel (zoom to cursor); Shift — faster |
 | First-person walk | V or “Walk”: WASD, Space, double-tap W or R — sprint, E — inventory, 1–9 — hotbar, F — fly, Esc — exit |
 | Language | language drop-down in the top bar (UA / EN / RU) |
-| Tools | B place · E erase · P paint · I pick · S select · M move · G fill · L line · O shape point |
+| Tools | B place · E erase · P paint · I pick · S select · M move · G fill · L line · K rectangle · C circle · O shape point (B: hold and drag to draw) |
 | Move figure / selection | ←↑→↓ (camera-relative), PgUp/PgDn or Ctrl+↑↓ for Y, Shift = 5 blocks |
 | Manipulator | W arrows (move) · R rings (rotate) · Q hide |
 | Shape preview | H toggle, Esc hide |
@@ -223,6 +229,8 @@ Then open http://localhost:8123.
 | `js/textures.js` | Texture packs: zip/jar reader, browser cache |
 | `js/i18n.js`, `js/i18n-ru.js` | English and Russian UI translation |
 | `js/gizmo.js` | Move / rotate manipulator |
+| `js/proctex.js` | Built-in drawn block textures |
+| `js/presets.js` | Ready-made builds for the Presets tab |
 | `js/icons.js` | UI icon set |
 | `js/info.js` | Info dialog: user guide, **changelog** (`CHANGELOG`), app version |
 | `docker/`, `docker-compose.yml` | Deployment |

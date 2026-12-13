@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitRig, FirstPerson } from './controls.js';
 import { key, unkey } from './voxels.js';
 import { blockColor } from './blocks.js';
+import { procFaces } from './proctex.js';
 
 function makeBlockTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 32;
@@ -31,10 +32,11 @@ export class Renderer {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#1d2128');
     this.camera = new THREE.PerspectiveCamera(55, 1, 0.2, 60000);
-    this.camera.position.set(30, 28, 38);
+    this.camera.position.set(22, 30, 28);
 
     this.controls = new OrbitRig(this.camera, r.domElement, (x, y) => this.pickPoint(x, y));
     this.packs = null;  // TexturePacks, set by main
+    this.procTextures = localStorage.getItem('schematica.procTex') !== '0';  // built-in drawn textures
     this.fp = new FirstPerson(this.camera, r.domElement,
       (x, y, z) => grid.map.has(key(x, y, z)) || y < this.fpFloor,
       saved => { this.controls.enabled = true; this.camera.position.copy(saved.pos); this.controls.update(); this.onFpExit?.(); });
@@ -170,7 +172,7 @@ export class Renderer {
     if (!this.matCache) this.matCache = new Map();
     let m = this.matCache.get(id);
     if (m) return m;
-    const faces = this.packs?.faces(id);
+    const faces = this.packs?.faces(id) || (this.procTextures ? procFaces(id) : null);
     if (faces) {
       const mk = t => new THREE.MeshLambertMaterial({
         map: t.texture, color: t.tint || '#ffffff',
@@ -289,13 +291,14 @@ export class Renderer {
     return null;
   }
 
-  frame(bounds) {
+  /** fit the camera to bounds (default: the whole model); dir = optional view direction */
+  frame(bounds, dir0) {
     const b = bounds || this.grid.bounds();
-    if (!b) { this.controls.target.set(0, 0, 0); this.camera.position.set(30, 28, 38); this.controls.update(); return; }
+    if (!b) { this.controls.target.set(0, 0, 0); this.camera.position.set(22, 30, 28); this.controls.update(); return; }
     const c = new THREE.Vector3((b.min[0] + b.max[0] + 1) / 2, (b.min[1] + b.max[1] + 1) / 2, (b.min[2] + b.max[2] + 1) / 2);
     const size = Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]) + 1;
     this.controls.target.copy(c);
-    const dir = this.camera.position.clone().sub(this.controls.target).normalize();
+    const dir = dir0 ? new THREE.Vector3(...dir0).normalize() : this.camera.position.clone().sub(this.controls.target).normalize();
     if (!isFinite(dir.x)) dir.set(1, 0.8, 1).normalize();
     this.camera.position.copy(c).addScaledVector(dir, size * 1.8 + 10);
     this.controls.update();

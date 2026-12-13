@@ -11,6 +11,8 @@ import { key, unkey, AIR } from './voxels.js';
 import { initInfo } from './info.js';
 import { icon, decorateIcons, watchNumbers } from './icons.js';
 import { Gizmo } from './gizmo.js';
+import { procSwatch } from './proctex.js';
+import { PRESETS, presetBlocks, presetThumb } from './presets.js';
 import { LANG, setLang, tr, startTranslation } from './i18n.js';
 
 const $ = s => document.querySelector(s);
@@ -23,12 +25,13 @@ view.packs = packs;
 setColorResolver(id => packs.color(id));
 /** css background for a block swatch: pack texture if loaded, else the colour */
 const AIR_BG = 'repeating-conic-gradient(#8a93a0 0 25%, #4a525e 0 50%) 0 0/8px 8px';
-const swatchBg = id => AIR.test(id) ? AIR_BG : packs.swatch(id) || blockColor(id);
+const swatchBg = id => AIR.test(id) ? AIR_BG : packs.swatch(id) || (view.procTextures ? procSwatch(id) : null) || blockColor(id);
 
 const state = {
   tool: 'place', block: 'minecraft:stone', sel: null, selStart: null, lineStart: null,
   clip: null, preview: null, previewPanel: null, tab: 'shape3d', dragging: false, importData: null,
-  previewHidden: false, pattern: null, usePattern: false,
+  shapeFill: !!localStorage.getItem('schematica.shapeFill'), shapeStart: null,
+  previewHidden: true, pattern: null, usePattern: false,   // no shape preview until the user opens / edits a shape
   brush: +(localStorage.getItem('schematica.brush') || 1), paintMode: localStorage.getItem('schematica.paintMode') || 'brush',
 };
 /** block source for every placing operation: the current block or the active pattern function */
@@ -54,7 +57,8 @@ function updateStatus() {
 /* ------------------------------------------------------------------ tools */
 const TOOLS = [
   ['place', 'Ставити', 'B'], ['erase', 'Ламати', 'E'], ['paint', 'Фарбувати', 'P'], ['pick', 'Піпетка', 'I'],
-  ['select', 'Виділення', 'S'], ['move', 'Переміщення', 'M'], ['fill', 'Заливка', 'G'], ['line', 'Лінія', 'L'], ['point', 'Точка фігури', 'O'],
+  ['select', 'Виділення', 'S'], ['move', 'Переміщення', 'M'], ['fill', 'Заливка', 'G'], ['line', 'Лінія', 'L'],
+  ['rect', 'Рамка', 'K'], ['circle', 'Коло', 'C'], ['point', 'Точка фігури', 'O'],
 ];
 for (const [id, name, k] of TOOLS) {
   const b = el('button', { title: `${name} (${k})` }, `${icon(id)}<span>${name}</span><kbd>${k}</kbd>`);
@@ -63,7 +67,8 @@ for (const [id, name, k] of TOOLS) {
 function setTool(t) {
   const prev = state.tool;
   // leaving the line / select tool must not leave its half-made ghost on screen (like Esc)
-  if (prev === 'line' && state.lineStart) { view.setGhost(null); if (panels[state.tab]?.gen && !state.previewHidden) refreshPreview(); }
+  if ((prev === 'line' && state.lineStart) || state.shapeStart) { view.setGhost(null); if (panels[state.tab]?.gen && !state.previewHidden) refreshPreview(); }
+  state.shapeStart = null;
   if (prev === 'select' && state.selStart) view.setSelection(state.sel);
   state.tool = t; state.selStart = null; state.lineStart = null;
   renderToolOpts();
@@ -71,6 +76,9 @@ function setTool(t) {
   if (t === 'point') msg('Клікніть у сцені — позиція (мін. кут) запишеться в активну фігуру');
   if (t === 'select') msg('Клік — перший кут, другий клік — протилежний кут. Ctrl+клік — додати ще одну область');
   if (t === 'line') msg('Клік — початок, другий клік — кінець лінії');
+  if (t === 'place') msg('Клік — поставити блок; затисніть і ведіть — малювати блоками в площині першого блоку');
+  if (t === 'rect') msg('Рамка: клік — перший кут, другий клік — протилежний кут (у площині грані, по якій клікнули)');
+  if (t === 'circle') msg('Коло: клік — центр, другий клік — радіус (у площині грані, по якій клікнули)');
   if (t === 'move') msg('Клік по блоку — виділити всю фігуру (Shift або Ctrl — додати, Alt — лише блоки того ж типу). Далі стрілки ←↑→↓ і PgUp/PgDn (Shift = ×5)');
   if (t === 'fill') msg('Клік у порожнє місце всередині контуру — заливка (площина у вкладці "Заповнення"). Shift+клік по блоку — перефарбувати область');
 }
@@ -78,7 +86,7 @@ function setTool(t) {
 function renderToolOpts() {
   const box = $('#toolOpts'); box.innerHTML = '';
   const t = state.tool;
-  if (t !== 'paint' && t !== 'erase') return;
+  if (t !== 'paint' && t !== 'erase' && t !== 'rect' && t !== 'circle') return;
   const seg = (label, items, cur, set) => {
     box.append(el('div', { className: 'lbl', textContent: label }));
     const row = el('div', { className: 'seg' });
@@ -90,6 +98,10 @@ function renderToolOpts() {
   };
   if (t === 'paint') seg('Фарбування', [['brush', 'Пензель', 'Фарбує блоки під пензлем'], ['face', 'Грань', 'Заливка: уся видима поверхня того ж блоку в цій площині'], ['region', 'Фігура', 'Заливка: усі з\'єднані блоки того ж типу']],
     state.paintMode, v => { state.paintMode = v; localStorage.setItem('schematica.paintMode', v); });
+  if (t === 'rect' || t === 'circle') {
+    seg('Форма', [[false, 'Контур'], [true, 'Заповнена']], state.shapeFill, v => { state.shapeFill = v; localStorage.setItem('schematica.shapeFill', v ? '1' : ''); });
+    return;
+  }
   if (t === 'erase' || state.paintMode === 'brush')
     seg('Розмір пензля', [[1, '1'], [3, '3'], [5, '5'], [9, '9']], state.brush, v => { state.brush = v; localStorage.setItem('schematica.brush', v); });
 }
@@ -165,10 +177,10 @@ function buildForm(fields, onChange) {
 
 /* ------------------------------------------------------------------ tabs / panels */
 const panels = {};
-const TAB_ICONS = { shape3d: 'shape3d', sketch: 'sketch', curve: 'curve', select: 'select', import: 'upload', fill: 'fill', view: 'layers' };
+const TAB_ICONS = { presets: 'presets', shape3d: 'shape3d', sketch: 'sketch', curve: 'curve', select: 'select', import: 'upload', fill: 'fill', view: 'layers' };
 function addPanel(id, title) {
   const b = el('button', { textContent: title }); b.dataset.tab = id; if (TAB_ICONS[id]) b.dataset.icon = TAB_ICONS[id];
-  b.onclick = () => setTab(id); $('#tabs').append(b);
+  b.onclick = () => { if (state.tab !== id) state.previewHidden = id === 'presets'; setTab(id); }; $('#tabs').append(b);
   const p = el('div', { className: 'panel' }); p.dataset.tab = id; $('#panels').append(p);
   panels[id] = { el: p, title };
   return panels[id];
@@ -200,7 +212,7 @@ function genPanel(id, title, intro, fields, gen, presets = []) {
   p.el.append(el('div', { className: 'note' }, intro));
   if (presets.length) {
     const pr = el('div', { className: 'btns' });
-    for (const [name, vals] of presets) { const b = el('button', { className: 'preset', textContent: name }); b.onclick = () => { p.form.set(vals); refreshPreview(); }; pr.append(b); }
+    for (const [name, vals] of presets) { const b = el('button', { className: 'preset', textContent: name }); b.onclick = () => { p.form.set(vals); setPreviewHidden(false); }; pr.append(b); }
     p.el.append(el('h4', { textContent: 'Шаблони' }), pr);
   }
   // panels without their own rotation get quarter turns (the arrows/rings manipulator uses them too)
@@ -296,6 +308,7 @@ function refreshPreview() {
 function clearPreview() { state.preview = null; view.setGhost(null); }
 function applyPreview(select = false) {
   const p = panels[state.tab];
+  if (state.previewHidden && p?.gen) { setPreviewHidden(false); return msg('Показано перегляд — перевірте його й натисніть «Застосувати» ще раз'); }
   if (p?.apply) p.apply();
   else {
     if (!state.preview) return msg('Немає попереднього перегляду', true);
@@ -409,6 +422,56 @@ const panelCurve = genPanel('curve', 'Криві',
     ['Ланцюг моста', { curve: 'catenary', plane: 'xy', length: 40, height: 8, thickness: 1, depth: 1, thick: true }],
     ['Спіраль', { curve: 'spiral', plane: 'xz', radius: 2, turns: 4, growth: 4, thickness: 1, depth: 1, thick: true }],
   ]);
+
+/* ------------------------------------------------------------------ ready-made builds */
+{
+  /** preset blocks turned by the rx / ry / rz quarter turns and moved to the x / y / z corner */
+  const placed = v => {
+    let bl = presetBlocks(v.preset);
+    let box = { min: [0, 0, 0], max: [0, 1, 2].map(k => Math.max(...bl.map(b => b[k]))) };
+    ['rx', 'ry', 'rz'].forEach((k, axis) => {
+      const n = Math.round((v[k] || 0) / 90); if (!(n % 4)) return;
+      const r = O.turnBlocks(bl, box, axis, n); bl = r.placed; box = r.sel;
+    });
+    return bl.map(([x, y, z, id]) => [x - box.min[0] + v.x, y - box.min[1] + v.y, z - box.min[2] + v.z, id]);
+  };
+  const p = genPanel('presets', 'Пресети',
+    'Готові невеликі будівлі для старту й експериментів. Виберіть картку — з\'явиться перегляд; рухайте його стрілками маніпулятора (W), повертайте кільцями (R), потім «Застосувати». Потім можна розібрати, перефарбувати чи добудувати.',
+    [
+      { k: 'preset', l: 'Будівля', t: 's', w: 3, o: PRESETS.map(q => [q.id, q.name]) },
+      ...POS_FIELDS,
+      ...['x', 'y', 'z'].map(a => ({ k: 'r' + a, l: `Поворот ${a.toUpperCase()}° (крок 90)`, t: 'n', d: 0, step: 90 })),
+    ],
+    v => { const bl = placed(v); const out = new Int32Array(bl.length * 3); bl.forEach((b, i) => { out[i * 3] = b[0]; out[i * 3 + 1] = b[1]; out[i * 3 + 2] = b[2]; }); return out; });
+  p.angleStep = 90;
+  const cards = el('div', { className: 'preset-cards' });
+  for (const q of PRESETS) {
+    const c = el('button', { className: 'preset-card', title: q.note });
+    c.append(presetThumb(q.id), el('b', { textContent: q.name }), el('small', { textContent: q.note }));
+    c.onclick = () => {
+      // put it next to the existing model, on its ground level
+      const b = grid.bounds();
+      p.form.set({ preset: q.id, x: b ? b.max[0] + 6 : 0, y: b ? b.min[1] : 0, z: b ? b.min[2] : 0, rx: 0, ry: 0, rz: 0 });
+      cards.querySelectorAll('.preset-card').forEach(x => x.classList.toggle('on', x === c));
+      setPreviewHidden(false);
+      // show both the model and the new building
+      const bl = placed(p.form.get()), mn = [0, 1, 2].map(k => Math.min(...bl.map(q => q[k]))), mx = [0, 1, 2].map(k => Math.max(...bl.map(q => q[k])));
+      const all = b ? { min: mn.map((v, k) => Math.min(v, b.min[k])), max: mx.map((v, k) => Math.max(v, b.max[k])) } : { min: mn, max: mx };
+      view.frame(all);
+      msg(`${q.name}: перегляд поруч із моделлю — W/R для руху й повороту, Enter — поставити`);
+    };
+    cards.append(c);
+  }
+  p.el.children[0].after(cards);
+  p.apply = () => {
+    const v = p.form.get();
+    if (v.mode === 'sub') return O.applyPositions(grid, state.preview.pos, 'sub', blk(), 'Пресет');
+    grid.begin(); for (const [x, y, z, id] of placed(v)) grid.set(x, y, z, id); grid.commit('Пресет: ' + (PRESETS.find(q => q.id === v.preset)?.name || ''));
+    renderPalette();
+  };
+  // the presets tab goes first: it is the easiest way in
+  $('#tabs').prepend($('#tabs [data-tab=presets]'));
+}
 
 /* ------------------------------------------------------------------ selection ops */
 {
@@ -679,6 +742,7 @@ syncPattern();
     <h4>Текстур-пак</h4>
     <div class="note">Завантажте ресурс-пак Minecraft (<b>.zip</b>) — блоки отримають його текстури, а текстури з паку, яких немає в списку, з'являться в палітрі як нові блоки. Підходить і <b>.jar</b> моду (напр. Create) або клієнта Minecraft (<code>versions/1.21.1/1.21.1.jar</code>) — для ванільних текстур. Паки зберігаються в браузері; пізніший перекриває попередній.</div>
     <div class="btns"><button id="packAdd" class="primary" data-icon="pack">Завантажити пак…</button><label class="row" style="margin:0"><input type="checkbox" id="packOn"> показувати текстури</label></div>
+    <label class="row" style="margin:4px 0"><input type="checkbox" id="procOn"> вбудовані намальовані текстури (коли пак не завантажено)</label>
     <div id="packList"></div>
     <h4>Сцена</h4>
     <div class="note">Сітка під моделлю росте автоматично, коли будуєте за її межами. Робоча область: ±65 536 блоків по кожній осі.</div>
@@ -696,6 +760,8 @@ syncPattern();
   $('#sliceDn').onclick = () => { $('#sliceY').value = (+$('#sliceY').value || 0) - 1; apply(); };
   $('#packAdd').onclick = () => openFile(['.zip', '.jar']);
   $('#packOn').onchange = e => packs.setEnabled(e.target.checked);
+  $('#procOn').checked = view.procTextures;
+  $('#procOn').onchange = e => { view.procTextures = e.target.checked; localStorage.setItem('schematica.procTex', e.target.checked ? '1' : '0'); packs.onChange(); };
 }
 function renderMaterials() {
   const box = state.sel;
@@ -719,7 +785,7 @@ let lastHover = null;
 function targetFor(h, tool) {
   if (!h) return null;
   switch (tool) {
-    case 'place': case 'line': case 'point': return h.place;
+    case 'place': case 'line': case 'rect': case 'circle': case 'point': return h.place;
     case 'erase': case 'paint': case 'pick': case 'move': return h.block;
     case 'fill': return h.block && state.shiftDown ? h.block : h.place;
     case 'select': return h.block || h.place;
@@ -727,16 +793,60 @@ function targetFor(h, tool) {
   return null;
 }
 
+/* plane-locked drawing: dragging in Place mode and the Rectangle / Circle tools work in the plane of the
+   face that was clicked first (ground = horizontal layer, a wall face = that vertical layer) */
+function planeCell(e, ax, v) {
+  const r = view.rayAt(e.clientX, e.clientY).ray, o = r.origin.toArray(), d = r.direction.toArray();
+  if (Math.abs(d[ax]) < 1e-4) return null;
+  const s = (v + 0.5 - o[ax]) / d[ax]; if (s < 0 || s > 4000) return null;
+  const c = o.map((q, i) => Math.floor(q + d[i] * s)); c[ax] = v;
+  return c;
+}
+const planeAxis = h => { const a = h?.normal ? h.normal.findIndex(q => q !== 0) : 1; return a < 0 ? 1 : a; };
+function rectCells(a, b, ax, filled) {
+  const [u, w] = [0, 1, 2].filter(i => i !== ax), out = [];
+  const u0 = Math.min(a[u], b[u]), u1 = Math.max(a[u], b[u]), w0 = Math.min(a[w], b[w]), w1 = Math.max(a[w], b[w]);
+  for (let i = u0; i <= u1; i++) for (let j = w0; j <= w1; j++) {
+    if (!filled && i !== u0 && i !== u1 && j !== w0 && j !== w1) continue;
+    const p = a.slice(); p[u] = i; p[w] = j; out.push(...p);
+  }
+  return Int32Array.from(out);
+}
+function circleCells(c, b, ax, filled) {
+  const [u, w] = [0, 1, 2].filter(i => i !== ax), out = [];
+  const r = Math.round(Math.hypot(b[u] - c[u], b[w] - c[w])), R = r + 0.5;
+  const inside = (i, j) => i * i + j * j <= R * R;
+  for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
+    if (!inside(i, j)) continue;
+    if (!filled && inside(i + 1, j) && inside(i - 1, j) && inside(i, j + 1) && inside(i, j - 1)) continue;
+    const p = c.slice(); p[u] += i; p[w] += j; out.push(...p);
+  }
+  return Int32Array.from(out);
+}
+function shapeCells(end) {
+  const st = state.shapeStart;
+  return state.tool === 'rect' ? rectCells(st.t, end, st.ax, state.shapeFill) : circleCells(st.t, end, st.ax, state.shapeFill);
+}
+/** Place drag: blocks along the mouse path, only into empty cells */
+function placeAlong(to) {
+  const d = state.placeDrag; if (!to) return;
+  const line = S.line3D(d.last, to);
+  for (let i = 0; i < line.length; i += 3) if (!grid.has(line[i], line[i + 1], line[i + 2])) grid.set(line[i], line[i + 1], line[i + 2], blkAt(line[i], line[i + 1], line[i + 2]));
+  d.last = to;
+}
+
 canvas.addEventListener('pointermove', e => {
   if (view.fp.active) return;
   const h = view.pick(e.clientX, e.clientY); lastHover = h;
   const t = targetFor(h, state.tool);
   state.shiftDown = e.shiftKey;
-  const colors = { move: '#ffb02e', fill: '#7dffe0', place: '#7dff9a', erase: '#ff5a5a', paint: '#ffd43b', pick: '#ffffff', select: '#ffb02e', line: '#4fc3ff', point: '#c77dff' };
+  const colors = { move: '#ffb02e', fill: '#7dffe0', place: '#7dff9a', erase: '#ff5a5a', paint: '#ffd43b', pick: '#ffffff', select: '#ffb02e', line: '#4fc3ff', rect: '#4fc3ff', circle: '#4fc3ff', point: '#c77dff' };
   view.setHover(t, colors[state.tool]);
   $('#stCursor').textContent = t ? `X ${t[0]}  Y ${t[1]}  Z ${t[2]}` + (h.block ? `  · ${grid.get(...h.block) || ''}` : '') : '—';
   if (state.tool === 'select' && state.selStart && t) view.setSelection(state.selAdd ? O.addToSelection(grid, state.sel, O.normBox(state.selStart, t)) : O.normBox(state.selStart, t));
   if (state.tool === 'line' && state.lineStart && t) view.setGhost(S.line3D(state.lineStart, t), '#4fc3ff');
+  if (state.shapeStart) { const c = planeCell(e, state.shapeStart.ax, state.shapeStart.v); if (c) { view.setGhost(shapeCells(c), '#4fc3ff'); $('#stCursor').textContent = `X ${c[0]}  Y ${c[1]}  Z ${c[2]}`; } }
+  if (state.placeDrag && (e.buttons & 1)) { placeAlong(planeCell(e, state.placeDrag.ax, state.placeDrag.v)); grid.emit(); return; }
   if (state.dragging && t && (e.buttons & 1)) { brushAt(t, h.normal); grid.emit(); }
 });
 
@@ -747,7 +857,20 @@ canvas.addEventListener('pointerdown', e => {
   const t = targetFor(h, state.tool);
   if (!t) return;
   switch (state.tool) {
-    case 'place': grid.set(t[0], t[1], t[2], blkAt(...t)); break;
+    case 'place': {
+      const ax = planeAxis(h);
+      grid.begin(); state.dragging = true; state.placeDrag = { ax, v: t[ax], last: t };
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
+      grid.set(t[0], t[1], t[2], blkAt(...t)); grid.emit();
+      break;
+    }
+    case 'rect': case 'circle': {
+      if (!state.shapeStart) { const ax = planeAxis(h); state.shapeStart = { t, ax, v: t[ax] }; view.setGhost(shapeCells(t), '#4fc3ff'); break; }
+      const c = planeCell(e, state.shapeStart.ax, state.shapeStart.v) || t;
+      O.applyPositions(grid, shapeCells(c), 'add', blk(), state.tool === 'rect' ? 'Рамка' : 'Коло');
+      state.shapeStart = null; view.setGhost(null);
+      break;
+    }
     case 'erase': case 'paint':
       if (state.tool === 'paint' && state.paintMode !== 'brush') {
         const n = state.paintMode === 'face' ? O.paintFace(grid, t, h.normal, blk()) : O.paintRegion(grid, t, blk());
@@ -839,7 +962,7 @@ function fillLayerAt(cx, cy, bounds) {
   if (r) msg(`Залито ${r.count} блоків у шарі Y=${r.y}`);
   else msg('Під курсором немає замкненого горизонтального контуру (у межах моделі/виділення)', true);
 }
-const endDrag = () => { if (state.dragging) { state.dragging = false; grid.commit(state.tool === 'erase' ? 'Ламати' : 'Фарбувати'); } };
+const endDrag = () => { if (state.dragging) { state.dragging = false; state.placeDrag = null; grid.commit({ erase: 'Ламати', place: 'Ставити' }[state.tool] || 'Фарбувати'); } };
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
 
@@ -904,7 +1027,7 @@ window.addEventListener('keydown', e => {
   if (ctrl && k === 'v') { const at = lastHover ? targetFor(lastHover, 'place') : state.sel?.min; pasteAt(at || [0, 0, 0]); return; }
   if (ctrl && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); nudgeAny(1, (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 5 : 1)); return; }
   if (ctrl) return;
-  const map = { b: 'place', e: 'erase', p: 'paint', i: 'pick', s: 'select', m: 'move', g: 'fill', l: 'line', o: 'point' };
+  const map = { b: 'place', e: 'erase', p: 'paint', i: 'pick', s: 'select', m: 'move', g: 'fill', l: 'line', k: 'rect', c: 'circle', o: 'point' };
   if (map[k]) { setTool(map[k]); return; }
   if (k === 'f') view.frame(state.sel || undefined);
   if (k === 'h') { setPreviewHidden(!state.previewHidden); return; }
@@ -924,7 +1047,7 @@ window.addEventListener('keydown', e => {
     nudgeAny(axis, vec[axis] * st);
     return;
   }
-  if (e.key === 'Escape') { if (state.preview && !state.previewHidden && !state.sel) { setPreviewHidden(true); return; } state.selStart = null; state.lineStart = null; if (state.tool === 'line') view.setGhost(null); setSel(null); if (panels[state.tab]?.gen) refreshPreview(); }
+  if (e.key === 'Escape') { if (state.preview && !state.previewHidden && !state.sel) { setPreviewHidden(true); return; } state.selStart = null; state.lineStart = null; if (state.tool === 'line' || state.shapeStart) view.setGhost(null); state.shapeStart = null; setSel(null); if (panels[state.tab]?.gen) refreshPreview(); }
   if (e.key === 'Delete' && state.sel) O.clearBox(grid, state.sel);
   if (e.key === 'Enter' && panels[state.tab]?.gen) applyPreview();
 });
@@ -1124,7 +1247,7 @@ $('#toggleRight').onclick = () => togglePanel('right');
 $('#togglePreview').onclick = () => setPreviewHidden(!state.previewHidden);
 togglePanel('left', localStorage.getItem('schematica.left') !== '0');
 togglePanel('right', localStorage.getItem('schematica.right') !== '0');
-$('#togglePreview').classList.add('on-state');
+$('#togglePreview').classList.toggle('on-state', !state.previewHidden);
 {
   const sp = $('#splitter');
   const setW = w => { w = Math.max(280, Math.min(window.innerWidth * 0.7, w)); document.body.style.setProperty('--rw', w + 'px'); return w; };
@@ -1152,8 +1275,9 @@ grid.onChange(() => {
 });
 try {
   const saved = localStorage.getItem('schematica.autosave');
-  if (saved) { grid.loadJSON(JSON.parse(saved), 'Автозбереження'); grid.undoStack.length = 0; renderPalette(); view.frame(); }
+  if (saved) { grid.loadJSON(JSON.parse(saved), 'Автозбереження'); grid.undoStack.length = 0; renderPalette(); }
 } catch (e) { console.warn('autosave restore failed', e); }
+view.frame(undefined, [0.85, 1.15, 1]);   // start looking at the model from above
 updateStatus();
 renderPacks();
 packs.restore();

@@ -9,6 +9,33 @@ import { RU, RU_PATTERNS } from './i18n-ru.js';
 const norm = s => s.replace(/\s+/g, ' ').trim();
 
 const EN = {
+  "вбудовані намальовані текстури (коли пак не завантажено)": "built-in drawn textures (when no pack is loaded)",
+  "Рамка": "Rectangle",
+  "Коло": "Circle",
+  "Рамка (K)": "Rectangle (K)",
+  "Коло (C)": "Circle (C)",
+  "Клік — поставити блок; затисніть і ведіть — малювати блоками в площині першого блоку": "Click — place a block; hold and drag — draw blocks in the plane of the first one",
+  "Рамка: клік — перший кут, другий клік — протилежний кут (у площині грані, по якій клікнули)": "Rectangle: click — first corner, second click — opposite corner (in the plane of the clicked face)",
+  "Коло: клік — центр, другий клік — радіус (у площині грані, по якій клікнули)": "Circle: click — centre, second click — radius (in the plane of the clicked face)",
+  "Форма": "Shape",
+  "Контур": "Outline",
+  "Заповнена": "Filled",
+  "Показано перегляд — перевірте його й натисніть «Застосувати» ще раз": "Preview shown — check it and press \"Apply\" again",
+  "Пресети": "Presets",
+  "Будівля": "Building",
+  "Готові невеликі будівлі для старту й експериментів. Виберіть картку — з'явиться перегляд; рухайте його стрілками маніпулятора (W), повертайте кільцями (R), потім «Застосувати». Потім можна розібрати, перефарбувати чи добудувати.": "Small ready-made builds to start and experiment with. Pick a card — a preview appears; move it with the manipulator arrows (W), turn it with the rings (R), then \"Apply\". After that you can take it apart, repaint or extend it.",
+  "Будиночок": "Cottage",
+  "Ангар": "Hangar",
+  "Млин": "Windmill",
+  "Заправка": "Gas station",
+  "Заводик": "Small factory",
+  "Маяк": "Lighthouse",
+  "дерев'яний дім з двосхилим дахом": "wooden house with a gable roof",
+  "еліптична арка з воротами": "elliptic arch with a gate",
+  "кам'яна вежа з крилами": "stone tower with sails",
+  "навіс, колонки й магазинчик": "canopy, pumps and a little shop",
+  "цех із пилчастим дахом і трубою": "workshop with a saw-tooth roof and a chimney",
+  "смугаста вежа з ліхтарем": "striped tower with a lantern room",
   // top bar
   'Новий': 'New', 'Відкрити…': 'Open…', 'Зберегти': 'Save', 'Експорт': 'Export',
   'Create / ванільна схематика (.nbt)': 'Create / vanilla structure (.nbt)', '.nbt з повітрям (очищає область)': '.nbt with air (clears the area)',
@@ -51,7 +78,7 @@ const EN = {
   // shapes panel
   'Тіла задаються': 'Solids are defined by their', 'мінімальним кутом і розміром у блоках': 'minimum corner and size in blocks',
   '. Блок належить фігурі, якщо його центр задовольняє рівняння — тому парні й непарні розміри симетричні. "Розріз" лишає половину (напр. купол = верхня половина еліпсоїда), а площина розрізу проходить через крайній ряд.': '. A block belongs to the shape if its centre satisfies the equation, so both even and odd sizes are symmetric. "Cut" keeps one half (e.g. a dome = the top half of an ellipsoid); the cut plane passes through the edge row.',
-  'Шаблони': 'Presets', 'Купол Ø31': 'Dome Ø31', 'Еліпсоїдний ангар 41×20×61': 'Ellipsoid hangar 41×20×61', 'Тунель-арка (циліндр)': 'Arch tunnel (cylinder)',
+  'Шаблони': 'Templates', 'Купол Ø31': 'Dome Ø31', 'Еліпсоїдний ангар 41×20×61': 'Ellipsoid hangar 41×20×61', 'Тунель-арка (циліндр)': 'Arch tunnel (cylinder)',
   'Сфера Ø21': 'Sphere Ø21', 'Градирня': 'Cooling tower', 'Тор': 'Torus', 'Конус': 'Cone', 'Хвиляста стеля': 'Wavy ceiling',
   'Тіло': 'Solid', 'Паралелепіпед (Box)': 'Box', 'Сфера / Еліпсоїд': 'Sphere / Ellipsoid', 'Циліндр (еліптичний)': 'Cylinder (elliptic)',
   'Конус / Зрізаний конус': 'Cone / Frustum', 'Піраміда': 'Pyramid', 'Тор (бублик)': 'Torus (donut)', 'Параболоїд (чаша)': 'Paraboloid (bowl)',
@@ -204,6 +231,8 @@ const EN_PATTERNS = [
   [/^Невідом\S+ (фігура|профіль|крива|формат схематики:|NBT тег) (.*)$/, (m, w, p) => `Unknown ${{ 'фігура': 'shape', 'профіль': 'profile', 'крива': 'curve', 'формат схематики:': 'schematic format:', 'NBT тег': 'NBT tag' }[w]} ${p}`],
   [/^Непідтримуване стиснення zip: (.*)$/, (m, p) => `Unsupported zip compression: ${p}`],
   [/^Помилка: (.*)$/, (m, e) => `Error: ${tr(e)}`],
+  [/^Пресет: (.*)$/, (m, p) => `Preset: ${tr(p)}`],
+  [/^(.*): перегляд поруч із моделлю — W\/R для руху й повороту, Enter — поставити$/, (m, p) => `${tr(p)}: preview next to the model — W/R to move and turn, Enter to place`],
 ];
 
 const PATTERNS = LANG === 'ru' ? RU_PATTERNS(tr) : EN_PATTERNS;

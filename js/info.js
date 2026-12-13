@@ -3,11 +3,35 @@
 import { LANG } from './i18n.js';
 import { icon } from './icons.js';
 
-export const APP_VERSION = '0.6.0';
+export const APP_VERSION = '0.7.0';
 export const REPO_URL = 'https://github.com/DerFacn/schematica';
 
 /** newest first; every entry has uk and en text */
 export const CHANGELOG = [
+  {
+    v: '0.7.0',
+    uk: ['Текстури, пресети, рамка й коло', [
+      '<b>Вбудовані текстури</b> для всіх блоків у стилі «Bare Bones»: дошки, кора й кільця колод, цегла, бруківка, руди, шерсть, скло, листя, рослини, печі, книжкові полиці, скрині, TNT… — блок видно з першого погляду. Вимикаються у вкладці «Вигляд». Оригінальні текстури Mojang у проєкт класти не можна, але завантажте свій клієнт Minecraft (.jar) — і будуть саме вони.',
+      'Нова вкладка <b>Пресети</b>: Будиночок, Ангар, Млин, Заправка, Заводик, Маяк — з мініатюрами. Перегляд з\'являється поруч із моделлю, рухається й повертається маніпулятором.',
+      '<b>Ставити</b>: затисніть ЛКМ і ведіть — блоки малюються в площині першого (одна дія для «Скасувати»).',
+      'Нові інструменти <b>Рамка</b> (K) і <b>Коло</b> (C): контур або заповнені, на підлозі чи на стіні.',
+      'На старті камера дивиться згори, а шаблон фігури не показується, доки ви його не відкриєте.',
+    ]],
+    en: ['Textures, presets, rectangle and circle', [
+      '<b>Built-in textures</b> for every block, "Bare Bones" style: planks, bark and log rings, bricks, cobblestone, ores, wool, glass, leaves, plants, furnaces, bookshelves, chests, TNT… — you can tell blocks apart at a glance. Toggle them in the View tab. Mojang\'s original textures can\'t be shipped with the project, but load your own Minecraft client (.jar) and you get exactly those.',
+      'New <b>Presets</b> tab: Cottage, Hangar, Windmill, Gas station, Small factory, Lighthouse — with thumbnails. The preview appears next to your model and can be moved and turned with the manipulator.',
+      '<b>Place</b>: hold the left button and drag to draw blocks in the plane of the first one (one undo step).',
+      'New tools <b>Rectangle</b> (K) and <b>Circle</b> (C): outline or filled, on the floor or on a wall.',
+      'On start the camera looks from above, and no shape preview is shown until you open a shape.',
+    ]],
+    ru: ['Текстуры, пресеты, рамка и круг', [
+      '<b>Встроенные текстуры</b> для всех блоков в стиле «Bare Bones»: доски, кора и кольца брёвен, кирпич, булыжник, руды, шерсть, стекло, листва, растения, печи, книжные полки, сундуки, TNT… — блок видно с первого взгляда. Отключаются во вкладке «Вид». Оригинальные текстуры Mojang класть в проект нельзя, но загрузите свой клиент Minecraft (.jar) — и будут именно они.',
+      'Новая вкладка <b>Пресеты</b>: Домик, Ангар, Мельница, Заправка, Заводик, Маяк — с миниатюрами. Предпросмотр появляется рядом с моделью, двигается и поворачивается манипулятором.',
+      '<b>Ставить</b>: зажмите ЛКМ и ведите — блоки рисуются в плоскости первого (одно действие для «Отменить»).',
+      'Новые инструменты <b>Рамка</b> (K) и <b>Круг</b> (C): контур или заполненные, на полу или на стене.',
+      'На старте камера смотрит сверху, а шаблон фигуры не показывается, пока вы его не откроете.',
+    ]],
+  },
   {
     v: '0.6.0',
     uk: ['Маніпулятор, повний список блоків, російська', [
@@ -202,7 +226,7 @@ const GUIDE_UK = `
 
 <h4>Інструменти (ліва панель, ЛКМ)</h4>
 <table>
-  <tr><td>B — Ставити</td><td>ставить поточний блок на грань під курсором або на сітку</td></tr>
+  <tr><td>B — Ставити</td><td>ставить поточний блок на грань під курсором або на сітку; <b>затисніть і ведіть</b> — малювати блоками в площині першого блоку</td></tr>
   <tr><td>E — Ламати</td><td>видаляє блоки, можна протягувати; розмір пензля 1/3/5/9</td></tr>
   <tr><td>P — Фарбувати</td><td><b>Пензель</b> (1/3/5/9, протягувати) · <b>Грань</b> — уся видима поверхня того ж блоку в цій площині · <b>Фігура</b> — усі з'єднані блоки того ж типу</td></tr>
   <tr><td>I — Піпетка</td><td>бере блок зі сцени як поточний</td></tr>
@@ -210,6 +234,7 @@ const GUIDE_UK = `
   <tr><td>M — Переміщення</td><td>клік по блоку виділяє всю зв'язну фігуру (Shift або Ctrl — додати ще, Alt — лише той самий тип блоку)</td></tr>
   <tr><td>G — Заливка</td><td>«Авто»: клік у дірку — заливається горизонтальний шар, обмежений блоками (будь-якої форми). Shift+клік по блоку — перефарбувати зв'язну область</td></tr>
   <tr><td>L — Лінія</td><td>клік — початок, наступні кліки — ламана лінія; Esc або інший інструмент — завершити</td></tr>
+  <tr><td>K — Рамка · C — Коло</td><td>клік — перший кут / центр, другий клік — протилежний кут / радіус; площина — грань, по якій клікнули (підлога чи стіна). Під інструментами: <b>Контур</b> або <b>Заповнена</b></td></tr>
   <tr><td>O — Точка фігури</td><td>клік у сцені записує позицію в активну фігуру</td></tr>
 </table>
 <p>Блок вибирається в палітрі зліва (є пошук; там майже всі блоки Minecraft до 1.21.1) або вводиться вручну, напр. <code>minecraft:oak_stairs[facing=east]</code> чи блок моду <code>create:andesite_casing</code>. <b>air</b> (повітря) — порожнеча: ставити чи заливати ним = видаляти блоки.</p>
@@ -300,7 +325,7 @@ const GUIDE_EN = `
 
 <h4>Tools (left panel, LMB)</h4>
 <table>
-  <tr><td>B — Place</td><td>places the current block on the face under the cursor or on the grid</td></tr>
+  <tr><td>B — Place</td><td>places the current block on the face under the cursor or on the grid; <b>hold and drag</b> to draw blocks in the plane of the first one</td></tr>
   <tr><td>E — Erase</td><td>removes blocks, drag to erase more; brush size 1/3/5/9</td></tr>
   <tr><td>P — Paint</td><td><b>Brush</b> (1/3/5/9, drag) · <b>Face</b> — the whole visible surface of the same block in that plane · <b>Shape</b> — all connected blocks of the same type</td></tr>
   <tr><td>I — Pick</td><td>takes a block from the scene as the current one</td></tr>
@@ -308,6 +333,7 @@ const GUIDE_EN = `
   <tr><td>M — Move</td><td>clicking a block selects the whole connected shape (Shift or Ctrl — add, Alt — same block type only)</td></tr>
   <tr><td>G — Fill</td><td>“Auto”: click into a hole — the horizontal layer bounded by blocks (any shape) is filled. Shift+click a block — repaint the connected area</td></tr>
   <tr><td>L — Line</td><td>click — start, next clicks — polyline; Esc or another tool — finish</td></tr>
+  <tr><td>K — Rectangle · C — Circle</td><td>click — first corner / centre, second click — opposite corner / radius; the plane is the clicked face (floor or wall). Under the tools: <b>Outline</b> or <b>Filled</b></td></tr>
   <tr><td>O — Shape point</td><td>a click in the scene sets the position of the active shape</td></tr>
 </table>
 <p>Choose a block in the palette on the left (searchable; it has nearly every Minecraft block up to 1.21.1) or type an id, e.g. <code>minecraft:oak_stairs[facing=east]</code> or a mod block such as <code>create:andesite_casing</code>. <b>air</b> is emptiness: placing or filling with it removes blocks.</p>
@@ -398,7 +424,7 @@ const GUIDE_RU = `
 
 <h4>Инструменты (левая панель, ЛКМ)</h4>
 <table>
-  <tr><td>B — Ставить</td><td>ставит текущий блок на грань под курсором или на сетку</td></tr>
+  <tr><td>B — Ставить</td><td>ставит текущий блок на грань под курсором или на сетку; <b>зажмите и ведите</b> — рисовать блоками в плоскости первого блока</td></tr>
   <tr><td>E — Ломать</td><td>удаляет блоки, можно протягивать; размер кисти 1/3/5/9</td></tr>
   <tr><td>P — Красить</td><td><b>Кисть</b> (1/3/5/9, протягивать) · <b>Грань</b> — вся видимая поверхность того же блока в этой плоскости · <b>Фигура</b> — все соединённые блоки того же типа</td></tr>
   <tr><td>I — Пипетка</td><td>берёт блок из сцены как текущий</td></tr>
@@ -406,6 +432,7 @@ const GUIDE_RU = `
   <tr><td>M — Перемещение</td><td>клик по блоку выделяет всю связную фигуру (Shift или Ctrl — добавить ещё, Alt — только тот же тип блока)</td></tr>
   <tr><td>G — Заливка</td><td>«Авто»: клик в дыру — заливается горизонтальный слой, ограниченный блоками (любой формы). Shift+клик по блоку — перекрасить связную область</td></tr>
   <tr><td>L — Линия</td><td>клик — начало, следующие клики — ломаная линия; Esc или другой инструмент — завершить</td></tr>
+  <tr><td>K — Рамка · C — Круг</td><td>клик — первый угол / центр, второй клик — противоположный угол / радиус; плоскость — грань, по которой кликнули (пол или стена). Под инструментами: <b>Контур</b> или <b>Заполненная</b></td></tr>
   <tr><td>O — Точка фигуры</td><td>клик в сцене записывает позицию в активную фигуру</td></tr>
 </table>
 <p>Блок выбирается в палитре слева (есть поиск; там почти все блоки Minecraft до 1.21.1) или вводится вручную, напр. <code>minecraft:oak_stairs[facing=east]</code> или блок мода <code>create:andesite_casing</code>. <b>air</b> (воздух) — пустота: ставить или заливать им = удалять блоки.</p>
