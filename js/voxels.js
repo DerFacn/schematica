@@ -1,6 +1,9 @@
 // Sparse voxel storage + undo/redo history.
 const OFF = 65536, S = 131072; // coords in [-65536, 65535]; max key ≈ 2.25e15 < 2^53
 
+/** minecraft:air / cave_air / void_air (with or without block state) */
+export const AIR = /^(minecraft:)?(cave_|void_)?air(\[|$)/;
+
 export const key = (x, y, z) => ((x + OFF) * S + (y + OFF)) * S + (z + OFF);
 export function unkey(k) {
   const z = (k % S) - OFF;
@@ -37,8 +40,9 @@ export class VoxelGrid {
 
   begin() { if (!this.tx) this.tx = new Map(); }
 
-  /** id === null removes the block */
+  /** id === null removes the block; air ids are emptiness too (filling with air carves) */
   set(x, y, z, id) {
+    if (id != null && AIR.test(id)) id = null;
     if (x < -OFF || x >= OFF || y < -OFF || y >= OFF || z < -OFF || z >= OFF) return;
     const k = key(x, y, z);
     const old = this.map.has(k) ? this.map.get(k) : -1;
@@ -64,6 +68,16 @@ export class VoxelGrid {
     this.emit();
   }
 
+  /** merge the last n undo entries into one (a whole gizmo drag = one undo step) */
+  mergeLast(n, label) {
+    if (n < 2) return this.undoStack.at(-1);
+    const m = new Map();
+    for (const e of this.undoStack.splice(-n)) for (let i = 0; i < e.changes.length; i += 3) {
+      const k = e.changes[i]; if (m.has(k)) m.get(k)[1] = e.changes[i + 2]; else m.set(k, [e.changes[i + 1], e.changes[i + 2]]);
+    }
+    const changes = []; for (const [k, [o, nw]] of m) if (o !== nw) changes.push(k, o, nw);
+    const e = { label, changes }; this.undoStack.push(e); return e;
+  }
   _apply(changes, useNew) {
     for (let i = 0; i < changes.length; i += 3) {
       const k = changes[i], v = useNew ? changes[i + 2] : changes[i + 1];

@@ -53,7 +53,31 @@ button.danger:hover { border-color: var(--bad); }
 input, select, textarea { background: #12161b; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font: inherit; min-width: 0; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--acc); }
 textarea { width: 100%; resize: vertical; font-family: Consolas, monospace; font-size: 12px; }
-input[type=checkbox] { accent-color: var(--acc); }
+input:hover, select:hover, textarea:hover { border-color: #46505e; }
+/* checkboxes */
+input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; padding: 0; margin: 0; flex: none; cursor: pointer; border-radius: 4px;
+  background: #12161b center/12px no-repeat; transition: background-color .12s, border-color .12s; vertical-align: -3px; }
+input[type=checkbox]:checked { background-color: var(--acc); border-color: var(--acc);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101418' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+input[type=checkbox]:focus-visible { box-shadow: 0 0 0 2px #4fc3ff55; }
+label:has(> input[type=checkbox]) { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+/* selects */
+select { appearance: none; -webkit-appearance: none; padding-right: 24px; cursor: pointer;
+  background: #12161b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a95a5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 6px center/14px no-repeat; }
+select option { background: #1f242c; }
+/* number inputs: own stepper instead of the native spinner */
+input[type=number] { -moz-appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.num { position: relative; display: inline-flex; min-width: 0; }
+.num > input { width: 100%; padding-right: 20px; }
+.num .spin { position: absolute; right: 1px; top: 1px; bottom: 1px; width: 17px; display: flex; flex-direction: column; border-left: 1px solid var(--line); border-radius: 0 3px 3px 0; overflow: hidden; opacity: .85; transition: opacity .12s; }
+.num:hover .spin, .num:focus-within .spin { opacity: 1; }
+.num .spin button { flex: 1; padding: 0; border: none; border-radius: 0; background: #1a2027; color: var(--dim); min-height: 0; }
+.num .spin button:hover { background: var(--acc); color: #101418; }
+.num .spin button:active { transform: none; }
+.num .spin .ic { width: 11px; height: 11px; }
+.field .num { width: 100%; }
+.row > .num { width: 74px; }
 
 .dropdown { position: relative; }
 .dropdown .menu { display: none; position: fixed; top: 40px; left: 0; z-index: 1000; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px; min-width: 260px; box-shadow: 0 8px 24px #0008; }
@@ -98,6 +122,7 @@ input[type=checkbox] { accent-color: var(--acc); }
 .nudge { display: grid; grid-template-columns: repeat(4, auto); gap: 4px; justify-content: start; align-items: center; margin: 8px 0; }
 .nudge button { padding: 3px 8px; font-size: 12px; min-width: 38px; }
 .nudge span { color: var(--dim); font-size: 11px; }
+.nudge > span:last-child { grid-column: 1 / -1; }
 kbd.k { background: #12161b; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; font-size: 11px; }
 .field.w2 { grid-column: span 2; } .field.w3 { grid-column: span 3; }
 .field label { font-size: 11px; color: var(--dim); white-space: nowrap; }
@@ -105,7 +130,7 @@ kbd.k { background: #12161b; border: 1px solid var(--line); border-radius: 3px; 
 .field.check label { font-size: 12px; color: var(--text); }
 .field.hidden { display: none; }
 .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; align-items: center; }
-.row > input[type=number] { width: 64px; }
+.row > input[type=number] { width: 74px; }
 .btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
 .note { color: var(--dim); font-size: 12px; margin: 6px 0; }
 .note b { color: var(--text); }
@@ -189,3 +214,11 @@ kbd.k { background: #12161b; border: 1px solid var(--line); border-radius: 3px; 
 #invGrid .swatch { width: 36px; height: 36px; image-rendering: pixelated; }
 #fpPaused { position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 #fpPaused div { background: #000b; color: #fff; padding: 10px 16px; border-radius: 8px; }
+
+/* gizmo mode bar */
+#gizmoBar { position: absolute; left: 10px; top: 10px; z-index: 5; display: flex; gap: 2px; padding: 3px; background: #1f242ce6; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px #0006; }
+#gizmoBar button { padding: 5px 7px; background: transparent; border-color: transparent; color: var(--dim); }
+#gizmoBar button:hover { color: var(--text); background: var(--panel2); }
+#gizmoBar button.on { background: #1f6f99; color: #fff; border-color: var(--acc); }
+.dropdown .menu.lang-menu { min-width: 150px; }
+.lang-menu button.on { color: var(--acc); font-weight: 600; }

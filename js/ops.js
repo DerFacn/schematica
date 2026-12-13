@@ -290,6 +290,43 @@ export function moveBox(grid, box, d, copy) {
   return remask(box, moved, placed, copy);
 }
 
+/** a selection (box, areas or block mask) shifted by d — pure, the grid is not touched */
+export function shiftSel(sel, d) {
+  const sh = b => ({ min: b.min.map((v, i) => v + d[i]), max: b.max.map((v, i) => v + d[i]) });
+  const out = sh(sel);
+  if (sel.parts) out.parts = sel.parts.map(sh);
+  if (sel.mask) { out.mask = new Set(); for (const k of sel.mask) { const [x, y, z] = unkeyLocal(k); out.mask.add(key(x + d[0], y + d[1], z + d[2])); } }
+  return out;
+}
+/**
+ * Quarter turns about an axis, right-handed (n = +1 turns +X towards +Y around Z, +Y towards +Z around X,
+ * +Z towards +X around Y), keeping the box centre in place. Returns a point mapper and the new box.
+ */
+export function quarterTurn(box, axis, n) {
+  n = ((n % 4) + 4) % 4;
+  const s = boxSize(box);
+  const [u, v] = axis === 0 ? [1, 2] : axis === 1 ? [2, 0] : [0, 1];
+  const ns = s.slice(); if (n % 2) { ns[u] = s[v]; ns[v] = s[u]; }
+  const nmin = box.min.map((m, i) => m + Math.floor((s[i] - ns[i]) / 2));
+  const map = p => {
+    const r = [p[0] - box.min[0], p[1] - box.min[1], p[2] - box.min[2]];
+    for (let i = 0; i < n; i++) { // (u, v) -> (-v, u) inside a box of size su × sv
+      const ru = r[u], rv = r[v];
+      r[u] = (i % 2 ? s[u] : s[v]) - 1 - rv; r[v] = ru;
+    }
+    return [r[0] + nmin[0], r[1] + nmin[1], r[2] + nmin[2]];
+  };
+  return { map, box: { min: nmin, max: nmin.map((m, i) => m + ns[i] - 1) }, n };
+}
+/** blocks of a selection turned (pure): -> { placed, sel } with block states (facing / axis) rotated for Y turns */
+export function turnBlocks(blocks, sel, axis, n) {
+  const q = quarterTurn(sel, axis, n); if (!q.n) return null;
+  const st = (4 - q.n) % 4; // rotateStateY turns clockwise seen from above = negative right-handed
+  const placed = blocks.map(([x, y, z, id]) => [...q.map([x, y, z]), axis === 1 ? rotateStateY(id, st) : id]);
+  const out = sel.mask || sel.parts ? maskSelection(placed) || q.box : q.box;
+  return { placed, sel: out };
+}
+
 /** Rotate around axis by 90°*times, anchored at box min corner. */
 export function rotateBox(grid, box, axis, times, copy) {
   times = ((times % 4) + 4) % 4; if (!times) return box;

@@ -3,11 +3,41 @@
 import { LANG } from './i18n.js';
 import { icon } from './icons.js';
 
-export const APP_VERSION = '0.5.1';
+export const APP_VERSION = '0.6.0';
 export const REPO_URL = 'https://github.com/DerFacn/schematica';
 
 /** newest first; every entry has uk and en text */
 export const CHANGELOG = [
+  {
+    v: '0.6.0',
+    uk: ['Маніпулятор, повний список блоків, російська', [
+      '<b>Маніпулятор</b> як в Autodesk: стрілки (W) — тягніть, щоб рухати виділення або фігуру по осі; кільця (R) — поворот навколо X / Y / Z (виділення — по 90°, фігури 3D — по 15°, ескізи й криві — по 90°, напр. горизонтальна спіраль чи гелікс). Q — сховати. Перетягування — один крок Undo.',
+      'Рухоме виділення більше не знищує те, що під ним: блоки повертаються, коли виділення їде далі. Остаточно воно «лягає», коли ви робите щось інше.',
+      '<b>Повітря</b> — тепер порожнеча: ставити, заповнювати чи заливати повітрям означає видаляти блоки (напр. прорізи між колонами).',
+      'Палітра: майже всі блоки Minecraft до 1.21.1 (сходи, плити, стіни, двері, факели, воронки, поршні…). Блоки Create прибрано — їх дає текстур-пак або .jar моду. Ванільні текстури — завантажте клієнт Minecraft (.jar).',
+      'Мова: випадаючий список — українська, English, <b>русский</b>.',
+      'Іконка вкладки браузера, однаковий стиль полів чисел (свої кнопки ±), галочок і списків.',
+      'Ліцензія PolyForm Noncommercial 1.0.0: форки — з посиланням на оригінал, без комерційного використання; внески вітаються (CONTRIBUTING.md).',
+    ]],
+    en: ['Manipulator, full block list, Russian', [
+      'An Autodesk-style <b>manipulator</b>: arrows (W) — drag to move the selection or the shape along an axis; rings (R) — turn around X / Y / Z (selection in 90° steps, 3D shapes in 15°, sketches and curves in 90°, e.g. a horizontal spiral or helix). Q hides it. A whole drag is one undo step.',
+      'A moving selection no longer destroys what it passes over: the blocks come back once the selection moves on. It lands for good when you do something else.',
+      '<b>Air</b> is now emptiness: placing, filling or flooding with air removes blocks (e.g. openings between pillars).',
+      'Palette: nearly every Minecraft block up to 1.21.1 (stairs, slabs, walls, doors, torches, hoppers, pistons…). Create blocks were removed — a texture pack or the mod .jar provides them. For vanilla textures load the Minecraft client (.jar).',
+      'Language: a drop-down list — Ukrainian, English, <b>Russian</b>.',
+      'Browser tab icon; one style for number fields (own ± buttons), checkboxes and lists.',
+      'Licence PolyForm Noncommercial 1.0.0: forks must credit the original, no commercial use; contributions are welcome (CONTRIBUTING.md).',
+    ]],
+    ru: ['Манипулятор, полный список блоков, русский', [
+      '<b>Манипулятор</b> как в Autodesk: стрелки (W) — тяните, чтобы двигать выделение или фигуру по оси; кольца (R) — поворот вокруг X / Y / Z (выделение — по 90°, фигуры 3D — по 15°, эскизы и кривые — по 90°, напр. горизонтальная спираль или геликс). Q — скрыть. Перетаскивание — один шаг Undo.',
+      'Движущееся выделение больше не уничтожает то, что под ним: блоки возвращаются, когда выделение едет дальше. Окончательно оно «ложится», когда вы делаете что-то другое.',
+      '<b>Воздух</b> — теперь пустота: ставить, заполнять или заливать воздухом значит удалять блоки (напр. проёмы между колоннами).',
+      'Палитра: почти все блоки Minecraft до 1.21.1 (ступени, плиты, стены, двери, факелы, воронки, поршни…). Блоки Create убраны — их даёт текстур-пак или .jar мода. Ванильные текстуры — загрузите клиент Minecraft (.jar).',
+      'Язык: выпадающий список — українська, English, <b>русский</b>.',
+      'Иконка вкладки браузера, единый стиль числовых полей (свои кнопки ±), галочек и списков.',
+      'Лицензия PolyForm Noncommercial 1.0.0: форки — со ссылкой на оригинал, без коммерческого использования; вклад приветствуется (CONTRIBUTING.md).',
+    ]],
+  },
   {
     v: '0.5.1',
     uk: ['Мультивиділення', [
@@ -17,6 +47,10 @@ export const CHANGELOG = [
     en: ['Multi-selection', [
       '<b>Multi-selection</b>: Ctrl+click with the Select tool adds another area; fill, delete, replace, walls, copy and arrow moves work on all areas at once. Ctrl/Shift+click with the Move tool adds shapes.',
       'Fixed the doubled language button label; “selection only” export and materials respect a selected shape.',
+    ]],
+    ru: ['Мультивыделение', [
+      '<b>Мультивыделение</b>: Ctrl+клик инструментом Выделение добавляет ещё одну область; заполнение, удаление, замена, стены, копирование и движение стрелками работают со всеми областями сразу. Ctrl/Shift+клик инструментом Перемещение добавляет фигуры.',
+      'Исправлена двойная подпись на кнопке языка; экспорт и материалы «только выделение» учитывают выделенную фигуру.',
     ]],
   },
   {
@@ -30,6 +64,11 @@ export const CHANGELOG = [
       'Visual refresh: the same line icons replace emoji and symbols on buttons, tabs, the export menu and dialogs; buttons are grouped.',
       'Walk mode: a 9-slot <b>hotbar</b> (1–9 or mouse wheel) and an <b>inventory</b> (E) with search — pick any block, texture-pack blocks included.',
       'Esc in the inventory pauses the walk; click to continue, Esc again to exit.',
+    ]],
+    ru: ['Иконки и инвентарь в прогулке', [
+      'Редактор обновлён визуально: вместо эмодзи и символов — одинаковые линейные иконки на кнопках, вкладках, в меню экспорта и диалогах; кнопки сгруппированы.',
+      'Прогулка: <b>хотбар</b> на 9 ячеек (1–9 или колесо мыши) и <b>инвентарь</b> (E) с поиском — выбор любого блока, включая блоки текстур-пака.',
+      'Esc в инвентаре ставит прогулку на паузу; клик — продолжить, ещё раз Esc — выйти.',
     ]],
   },
   {
@@ -56,6 +95,17 @@ export const CHANGELOG = [
       'Switching tools clears an unfinished line.',
       'English UI (EN / УКР button in the top bar).',
     ]],
+    ru: ['Камера, прогулка, текстуры, английский', [
+      'Новая камера: панорама «держит» точку под курсором, зум — к курсору, скорость не зависит от размера сетки. <b>Shift</b> — быстрее.',
+      'Сетка подстраивается под масштаб: вблизи видно каждый блок, издалека — только чанки (16) и регионы (256).',
+      'Режим <b>Прогулка</b> (V): ходьба от первого лица со столкновениями, прыжки, бег (дважды W или R — как в Minecraft; Ctrl+W браузер перехватить не даёт), полёт (F), ломать/ставить блоки.',
+      '<b>Текстур-паки</b>: загрузите ресурс-пак .zip или .jar мода/клиента — блоки получают текстуры, новые текстуры становятся блоками в палитре.',
+      'Покраска: размер кисти (1/3/5/9) и заливка — вся видимая <b>грань</b> или вся <b>фигура</b> того же блока. Размер кисти работает и для «Ломать».',
+      'Заливка (G) в режиме «Авто» заполняет горизонтальный слой в месте клика — напр. дыру любой формы (звезду) в полу.',
+      'Шаблоны фигур больше не меняют ракурс камеры.',
+      'Смена инструмента убирает недорисованную линию.',
+      'Английский язык интерфейса.',
+    ]],
   },
   {
     v: '0.3.0',
@@ -74,6 +124,14 @@ export const CHANGELOG = [
       'The ground grid grows automatically when you build past its edge.',
       'Working area extended to ±65,536 blocks on each axis (was ±2048).',
       'Tool icons, aligned names and shortcuts.',
+    ]],
+    ru: ['Удобство интерфейса', [
+      'Кнопка <b>Инфо</b> (F1): руководство пользователя, журнал версий, ссылка на репозиторий.',
+      'Правая панель теперь скрывается полностью, как левая: рабочая зона занимает освободившееся место.',
+      'Меню «Экспорт» больше не прячется под рабочей зоной.',
+      'Сетка под моделью автоматически растёт, когда строите за её пределами.',
+      'Рабочая область увеличена до ±65 536 блоков по каждой оси (раньше ±2048).',
+      'Иконки для инструментов, ровное выравнивание названий и горячих клавиш.',
     ]],
   },
   {
@@ -94,6 +152,14 @@ export const CHANGELOG = [
       'Shortcuts work on any keyboard layout.',
       'Docker Compose (BusyBox, optional nginx), port 24817, bilingual README.',
     ]],
+    ru: ['Перемещение, заливка, хостинг', [
+      'Правую панель можно скрывать и расширять, потянув за край.',
+      'Предпросмотр фигуры скрывается после «Применить»; <kbd class="k">H</kbd> или кнопка «Просмотр» — показать снова.',
+      'Инструмент <b>Перемещение (M)</b>: клик по фигуре — выделение, стрелки и PgUp/PgDn — движение по трём осям.',
+      'Вкладка <b>Заполнение</b>: заливка замкнутых контуров, инструмент Заливка (G), узоры блоков, перекраска.',
+      'Горячие клавиши работают на любой раскладке.',
+      'Docker Compose (BusyBox, nginx — опционально), порт 24817, двуязычный README.',
+    ]],
   },
   {
     v: '0.1.0',
@@ -110,6 +176,13 @@ export const CHANGELOG = [
       'Curves: sine, parabola, catenary, spiral, helix, Bézier, parametric.',
       'Selection operations: copy, move, rotate, mirror, scale, patterns.',
       'Import STL / OBJ / DXF (from Fusion), .nbt / .schem / .litematic. Export: Create .nbt (1.21.1), .schem, .mcfunction.',
+    ]],
+    ru: ['Первая версия', [
+      '3D-редактор блоков: ставить, ломать, красить, пипетка, выделение, линия; Undo/Redo.',
+      'Параметрические тела, разрезы и полые оболочки; эскизы (арки: полуэллипс, парабола, цепная, готическая) → выдавливание, вращение, рёбра.',
+      'Кривые: синусоида, парабола, цепная, спираль, винт, Безье, параметрические.',
+      'Операции с выделением: копирование, перемещение, поворот, зеркало, масштаб, массивы.',
+      'Импорт STL / OBJ / DXF (из Fusion), .nbt / .schem / .litematic. Экспорт: Create .nbt (1.21.1), .schem, .mcfunction.',
     ]],
   },
 ];
@@ -139,7 +212,7 @@ const GUIDE_UK = `
   <tr><td>L — Лінія</td><td>клік — початок, наступні кліки — ламана лінія; Esc або інший інструмент — завершити</td></tr>
   <tr><td>O — Точка фігури</td><td>клік у сцені записує позицію в активну фігуру</td></tr>
 </table>
-<p>Блок вибирається в палітрі зліва (є пошук) або вводиться вручну, напр. <code>create:andesite_casing</code> чи <code>minecraft:oak_stairs[facing=east]</code>.</p>
+<p>Блок вибирається в палітрі зліва (є пошук; там майже всі блоки Minecraft до 1.21.1) або вводиться вручну, напр. <code>minecraft:oak_stairs[facing=east]</code> чи блок моду <code>create:andesite_casing</code>. <b>air</b> (повітря) — порожнеча: ставити чи заливати ним = видаляти блоки.</p>
 
 <h4>Фігури, ескізи, криві (права панель)</h4>
 <ol>
@@ -158,6 +231,14 @@ const GUIDE_UK = `
   <tr><td>PgUp / PgDn, Ctrl+↑↓</td><td>рух по висоті (Y)</td></tr>
   <tr><td>Shift + стрілка</td><td>крок 5 блоків</td></tr>
   <tr><td>Без виділення</td><td>стрілки рухають попередній перегляд фігури</td></tr>
+</table>
+<p>Блоки, над якими проїжджає виділення, не губляться: вони повертаються, щойно виділення рухається далі. Остаточно виділення «лягає», коли ви робите щось інше.</p>
+
+<h4>Маніпулятор (стрілки й кільця)</h4>
+<table>
+  <tr><td>W — стрілки</td><td>тягніть стрілку — рух виділення або фігури вздовж осі, крок 1 блок</td></tr>
+  <tr><td>R — кільця</td><td>тягніть кільце — поворот навколо осі: виділення по 90°, фігури 3D по 15°, ескізи й криві по 90° (напр. горизонтальна спіраль)</td></tr>
+  <tr><td>Q</td><td>сховати маніпулятор (кнопки є й угорі зліва сцени)</td></tr>
 </table>
 
 <h4>Заповнення (вкладка «Заповнення»)</h4>
@@ -199,7 +280,7 @@ const GUIDE_UK = `
   <tr><td>H</td><td>сховати / показати перегляд фігури</td></tr>
   <tr><td>[ і ]</td><td>сховати / показати ліву і праву панель</td></tr>
   <tr><td>F1</td><td>це вікно</td></tr>
-  <tr><td>EN / УКР</td><td>мова інтерфейсу</td></tr>
+  <tr><td>Кнопка мови</td><td>українська / English / русский</td></tr>
 </table>
 <p class="note">Проект автоматично зберігається в браузері. Для бекапу — «Зберегти» (.json).</p>
 `;
@@ -229,7 +310,7 @@ const GUIDE_EN = `
   <tr><td>L — Line</td><td>click — start, next clicks — polyline; Esc or another tool — finish</td></tr>
   <tr><td>O — Shape point</td><td>a click in the scene sets the position of the active shape</td></tr>
 </table>
-<p>Choose a block in the palette on the left (searchable) or type an id, e.g. <code>create:andesite_casing</code> or <code>minecraft:oak_stairs[facing=east]</code>.</p>
+<p>Choose a block in the palette on the left (searchable; it has nearly every Minecraft block up to 1.21.1) or type an id, e.g. <code>minecraft:oak_stairs[facing=east]</code> or a mod block such as <code>create:andesite_casing</code>. <b>air</b> is emptiness: placing or filling with it removes blocks.</p>
 
 <h4>Shapes, sketches, curves (right panel)</h4>
 <ol>
@@ -248,6 +329,14 @@ const GUIDE_EN = `
   <tr><td>PgUp / PgDn, Ctrl+↑↓</td><td>vertical move (Y)</td></tr>
   <tr><td>Shift + arrow</td><td>5-block step</td></tr>
   <tr><td>No selection</td><td>the arrows move the shape preview</td></tr>
+</table>
+<p>Blocks the selection passes over are not lost: they come back as soon as the selection moves on. The selection lands for good when you do something else.</p>
+
+<h4>Manipulator (arrows and rings)</h4>
+<table>
+  <tr><td>W — arrows</td><td>drag an arrow to move the selection or shape along its axis, 1-block steps</td></tr>
+  <tr><td>R — rings</td><td>drag a ring to turn around its axis: selection in 90° steps, 3D shapes in 15°, sketches and curves in 90° (e.g. a horizontal spiral)</td></tr>
+  <tr><td>Q</td><td>hide the manipulator (the buttons are also at the top left of the scene)</td></tr>
 </table>
 
 <h4>Fill tab</h4>
@@ -289,9 +378,107 @@ const GUIDE_EN = `
   <tr><td>H</td><td>hide / show the shape preview</td></tr>
   <tr><td>[ and ]</td><td>hide / show the left and right panels</td></tr>
   <tr><td>F1</td><td>this window</td></tr>
-  <tr><td>EN / УКР</td><td>interface language</td></tr>
+  <tr><td>Language button</td><td>українська / English / русский</td></tr>
 </table>
 <p class="note">The project is saved in the browser automatically. For a backup use “Save” (.json).</p>
+`;
+
+const GUIDE_RU = `
+<h4>Камера</h4>
+<table>
+  <tr><td>ПКМ + движение</td><td>вращать камеру</td></tr>
+  <tr><td>СКМ + движение</td><td>панорама — точка под курсором «едет» за мышью</td></tr>
+  <tr><td>Колесо</td><td>масштаб в сторону курсора</td></tr>
+  <tr><td>Shift</td><td>держите вместе с колесом / СКМ — втрое быстрее</td></tr>
+  <tr><td>F / «Всё»</td><td>показать всю модель (или выделение)</td></tr>
+  <tr><td>Изо, Сверху, Спереди, Сбоку</td><td>стандартные виды</td></tr>
+  <tr><td>V / «Прогулка»</td><td>ходьба от первого лица: WASD, пробел — прыжок, Shift — присесть, дважды W или R — бег, F — полёт, ЛКМ/ПКМ — ломать/ставить, Esc — выйти</td></tr>
+  <tr><td>E · 1–9 · колесо</td><td>в прогулке: инвентарь (любой блок в активную ячейку) и выбор ячейки хотбара</td></tr>
+</table>
+
+<h4>Инструменты (левая панель, ЛКМ)</h4>
+<table>
+  <tr><td>B — Ставить</td><td>ставит текущий блок на грань под курсором или на сетку</td></tr>
+  <tr><td>E — Ломать</td><td>удаляет блоки, можно протягивать; размер кисти 1/3/5/9</td></tr>
+  <tr><td>P — Красить</td><td><b>Кисть</b> (1/3/5/9, протягивать) · <b>Грань</b> — вся видимая поверхность того же блока в этой плоскости · <b>Фигура</b> — все соединённые блоки того же типа</td></tr>
+  <tr><td>I — Пипетка</td><td>берёт блок из сцены как текущий</td></tr>
+  <tr><td>S — Выделение</td><td>два клика — два противоположных угла рамки; <b>Ctrl</b>+клики — добавить ещё одну область (операции работают со всеми)</td></tr>
+  <tr><td>M — Перемещение</td><td>клик по блоку выделяет всю связную фигуру (Shift или Ctrl — добавить ещё, Alt — только тот же тип блока)</td></tr>
+  <tr><td>G — Заливка</td><td>«Авто»: клик в дыру — заливается горизонтальный слой, ограниченный блоками (любой формы). Shift+клик по блоку — перекрасить связную область</td></tr>
+  <tr><td>L — Линия</td><td>клик — начало, следующие клики — ломаная линия; Esc или другой инструмент — завершить</td></tr>
+  <tr><td>O — Точка фигуры</td><td>клик в сцене записывает позицию в активную фигуру</td></tr>
+</table>
+<p>Блок выбирается в палитре слева (есть поиск; там почти все блоки Minecraft до 1.21.1) или вводится вручную, напр. <code>minecraft:oak_stairs[facing=east]</code> или блок мода <code>create:andesite_casing</code>. <b>air</b> (воздух) — пустота: ставить или заливать им = удалять блоки.</p>
+
+<h4>Фигуры, эскизы, кривые (правая панель)</h4>
+<ol>
+  <li>Откройте вкладку <b>Фигуры 3D</b>, <b>Эскиз</b> или <b>Кривые</b> и выберите шаблон или тип.</li>
+  <li>Задайте позицию (минимальный угол) и размеры — <b>всё в блоках</b>. Синий полупрозрачный предпросмотр показывает результат.</li>
+  <li>Позицию можно взять кликом («Позиция по клику» или инструмент O), двигать предпросмотр стрелками или манипулятором.</li>
+  <li><b>Операция</b>: Добавить / Вырезать / Заменить / Пересечение — как Join / Cut / Intersect в Fusion.</li>
+  <li><b>Заполнение</b>: сплошное или оболочка толщиной t. «Разрез» оставляет половину тела (купол, чаша, арка).</li>
+  <li>«Применить» (Enter) — поставить блоки. «Применить и выделить» — сразу выделить фигуру для перемещения.</li>
+</ol>
+<p><b>Пример — ангар с эллиптическим потолком:</b> Эскиз → «Ангар: полуэллипс» → ширина 41, высота 20, длина 60 → Применить. Для каркаса задайте «Рёбра каждые N». Ворота: Фигуры 3D → Параллелепипед, операция «Вырезать».</p>
+
+<h4>Перемещение фигур</h4>
+<table>
+  <tr><td>←↑→↓</td><td>движение по горизонтали относительно камеры («вверх» = от себя)</td></tr>
+  <tr><td>PgUp / PgDn, Ctrl+↑↓</td><td>движение по высоте (Y)</td></tr>
+  <tr><td>Shift + стрелка</td><td>шаг 5 блоков</td></tr>
+  <tr><td>Без выделения</td><td>стрелки двигают предпросмотр фигуры</td></tr>
+</table>
+<p>Блоки, над которыми проезжает выделение, не теряются: они возвращаются, как только выделение движется дальше. Окончательно выделение «ложится», когда вы делаете что-то другое.</p>
+
+<h4>Манипулятор (стрелки и кольца)</h4>
+<table>
+  <tr><td>W — стрелки</td><td>тяните стрелку — движение выделения или фигуры вдоль оси, шаг 1 блок</td></tr>
+  <tr><td>R — кольца</td><td>тяните кольцо — поворот вокруг оси: выделение по 90°, фигуры 3D по 15°, эскизы и кривые по 90° (напр. горизонтальная спираль)</td></tr>
+  <tr><td>Q</td><td>скрыть манипулятор (кнопки есть и вверху слева сцены)</td></tr>
+</table>
+
+<h4>Заполнение (вкладка «Заполнение»)</h4>
+<ul>
+  <li><b>Залить замкнутые области</b> — заполняет всё, что окружено блоками, в каждом слое (X / Y / Z) или в 3D. «Основание закрыто» — низ рамки считается стеной (для арок на земле).</li>
+  <li><b>Узор</b> — микс блоков по весам, шахматка, полосы, градиент по высоте. Когда включено, его используют все инструменты и фигуры.</li>
+  <li>Перекрасить всё / только поверхность, заменить один тип блока другим.</li>
+</ul>
+
+<h4>Текстур-паки (вкладка «Вид»)</h4>
+<ul>
+  <li>Загрузите ресурс-пак <b>.zip</b> — блоки рисуются его текстурами.</li>
+  <li>Для ванильных текстур можно загрузить сам клиент Minecraft: <code>.minecraft/versions/1.21.1/1.21.1.jar</code>; для Create — <code>.jar</code> мода из папки <code>mods</code>.</li>
+  <li>Текстуры из пака, которых нет во встроенном списке, появляются в палитре как новые блоки — ими можно рисовать.</li>
+  <li>Паки хранятся в браузере. Галочка «показывать текстуры» включает/выключает их.</li>
+</ul>
+
+<h4>Импорт из Fusion и других программ</h4>
+<ul>
+  <li><b>STL / OBJ</b> (Fusion: правый клик по телу → Save as Mesh) — вокселизация, масштаб в блоках.</li>
+  <li><b>DXF</b> (Fusion: правый клик по эскизу → Save as DXF) — контуры в блоки, с выдавливанием.</li>
+  <li><b>.nbt / .schem / .litematic</b> — готовые схематики.</li>
+</ul>
+
+<h4>Перенос в Minecraft (NeoForge 1.21.1 + Create)</h4>
+<ol>
+  <li><b>Create:</b> Экспорт → <code>.nbt</code> → положить в <code>.minecraft/schematics/</code>. В игре: Schematic Table + пустая схема → выбрать файл → разместить → Schematicannon.</li>
+  <li><b>Без модов:</b> тот же <code>.nbt</code> в <code>saves/&lt;мир&gt;/generated/minecraft/structures/имя.nbt</code>, затем <code>/place template minecraft:имя ~ ~ ~</code>.</li>
+  <li><b>WorldEdit:</b> <code>.schem</code> в <code>config/worldedit/schematics/</code>, затем <code>//schem load имя</code> и <code>//paste</code>.</li>
+  <li><b>Датапак:</b> <code>.mcfunction</code> строит от позиции игрока.</li>
+</ol>
+
+<h4>Прочее</h4>
+<table>
+  <tr><td>Ctrl+Z / Ctrl+Y</td><td>отменить / повторить</td></tr>
+  <tr><td>Ctrl+C / X / V</td><td>копировать / вырезать / вставить под курсор</td></tr>
+  <tr><td>Del</td><td>удалить выделенное</td></tr>
+  <tr><td>Esc</td><td>скрыть предпросмотр, затем сбросить выделение</td></tr>
+  <tr><td>H</td><td>скрыть / показать предпросмотр фигуры</td></tr>
+  <tr><td>[ и ]</td><td>скрыть / показать левую и правую панель</td></tr>
+  <tr><td>F1</td><td>это окно</td></tr>
+  <tr><td>Кнопка языка</td><td>українська / English / русский</td></tr>
+</table>
+<p class="note">Проект автоматически сохраняется в браузере. Для бэкапа — «Сохранить» (.json).</p>
 `;
 
 const GH_ICON = icon('github');
@@ -304,7 +491,9 @@ ${repoLink()}
 <p>Там можна знайти вихідний код, повідомити про помилку або запропонувати ідею.</p>
 <div class="info">${icon('warning')}Увесь проект — код, документація й конфігурація — написаний за допомогою штучного інтелекту (Claude, Anthropic) за технічним завданням автора.</div>
 <h4>Технології</h4>
-<p>Чистий JavaScript (ES-модулі, без збірки), Three.js для 3D. Усе працює в браузері — модель і текстур-паки нікуди не відправляються.</p>`;
+<p>Чистий JavaScript (ES-модулі, без збірки), Three.js для 3D. Усе працює в браузері — модель і текстур-паки нікуди не відправляються.</p>
+<h4>Ліцензія</h4>
+<p>PolyForm Noncommercial 1.0.0 (файл <code>LICENSE.md</code>). Можна користуватися, змінювати й робити форки для некомерційних цілей — з посиланням на оригінальний репозиторій. Комерційне використання не дозволене. Внески (pull request) вітаються, див. <code>CONTRIBUTING.md</code>.</p>`;
 const ABOUT_EN = () => `
 <h4>Schematica ${APP_VERSION}</h4>
 <p>An online CAD for designing Minecraft buildings in blocks: parametric shapes, sketches and curves with exact math, import from Fusion, export to Create / WorldEdit schematics.</p>
@@ -312,15 +501,28 @@ ${repoLink()}
 <p>Source code, bug reports and ideas are welcome there.</p>
 <div class="info">${icon('warning')}The entire project — code, documentation and configuration — was written with the help of artificial intelligence (Claude by Anthropic) based on the author's requirements.</div>
 <h4>Technology</h4>
-<p>Plain JavaScript (ES modules, no build step) and Three.js for 3D. Everything runs in the browser — your model and texture packs are never uploaded.</p>`;
+<p>Plain JavaScript (ES modules, no build step) and Three.js for 3D. Everything runs in the browser — your model and texture packs are never uploaded.</p>
+<h4>Licence</h4>
+<p>PolyForm Noncommercial 1.0.0 (see <code>LICENSE.md</code>). You may use, change and fork it for noncommercial purposes, crediting the original repository. Commercial use is not allowed. Contributions (pull requests) are welcome, see <code>CONTRIBUTING.md</code>.</p>`;
+const ABOUT_RU = () => `
+<h4>Schematica ${APP_VERSION}</h4>
+<p>Онлайн-CAD для проектирования построек Minecraft в блоках: параметрические фигуры, эскизы и кривые с точной математикой, импорт из Fusion, экспорт в схематики Create / WorldEdit.</p>
+${repoLink()}
+<p>Там можно найти исходный код, сообщить об ошибке или предложить идею.</p>
+<div class="info">${icon('warning')}Весь проект — код, документация и конфигурация — написан с помощью искусственного интеллекта (Claude, Anthropic) по техническому заданию автора.</div>
+<h4>Технологии</h4>
+<p>Чистый JavaScript (ES-модули, без сборки), Three.js для 3D. Всё работает в браузере — модель и текстур-паки никуда не отправляются.</p>
+<h4>Лицензия</h4>
+<p>PolyForm Noncommercial 1.0.0 (файл <code>LICENSE.md</code>). Можно пользоваться, изменять и делать форки в некоммерческих целях — со ссылкой на оригинальный репозиторий. Коммерческое использование запрещено. Вклад (pull request) приветствуется, см. <code>CONTRIBUTING.md</code>.</p>`;
 
 function changesHtml() {
   const en = LANG === 'en';
   return CHANGELOG.map((e, i) => {
-    const [title, items] = en ? e.en : e.uk;
+    const [title, items] = e[LANG] || e.uk;
     return `<div class="ver-entry${i === 0 ? ' latest' : ''}"><h4>v${e.v}<small>${title}</small></h4><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
   }).join('') + (en
     ? `<p class="note">Full history — in the <a href="${REPO_URL}/commits" target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>`
+    : LANG === 'ru' ? `<p class="note">Полная история изменений — в <a href="${REPO_URL}/commits" target="_blank" rel="noopener noreferrer">репозитории на GitHub</a>.</p>`
     : `<p class="note">Повна історія змін — у <a href="${REPO_URL}/commits" target="_blank" rel="noopener noreferrer">репозиторії на GitHub</a>.</p>`);
 }
 
@@ -329,9 +531,10 @@ export function initInfo() {
   const body = document.getElementById('infoBody');
   const en = LANG === 'en';
   document.getElementById('infoVer').textContent = 'v' + APP_VERSION;
-  body.innerHTML = `<section data-sec="guide" class="help">${en ? GUIDE_EN : GUIDE_UK}</section>
+  const ru = LANG === 'ru';
+  body.innerHTML = `<section data-sec="guide" class="help">${en ? GUIDE_EN : ru ? GUIDE_RU : GUIDE_UK}</section>
     <section data-sec="changes">${changesHtml()}</section>
-    <section data-sec="about">${en ? ABOUT_EN() : ABOUT_UK()}</section>`;
+    <section data-sec="about">${en ? ABOUT_EN() : ru ? ABOUT_RU() : ABOUT_UK()}</section>`;
   const tabs = dlg.querySelectorAll('header button.tab');
   const show = sec => {
     tabs.forEach(b => b.classList.toggle('on', b.dataset.sec === sec));

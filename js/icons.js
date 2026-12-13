@@ -82,3 +82,43 @@ export function decorateIcons(root = document) {
     if (!e.textContent.trim()) e.classList.add('icon-only');
   });
 }
+
+/** custom stepper for every number input (the native spinner looks different in every browser) */
+export function enhanceNumbers(root = document) {
+  const wrap = inp => {
+    if (inp.dataset.num || inp.closest('#fpInv')) return;
+    inp.dataset.num = '1';
+    const box = document.createElement('span'); box.className = 'num';
+    inp.replaceWith(box); box.append(inp);
+    const spin = document.createElement('span'); spin.className = 'spin';
+    for (const [dir, ic] of [[1, 'chevronUp'], [-1, 'chevronDown']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.innerHTML = icon(ic);
+      let t1, t2;
+      const stop = () => { clearTimeout(t1); clearInterval(t2); };
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); const k = e.shiftKey ? 5 : 1;
+        stepBy(inp, dir * k); t1 = setTimeout(() => { t2 = setInterval(() => stepBy(inp, dir * k), 60); }, 400);
+      });
+      b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop);
+      spin.append(b);
+    }
+    box.append(spin);
+  };
+  root.querySelectorAll?.('input[type=number]').forEach(wrap);
+  if (root.matches?.('input[type=number]')) wrap(root);
+}
+function stepBy(inp, n) {
+  const st = parseFloat(inp.step); const step = isFinite(st) && st > 0 ? st : 1;
+  const v = parseFloat(inp.value) || 0;
+  let nv = +(v + n * step).toFixed(6);
+  if (inp.min !== '' && nv < +inp.min) nv = +inp.min;
+  if (inp.max !== '' && nv > +inp.max) nv = +inp.max;
+  inp.value = nv;
+  inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+}
+/** apply to everything rendered later as well */
+export function watchNumbers() {
+  enhanceNumbers(document);
+  new MutationObserver(list => { for (const m of list) m.addedNodes.forEach(n => n.nodeType === 1 && enhanceNumbers(n)); })
+    .observe(document.body, { childList: true, subtree: true });
+}

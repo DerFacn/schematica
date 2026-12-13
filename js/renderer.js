@@ -334,6 +334,7 @@ export class Renderer {
     if (this.dirty) this.rebuild();
     const dt = this.clock.getDelta();
     if (this.fp.active) { this.fp.update(dt); this.onFpFrame?.(); }
+    this.onFrame?.();
     this.renderer.render(this.scene, this.camera);
   }
 }

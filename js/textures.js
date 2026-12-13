@@ -138,13 +138,19 @@ export class TexturePacks {
     };
     // try the name itself, then common derived-block bases (stairs → planks etc.)
     const cand = [name];
-    const strip = name.replace(/_(stairs|slab|wall|fence_gate|fence|pressure_plate|button)$/, '');
-    if (strip !== name) cand.push(strip, strip + 's', strip.replace(/_brick$/, '_bricks'), strip + '_planks', strip.replace(/_tile$/, '_tiles'));
+    const n0 = name.replace(/^waxed_/, '');            // waxed copper looks the same
+    if (n0 !== name) cand.push(n0);
+    if (ALIAS[n0]) cand.push(ALIAS[n0]);
+    const strip = n0.replace(/_(stairs|slab|wall|fence_gate|fence|pressure_plate|button|hanging_sign|wall_sign|sign)$/, '');
+    if (strip !== n0) cand.push(strip, strip + 's', strip.replace(/_brick$/, '_bricks'), strip + '_planks', strip.replace(/_tile$/, '_tiles'), strip + '_block', ALIAS[strip]);
+    // carpets / beds / banners look like their wool, panes like their glass
+    const dye = n0.match(/^(.*)_(carpet|bed|banner)$/); if (dye) cand.push(dye[1] + '_wool');
+    if (/_pane$/.test(n0)) cand.push(n0.replace(/_pane$/, ''));
     if (/_wood$/.test(name)) cand.push(name.replace(/_wood$/, '_log'));
     if (/_hyphae$/.test(name)) cand.push(name.replace(/_hyphae$/, '_stem'));
     if (name === 'grass_block') { const f = [T('grass_block_side'), T('grass_block_side'), T('grass_block_top'), T('dirt'), T('grass_block_side'), T('grass_block_side')]; if (f[2]) { this.blockCache.set(b, f.map(x => x || f[2])); return this.blockCache.get(b); } }
     let res = null;
-    for (const c of cand) { res = pick(c); if (res) break; }
+    for (const c of cand) { if (!c) continue; res = pick(c); if (res) break; }
     if (res && /_wood$/.test(name)) res = res.map(() => res[0]); // wood = bark on all sides
     this.blockCache.set(b, res);
     return res;
@@ -165,6 +171,15 @@ export class TexturePacks {
     return out.sort();
   }
 }
+
+/** vanilla blocks whose texture has another name */
+const ALIAS = {
+  smooth_quartz: 'quartz_block_bottom', smooth_sandstone: 'sandstone_top', smooth_red_sandstone: 'red_sandstone_top', quartz: 'quartz_block',
+  sticky_piston: 'piston', dispenser: 'furnace', dropper: 'furnace', carved_pumpkin: 'pumpkin', jack_o_lantern: 'pumpkin',
+  chest: 'oak_planks', trapped_chest: 'oak_planks', ender_chest: 'obsidian', hopper: 'hopper_outside', moss_carpet: 'moss_block',
+  campfire: 'campfire_log', soul_campfire: 'soul_campfire_log', smooth_stone: 'smooth_stone', petrified_oak: 'oak_planks',
+  redstone_wire: 'redstone_block', beehive: 'beehive_end', anvil: 'anvil', cauldron: 'cauldron_side', piglin_head: 'netherrack',
+};
 
 async function makeTex(key, blob) {
   const bmp = await createImageBitmap(blob);

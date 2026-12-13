@@ -7,9 +7,10 @@ import * as O from './ops.js';
 import { exportStructureNbt, exportSponge, exportMcfunction, importSchematicFile } from './formats.js';
 import { parseSTL, parseOBJ, voxelizeMesh, parseDXF, rasterizeDXF } from './meshimport.js';
 import { PATTERNS, makePattern } from './pattern.js';
-import { key, unkey } from './voxels.js';
+import { key, unkey, AIR } from './voxels.js';
 import { initInfo } from './info.js';
-import { icon, decorateIcons } from './icons.js';
+import { icon, decorateIcons, watchNumbers } from './icons.js';
+import { Gizmo } from './gizmo.js';
 import { LANG, setLang, tr, startTranslation } from './i18n.js';
 
 const $ = s => document.querySelector(s);
@@ -21,7 +22,8 @@ const packs = new TexturePacks();
 view.packs = packs;
 setColorResolver(id => packs.color(id));
 /** css background for a block swatch: pack texture if loaded, else the colour */
-const swatchBg = id => packs.swatch(id) || blockColor(id);
+const AIR_BG = 'repeating-conic-gradient(#8a93a0 0 25%, #4a525e 0 50%) 0 0/8px 8px';
+const swatchBg = id => AIR.test(id) ? AIR_BG : packs.swatch(id) || blockColor(id);
 
 const state = {
   tool: 'place', block: 'minecraft:stone', sel: null, selStart: null, lineStart: null,
@@ -201,6 +203,9 @@ function genPanel(id, title, intro, fields, gen, presets = []) {
     for (const [name, vals] of presets) { const b = el('button', { className: 'preset', textContent: name }); b.onclick = () => { p.form.set(vals); refreshPreview(); }; pr.append(b); }
     p.el.append(el('h4', { textContent: 'Шаблони' }), pr);
   }
+  // panels without their own rotation get quarter turns (the arrows/rings manipulator uses them too)
+  const ownRot = fields.some(f => f.k === 'rx');
+  if (!ownRot) fields = [...fields, ...['x', 'y', 'z'].map(a => ({ k: 'r' + a, l: `Поворот ${a.toUpperCase()}° (крок 90)`, t: 'n', d: 0, step: 90 }))];
   p.form = buildForm([...fields, MODE_FIELD], () => schedulePreview());
   p.el.append(p.form.el);
   p.info = el('div', { className: 'info' }, '—');
@@ -217,8 +222,30 @@ function genPanel(id, title, intro, fields, gen, presets = []) {
   applySel.onclick = () => applyPreview(true); applySel.dataset.icon = 'checkBox';
   btns.append(apply, applySel, pick, center);
   p.el.append(btns, nudgePad((axis, d) => nudgePreview(axis, d), 'Рух фігури'), p.info);
-  p.gen = gen;
+  p.gen = ownRot ? gen : v => quarterPositions(gen(v), v);
+  p.angleStep = ownRot ? 15 : 90;
   return p;
+}
+/** turn generated positions by whole quarter turns (rx, ry, rz in degrees) about their own centre */
+function quarterPositions(pos, v) {
+  const q = ['rx', 'ry', 'rz'].map(k => Math.round((v[k] || 0) / 90));
+  if (!pos || !pos.length || q.every(n => !(n % 4))) return pos;
+  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], pos[i + k]); mx[k] = Math.max(mx[k], pos[i + k]); }
+  let box = { min: mn, max: mx }; const out = Int32Array.from(pos);
+  for (let a = 0; a < 3; a++) {
+    if (!(q[a] % 4)) continue;
+    const t = O.quarterTurn(box, a, q[a]);
+    for (let i = 0; i < out.length; i += 3) { const p = t.map([out[i], out[i + 1], out[i + 2]]); out[i] = p[0]; out[i + 1] = p[1]; out[i + 2] = p[2]; }
+    box = t.box;
+  }
+  return out;
+}
+function turnPreview(axis, n) {
+  const p = panels[state.tab]; if (!p?.form?.inputs?.rx) return;
+  const k = 'r' + 'xyz'[axis], v = p.form.get();
+  p.form.set({ [k]: ((v[k] || 0) + n * p.angleStep) % 360 });
+  state.previewHidden = false; refreshPreview();
 }
 
 /** small ±X ±Y ±Z button pad */
@@ -434,8 +461,12 @@ const panelCurve = genPanel('curve', 'Криві',
   $('#opCopy').onclick = need(copySel);
   $('#opCut').onclick = need(() => { copySel(); O.clearBox(grid, state.sel, 'Вирізати'); });
   $('#opPaste').onclick = () => pasteAt(state.sel ? state.sel.min : [0, 0, 0]);
-  $('#opMove').onclick = need(() => setSel(O.moveBox(grid, state.sel, [num('mvx'), num('mvy'), num('mvz')].map(Math.round), $('#mvCopy').checked)));
-  $('#opRotate').onclick = need(() => setSel(O.rotateBox(grid, solidSel(), +$('#rotAxis').value, +$('#rotTimes').value, false)));
+  $('#opMove').onclick = need(() => {
+    const v = [num('mvx'), num('mvy'), num('mvz')].map(Math.round);
+    if ($('#mvCopy').checked) return setSel(O.moveBox(grid, state.sel, v, true));
+    floatOp((blocks, sel) => ({ placed: blocks.map(([x, y, z, id]) => [x + v[0], y + v[1], z + v[2], id]), sel: O.shiftSel(sel, v) }), 'Перемістити');
+  });
+  $('#opRotate').onclick = need(() => { const ax = +$('#rotAxis').value, t = +$('#rotTimes').value; turnSel(ax, ax === 2 ? t : -t); });
   $('#opMirror').onclick = need(() => setSel(O.mirrorBox(grid, solidSel(), +$('#mirAxis').value, $('#mirMode').value)));
   $('#opScale').onclick = need(() => setSel(O.scaleBox(grid, solidSel(), num('scaleK'))));
   $('#opLinear').onclick = need(() => O.linearPattern(grid, solidSel(), Math.max(1, num('lpN') | 0), [num('lpx'), num('lpy'), num('lpz')].map(Math.round)));
@@ -448,10 +479,59 @@ function nudgeAny(axis, d) {
   else if (!nudgePreview(axis, d) && state.sel) moveSel(axis, d);
 }
 function moveSel(axis, d) {
-  if (!state.sel) return;
+  if (!state.sel || !d) return;
   const v = [0, 0, 0]; v[axis] = d;
-  setSel(O.moveBox(grid, state.sel, v, false));
+  return floatOp((blocks, sel) => ({ placed: blocks.map(([x, y, z, id]) => [x + v[0], y + v[1], z + v[2], id]), sel: O.shiftSel(sel, v) }), 'Перемістити');
 }
+/** quarter turns of the selection about its centre (right-handed, n × 90°) */
+function turnSel(axis, n) {
+  if (!state.sel || !(n % 4)) return;
+  return floatOp((blocks, sel) => O.turnBlocks(blocks, sel.parts ? O.maskSelection(blocks) || sel : sel, axis, n), 'Поворот');
+}
+
+/* ------------------------------------------------------------------ floating selection
+   Moving or turning a selection does not destroy what it passes over: the blocks that were under
+   it come back when it moves on. It lands for good once anything else changes the model
+   (or the selection changes). Undo / redo step through the moves. */
+let float = null;
+function floatValid() { return float && float.sel === state.sel && float.version === grid.version; }
+function floatOp(compute, label) {
+  if (!floatValid()) {
+    const blocks = O.blocksIn(grid, state.sel);
+    float = { under: new Map(blocks.map(b => [key(b[0], b[1], b[2]), null])), placed: blocks, sel: state.sel, entry: null, hist: [], redo: [] };
+  }
+  const f = float;
+  const r = compute(f.placed, f.sel); if (!r) return false;
+  const top = grid.undoStack.at(-1);
+  grid.begin();
+  for (const [k, id] of f.under) { const [x, y, z] = unkey(k); grid.set(x, y, z, id); }   // give back what was underneath
+  const under = new Map();
+  for (const b of r.placed) { const k = key(b[0], b[1], b[2]); if (!under.has(k)) under.set(k, grid.get(b[0], b[1], b[2])); }
+  for (const b of r.placed) grid.set(b[0], b[1], b[2], b[3]);
+  grid.commit(label);
+  const made = grid.undoStack.at(-1) !== top;
+  if (made) { f.hist.push({ under: f.under, placed: f.placed, sel: f.sel, entry: f.entry }); f.redo = []; f.entry = grid.undoStack.at(-1); }
+  f.under = under; f.placed = r.placed;
+  setSel(r.sel); f.sel = r.sel; f.version = grid.version;
+  return made;
+}
+function undo() {
+  const ok = floatValid() && f_top(grid.undoStack) === float.entry && float.hist.length;
+  const cur = ok && { under: float.under, placed: float.placed, sel: float.sel, entry: float.entry };
+  if (!grid.undo()) return;
+  if (!ok) return;
+  float.redo.push(cur); Object.assign(float, float.hist.pop());
+  setSel(float.sel); float.version = grid.version;
+}
+function redo() {
+  const ok = floatValid() && float.redo.length && f_top(grid.redoStack) === float.redo.at(-1).entry;
+  const cur = ok && { under: float.under, placed: float.placed, sel: float.sel, entry: float.entry };
+  if (!grid.redo()) return;
+  if (!ok) return;
+  float.hist.push(cur); Object.assign(float, float.redo.pop());
+  setSel(float.sel); float.version = grid.version;
+}
+const f_top = a => a[a.length - 1];
 /** several areas -> one block-mask figure (for rotate / mirror / scale / patterns) */
 function solidSel() { return state.sel.parts ? O.maskSelection(O.blocksIn(grid, state.sel)) : state.sel; }
 function copySel() { state.clip = O.copyBox(grid, state.sel); msg(`Скопійовано ${state.clip.blocks.length} блоків`); }
@@ -763,6 +843,48 @@ const endDrag = () => { if (state.dragging) { state.dragging = false; grid.commi
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
 
+/* ------------------------------------------------------------------ manipulator (arrows / rings) */
+function gizmoTarget() {
+  if (view.fp.active) return null;
+  const gen = panels[state.tab]?.gen;
+  if (state.sel && (state.tool === 'move' || state.tool === 'select' || !gen)) return 'sel';
+  if (gen && state.preview && !state.previewHidden && state.previewBounds && state.preview.pos.length) return 'preview';
+  return state.sel ? 'sel' : null;
+}
+const boxCentre = b => b.min.map((m, i) => (m + b.max[i] + 1) / 2);
+let gizmoDrag = null;
+function gizmoStep(made, label) {
+  if (!made || !float) return;
+  if (!gizmoDrag) gizmoDrag = { n: 0, h0: float.hist.length - 1, label };
+  gizmoDrag.n++;
+}
+const gizmo = new Gizmo(view, {
+  angleStep: () => gizmoTarget() === 'preview' ? panels[state.tab].angleStep || 90 : 90,
+  onMove(axis, d) { const t = gizmoTarget(); if (t === 'sel') gizmoStep(moveSel(axis, d), 'Перемістити'); else if (t === 'preview') nudgePreview(axis, d); },
+  onRotate(axis, n) { const t = gizmoTarget(); if (t === 'sel') gizmoStep(turnSel(axis, n), 'Поворот'); else if (t === 'preview') turnPreview(axis, n); },
+  onEnd() {
+    // the whole drag is one undo step
+    if (gizmoDrag && gizmoDrag.n > 1 && floatValid()) {
+      float.entry = grid.mergeLast(gizmoDrag.n, gizmoDrag.label);
+      float.hist.length = gizmoDrag.h0 + 1; float.redo = [];
+    }
+    gizmoDrag = null;
+  },
+});
+let gizmoShown = null;
+view.onFrame = () => {
+  const t = gizmoTarget();
+  gizmo.setTarget(t === 'sel' ? boxCentre(state.sel) : t === 'preview' ? boxCentre(state.previewBounds) : null);
+  gizmo.frame();
+  if (gizmoShown !== !!t) { gizmoShown = !!t; $('#gizmoBar').hidden = !t; }
+};
+function setGizmoMode(m) {
+  gizmo.setMode(m);
+  document.querySelectorAll('#gizmoBar [data-gz]').forEach(b => b.classList.toggle('on', b.dataset.gz === m));
+}
+document.querySelectorAll('#gizmoBar [data-gz]').forEach(b => { b.onclick = () => setGizmoMode(b.dataset.gz); });
+setGizmoMode('move');
+
 /* ------------------------------------------------------------------ keyboard */
 window.addEventListener('keydown', e => {
   if (view.fp.active) return; // first-person mode handles its own keys
@@ -773,8 +895,8 @@ window.addEventListener('keydown', e => {
   const ctrl = e.ctrlKey || e.metaKey;
   // physical key (works on any keyboard layout, e.g. Ukrainian)
   const k = e.code && e.code.startsWith('Key') ? e.code.slice(3).toLowerCase() : e.key.toLowerCase();
-  if (ctrl && k === 'z' && !typing) { e.preventDefault(); e.shiftKey ? grid.redo() : grid.undo(); return; }
-  if (ctrl && k === 'y' && !typing) { e.preventDefault(); grid.redo(); return; }
+  if (ctrl && k === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (ctrl && k === 'y' && !typing) { e.preventDefault(); redo(); return; }
   if (ctrl && k === 's') { e.preventDefault(); saveProject(); return; }
   if (typing) { if (e.key === 'Enter' && tag !== 'TEXTAREA' && panels[state.tab]?.gen) { e.preventDefault(); refreshPreview(); applyPreview(); } return; }
   if (ctrl && k === 'c' && state.sel) { copySel(); return; }
@@ -787,6 +909,9 @@ window.addEventListener('keydown', e => {
   if (k === 'f') view.frame(state.sel || undefined);
   if (k === 'h') { setPreviewHidden(!state.previewHidden); return; }
   if (k === 'v') { startWalk(); return; }
+  if (k === 'w') { setGizmoMode('move'); return; }
+  if (k === 'r') { setGizmoMode('rotate'); return; }
+  if (k === 'q') { setGizmoMode('off'); return; }
   if (e.code === 'BracketLeft') { togglePanel('left'); return; }
   if (e.code === 'BracketRight') { togglePanel('right'); return; }
   const arrows = { ArrowUp: 'fwd', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right', PageUp: 'up', PageDown: 'down' };
@@ -833,7 +958,7 @@ const ACTIONS = {
     download(l.map(([id, n]) => `${id}\t${n}\t${Math.floor(n / 64)} stacks + ${n % 64}`).join('\n'), projectName() + '_materials.txt', 'text/plain');
   },
   'exp-png': () => { view.render(); view.renderer.domElement.toBlob(b => download(b, projectName() + '.png')); },
-  undo: () => grid.undo(), redo: () => grid.redo(),
+  undo, redo,
   'view-iso': () => view.view('iso'), 'view-top': () => view.view('top'), 'view-front': () => view.view('front'), 'view-side': () => view.view('side'),
   frame: () => view.frame(state.sel || undefined),
 };
@@ -858,7 +983,7 @@ function fpHint() {
 }
 /* hotbar (1–9 / wheel) and inventory (E), like in the game */
 const HOTBAR_DEFAULT = ['minecraft:stone', 'minecraft:stone_bricks', 'minecraft:oak_planks', 'minecraft:oak_log', 'minecraft:glass',
-  'minecraft:bricks', 'minecraft:smooth_stone', 'minecraft:white_concrete', 'create:andesite_casing'];
+  'minecraft:bricks', 'minecraft:smooth_stone', 'minecraft:white_concrete', 'minecraft:glowstone'];
 let hotbar = (() => { try { const h = JSON.parse(localStorage.getItem('schematica.hotbar')); if (Array.isArray(h) && h.length === 9) return h; } catch { /* default */ } return HOTBAR_DEFAULT.slice(); })();
 let hotSlot = 0;
 function saveHotbar() { localStorage.setItem('schematica.hotbar', JSON.stringify(hotbar)); }
@@ -1034,13 +1159,17 @@ renderPacks();
 packs.restore();
 
 /* ------------------------------------------------------------------ language */
-$('#langBtn').append(LANG === 'en' ? 'УКР' : 'EN');
-$('#langBtn').onclick = () => {
-  try { localStorage.setItem('schematica.autosave', JSON.stringify(grid.toJSON())); } catch (e) { /* quota */ }
-  setLang(LANG === 'en' ? 'uk' : 'en'); location.reload();
-};
-decorateIcons(document);
+$('#langCur').textContent = { uk: 'УКР', en: 'EN', ru: 'РУС' }[LANG];
+document.querySelectorAll('[data-lang]').forEach(b => {
+  b.classList.toggle('on', b.dataset.lang === LANG);
+  b.onclick = () => {
+    if (b.dataset.lang === LANG) return;
+    try { localStorage.setItem('schematica.autosave', JSON.stringify(grid.toJSON())); } catch (e) { /* quota */ }
+    setLang(b.dataset.lang); location.reload();
+  };
+});
+decorateIcons(document); watchNumbers();
 startTranslation();
 
 // expose for debugging
-window.schematica = { grid, view, state, S, O, packs };
+window.schematica = { grid, view, state, S, O, packs, setSel, moveSel, turnSel, undo, redo };

@@ -1,11 +1,19 @@
-# ▦ Schematica
+# Schematica
+
+![version](https://img.shields.io/badge/version-0.6.0-4fc3ff)
+![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange)
+![no build](https://img.shields.io/badge/build-none%20(static%20HTML%2BJS)-brightgreen)
+![languages](https://img.shields.io/badge/UI-UA%20%C2%B7%20EN%20%C2%B7%20RU-blueviolet)
 
 **[Українська](#українська) · [English](#english)**
 
-> 🤖 **Увесь проект написано за допомогою штучного інтелекту** (Claude, Anthropic) на основі вимог автора.
+> [!IMPORTANT]
+> **Увесь проект написано за допомогою штучного інтелекту** (Claude, Anthropic) на основі вимог автора.
 > **This entire project was written with the help of artificial intelligence** (Claude by Anthropic), based on the author's requirements.
 
-Репозиторій / Repository: https://github.com/DerFacn/schematica
+> [!NOTE]
+> **Ліцензія:** [PolyForm Noncommercial 1.0.0](LICENSE.md) — некомерційне використання, форки з посиланням на оригінал, внески вітаються ([CONTRIBUTING.md](CONTRIBUTING.md)).
+> **License:** [PolyForm Noncommercial 1.0.0](LICENSE.md) — noncommercial use, forks must credit the original, contributions welcome ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ---
 
@@ -23,10 +31,13 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 - **Булеві операції:** Додати / Вирізати / Замінити / Перетин.
 - **Виділення:**
   - Рамка або ціла фігура одним кліком (інструмент «Переміщення»).
-  - Рух стрілками по трьох осях.
+  - Рух стрілками по трьох осях або **маніпулятором** (стрілки й кільця, як в Autodesk). Блоки, над якими проїжджає виділення, не губляться.
+  - Кілька областей одразу: Ctrl+клік.
   - Копіювання / вставка, поворот, дзеркало, масштаб.
   - Лінійний і круговий масиви, порожнина, стіни, каркас.
 - **Розумна заливка:** заливає простір, замкнений блоками будь-якої форми, пошарово або в 3D, з опцією «основа закрита». Є також інструмент-відро.
+- **Блоки:** майже всі блоки Minecraft до 1.21.1; ванільні текстури — з клієнта Minecraft (`.jar`). `air` — порожнеча (видаляє блоки).
+- **Мова інтерфейсу:** українська, English, русский.
 - **Візерунки блоків:** випадковий мікс за вагами, шахівниця, смуги, градієнт по висоті. Працюють для всіх операцій. Можна перефарбувати все або тільки поверхню, чи замінити один тип блоку іншим.
 - **Імпорт:** STL / OBJ із Fusion 360 (вокселізація), DXF-ескізи, а також `.nbt`, `.schem` і `.litematic`.
 - **Експорт:** `.nbt` (Create / ванільна структура, DataVersion 3955 = 1.21.1), `.schem` (Sponge v3), `.mcfunction`, список матеріалів, PNG.
@@ -36,9 +47,10 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 |---|---|
 | Обертати / панорама / масштаб | ПКМ / СКМ / колесо (зум до курсора); Shift — швидше |
 | Прогулянка від першої особи | V або «Прогулянка»: WASD, пробіл, двічі W або R — біг, E — інвентар, 1–9 — хотбар, F — політ, Esc — вийти |
-| Мова | кнопка EN / УКР |
+| Мова | список мов у верхній панелі (UA / EN / RU) |
 | Інструменти | B ставити · E ламати · P фарбувати · I піпетка · S виділення · M переміщення · G заливка · L лінія · O точка фігури |
 | Рух фігури / виділення | ←↑→↓ (відносно камери), PgUp/PgDn або Ctrl+↑↓ по Y, Shift — крок 5 |
+| Маніпулятор | W стрілки (рух) · R кільця (поворот) · Q сховати |
 | Перегляд фігури | H — сховати/показати, Esc — сховати |
 | Панелі | `[` / `]` або кнопки ◧ ◨; праву панель можна тягнути за край |
 | Інше | Ctrl+Z/Y, Ctrl+C/X/V, Del, F — показати все, Enter — застосувати |
@@ -99,7 +111,8 @@ python -m http.server 8123
 | `js/main.js` | Інтерфейс |
 | `js/controls.js` | Камера (орбіта, панорама, зум) і прогулянка від першої особи |
 | `js/textures.js` | Текстур-паки: читання zip/jar, кеш у браузері |
-| `js/i18n.js` | Англійський переклад інтерфейсу |
+| `js/i18n.js`, `js/i18n-ru.js` | Англійський і російський переклад інтерфейсу |
+| `js/gizmo.js` | Маніпулятор руху й повороту |
 | `js/icons.js` | Набір іконок інтерфейсу |
 | `js/info.js` | Вікно «Інфо»: керівництво, **лог версій** (`CHANGELOG`), версія застосунку |
 | `docker/`, `docker-compose.yml` | Розгортання |
@@ -108,6 +121,9 @@ python -m http.server 8123
 - Під час повороту й дзеркалення оновлюються лише властивості `facing`, `axis`, `half` / `type`.
 - Сутності й вміст блоків (скрині тощо) не експортуються.
 - Старий формат MCEdit `.schematic` (до 1.13) не підтримується.
+
+### Ліцензія
+[PolyForm Noncommercial 1.0.0](LICENSE.md). Schematica можна використовувати, змінювати й форкати для некомерційних цілей; збережіть `LICENSE.md` з рядком `Required Notice` і посилання на оригінальний репозиторій. Комерційне використання не дозволене. Внески вітаються — див. [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -125,10 +141,13 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 - **Booleans:** Join / Cut / Replace / Intersect.
 - **Selection:**
   - Box selection, or a whole figure in one click (Move tool).
-  - Arrow-key movement on all three axes.
+  - Arrow-key movement on all three axes, or the **manipulator** (arrows and rings, Autodesk-style). Blocks the selection passes over are not lost.
+  - Several areas at once: Ctrl+click.
   - Copy / paste, rotate, mirror, scale.
   - Linear and circular patterns, hollow, walls, frame.
 - **Smart fill:** fills space enclosed by blocks of any shape, slice by slice or in 3D, with a "closed base" option. There is also a bucket tool.
+- **Blocks:** nearly every Minecraft block up to 1.21.1; vanilla textures come from the Minecraft client (`.jar`). `air` is emptiness (removes blocks).
+- **UI languages:** Ukrainian, English, Russian.
 - **Block patterns:** weighted random mix, checkerboard, stripes, height gradient. They work for every operation. You can repaint everything or only the surface, or replace one block type with another.
 - **Import:** STL / OBJ from Fusion 360 (voxelized), DXF sketches, plus `.nbt`, `.schem` and `.litematic`.
 - **Export:** `.nbt` (Create / vanilla structure, DataVersion 3955 = 1.21.1), `.schem` (Sponge v3), `.mcfunction`, material list, PNG.
@@ -138,9 +157,10 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 |---|---|
 | Orbit / pan / zoom | RMB / MMB / wheel (zoom to cursor); Shift — faster |
 | First-person walk | V or “Walk”: WASD, Space, double-tap W or R — sprint, E — inventory, 1–9 — hotbar, F — fly, Esc — exit |
-| Language | EN / УКР button |
+| Language | language drop-down in the top bar (UA / EN / RU) |
 | Tools | B place · E erase · P paint · I pick · S select · M move · G fill · L line · O shape point |
 | Move figure / selection | ←↑→↓ (camera-relative), PgUp/PgDn or Ctrl+↑↓ for Y, Shift = 5 blocks |
+| Manipulator | W arrows (move) · R rings (rotate) · Q hide |
 | Shape preview | H toggle, Esc hide |
 | Panels | `[` / `]` or the ◧ ◨ buttons; drag the right panel's edge to resize |
 | Other | Ctrl+Z/Y, Ctrl+C/X/V, Del, F frame all, Enter apply |
@@ -201,7 +221,8 @@ Then open http://localhost:8123.
 | `js/main.js` | User interface |
 | `js/controls.js` | Camera (orbit, pan, zoom) and first-person walk |
 | `js/textures.js` | Texture packs: zip/jar reader, browser cache |
-| `js/i18n.js` | English UI translation |
+| `js/i18n.js`, `js/i18n-ru.js` | English and Russian UI translation |
+| `js/gizmo.js` | Move / rotate manipulator |
 | `js/icons.js` | UI icon set |
 | `js/info.js` | Info dialog: user guide, **changelog** (`CHANGELOG`), app version |
 | `docker/`, `docker-compose.yml` | Deployment |
@@ -210,3 +231,6 @@ Then open http://localhost:8123.
 - Rotation and mirroring update only the `facing`, `axis`, `half` / `type` block properties.
 - Entities and block contents (chests etc.) are not exported.
 - The legacy MCEdit `.schematic` format (pre-1.13) is not supported.
+
+### License
+[PolyForm Noncommercial 1.0.0](LICENSE.md). You may use, change and fork Schematica for noncommercial purposes; keep `LICENSE.md` with its `Required Notice` line and link to the original repository. Commercial use is not allowed. Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).

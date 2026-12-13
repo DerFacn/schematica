@@ -1,8 +1,10 @@
-// UI language. The interface is written in Ukrainian; for English every visible text node,
+// UI language. The interface is written in Ukrainian; for English / Russian every visible text node,
 // title and placeholder is looked up in the dictionary below (whitespace-normalised), and a
 // MutationObserver keeps translating whatever the app renders later (messages, info lines…).
-export const LANG = localStorage.getItem('schematica.lang') === 'en' ? 'en' : 'uk';
+export const LANG = ['en', 'ru'].includes(localStorage.getItem('schematica.lang')) ? localStorage.getItem('schematica.lang') : 'uk';
 export function setLang(l) { localStorage.setItem('schematica.lang', l); }
+
+import { RU, RU_PATTERNS } from './i18n-ru.js';
 
 const norm = s => s.replace(/\s+/g, ' ').trim();
 
@@ -26,7 +28,11 @@ const EN = {
   'Довідка, як користуватись, що нового (F1)': 'Help, user guide, what\'s new (F1)', 'Довідка, як користуватись, що нового (F1) — є оновлення': 'Help, user guide, what\'s new (F1) — updated',
   'Показати/сховати попередній перегляд фігури (H)': 'Show/hide the shape preview (H)',
   'Потягніть, щоб змінити ширину панелі. Подвійний клік — стандартна ширина': 'Drag to resize the panel. Double-click — default width',
-  'Перемкнути мову': 'Switch language',
+  'Перемкнути мову': 'Switch language', 'Мова інтерфейсу': 'Interface language',
+  'Стрілки руху (W): тягніть стрілку — рух по осі': 'Move arrows (W): drag an arrow to move along its axis',
+  'Кільця повороту (R): тягніть кільце — поворот навколо осі': 'Rotation rings (R): drag a ring to turn around its axis',
+  'Сховати маніпулятор (Q)': 'Hide the manipulator (Q)',
+  'Поворот X° (крок 90)': 'Rotate X° (90° steps)', 'Поворот Y° (крок 90)': 'Rotate Y° (90° steps)', 'Поворот Z° (крок 90)': 'Rotate Z° (90° steps)',
   // left panel
   'Інструменти': 'Tools', 'Ставити': 'Place', 'Ламати': 'Erase', 'Фарбувати': 'Paint', 'Піпетка': 'Pick', 'Виділення': 'Select',
   'Переміщення': 'Move', 'Заливка': 'Fill', 'Лінія': 'Line', 'Точка фігури': 'Shape point', 'Блок': 'Block', 'Пошук блоку…': 'Search blocks…',
@@ -165,10 +171,10 @@ const EN = {
   'Це не NBT файл': 'Not an NBT file', 'Це не zip/jar архів': 'Not a zip/jar archive',
   'Schematica — CAD для схематик Minecraft': 'Schematica — CAD for Minecraft schematics',
 };
-const DICT = new Map(Object.entries(EN).map(([k, v]) => [norm(k), v]));
+const DICT = new Map(Object.entries(LANG === 'ru' ? RU : EN).map(([k, v]) => [norm(k), v]));
 
 const N = '([\\d\\s\\u00a0\\u202f.,]+)';
-const PATTERNS = [
+const EN_PATTERNS = [
   [new RegExp(`^${N} блоків$`), (m, n) => `${n} blocks`],
   [new RegExp(`^${N} трикутників$`), (m, n) => `${n} triangles`],
   [new RegExp(`^${N} контурів$`), (m, n) => `${n} outlines`],
@@ -199,6 +205,8 @@ const PATTERNS = [
   [/^Непідтримуване стиснення zip: (.*)$/, (m, p) => `Unsupported zip compression: ${p}`],
   [/^Помилка: (.*)$/, (m, e) => `Error: ${tr(e)}`],
 ];
+
+const PATTERNS = LANG === 'ru' ? RU_PATTERNS(tr) : EN_PATTERNS;
 
 export function tr(s) {
   if (LANG === 'uk' || !s) return s;
