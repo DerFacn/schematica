@@ -35,14 +35,14 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 | Дія | Клавіші |
 |---|---|
 | Обертати / панорама / масштаб | ПКМ / СКМ / колесо (зум до курсора); Shift — швидше |
-| Прогулянка від першої особи | V або «🚶 Прогулянка»: WASD, пробіл, двічі W або R — біг, F — політ, Esc — вийти |
+| Прогулянка від першої особи | V або «Прогулянка»: WASD, пробіл, двічі W або R — біг, E — інвентар, 1–9 — хотбар, F — політ, Esc — вийти |
 | Мова | кнопка EN / УКР |
 | Інструменти | B ставити · E ламати · P фарбувати · I піпетка · S виділення · M переміщення · G заливка · L лінія · O точка фігури |
 | Рух фігури / виділення | ←↑→↓ (відносно камери), PgUp/PgDn або Ctrl+↑↓ по Y, Shift — крок 5 |
 | Перегляд фігури | H — сховати/показати, Esc — сховати |
 | Панелі | `[` / `]` або кнопки ◧ ◨; праву панель можна тягнути за край |
 | Інше | Ctrl+Z/Y, Ctrl+C/X/V, Del, F — показати все, Enter — застосувати |
-| Довідка | F1 або кнопка «ℹ Інфо»: керівництво, лог версій, про проект |
+| Довідка | F1 або кнопка «Інфо»: керівництво, лог версій, про проект |
 
 Гарячі клавіші прив'язані до фізичних клавіш, тому працюють і на українській розкладці.
 
@@ -100,6 +100,7 @@ python -m http.server 8123
 | `js/controls.js` | Камера (орбіта, панорама, зум) і прогулянка від першої особи |
 | `js/textures.js` | Текстур-паки: читання zip/jar, кеш у браузері |
 | `js/i18n.js` | Англійський переклад інтерфейсу |
+| `js/icons.js` | Набір іконок інтерфейсу |
 | `js/info.js` | Вікно «Інфо»: керівництво, **лог версій** (`CHANGELOG`), версія застосунку |
 | `docker/`, `docker-compose.yml` | Розгортання |
 
@@ -136,14 +137,14 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 | Action | Keys |
 |---|---|
 | Orbit / pan / zoom | RMB / MMB / wheel (zoom to cursor); Shift — faster |
-| First-person walk | V or “🚶 Walk”: WASD, Space, double-tap W or R — sprint, F — fly, Esc — exit |
+| First-person walk | V or “Walk”: WASD, Space, double-tap W or R — sprint, E — inventory, 1–9 — hotbar, F — fly, Esc — exit |
 | Language | EN / УКР button |
 | Tools | B place · E erase · P paint · I pick · S select · M move · G fill · L line · O shape point |
 | Move figure / selection | ←↑→↓ (camera-relative), PgUp/PgDn or Ctrl+↑↓ for Y, Shift = 5 blocks |
 | Shape preview | H toggle, Esc hide |
 | Panels | `[` / `]` or the ◧ ◨ buttons; drag the right panel's edge to resize |
 | Other | Ctrl+Z/Y, Ctrl+C/X/V, Del, F frame all, Enter apply |
-| Help | F1 or the “ℹ Інфо” button: user guide, changelog, about |
+| Help | F1 or the “Info” button: user guide, changelog, about |
 
 Shortcuts are bound to physical keys, so they work on any keyboard layout.
 
@@ -201,6 +202,7 @@ Then open http://localhost:8123.
 | `js/controls.js` | Camera (orbit, pan, zoom) and first-person walk |
 | `js/textures.js` | Texture packs: zip/jar reader, browser cache |
 | `js/i18n.js` | English UI translation |
+| `js/icons.js` | UI icon set |
 | `js/info.js` | Info dialog: user guide, **changelog** (`CHANGELOG`), app version |
 | `docker/`, `docker-compose.yml` | Deployment |
 

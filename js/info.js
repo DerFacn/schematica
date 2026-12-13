@@ -1,18 +1,32 @@
 // "Info" dialog: user guide, changelog, about — in Ukrainian and English.
 // To add a release: put a new entry at the top of CHANGELOG and bump APP_VERSION.
 import { LANG } from './i18n.js';
+import { icon } from './icons.js';
 
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.5.0';
 export const REPO_URL = 'https://github.com/DerFacn/schematica';
 
 /** newest first; every entry has uk and en text */
 export const CHANGELOG = [
   {
+    v: '0.5.0',
+    uk: ['Іконки та інвентар у прогулянці', [
+      'Редактор оновлено візуально: замість емодзі й символів — однакові лінійні іконки на кнопках, вкладках, у меню експорту й діалогах; кнопки згруповано.',
+      'Прогулянка: <b>хотбар</b> на 9 комірок (1–9 або колесо миші) та <b>інвентар</b> (E) з пошуком — вибір будь-якого блоку, включно з блоками текстур-паку.',
+      'Esc в інвентарі ставить прогулянку на паузу; клік — продовжити, ще раз Esc — вийти.',
+    ]],
+    en: ['Icons and walk-mode inventory', [
+      'Visual refresh: the same line icons replace emoji and symbols on buttons, tabs, the export menu and dialogs; buttons are grouped.',
+      'Walk mode: a 9-slot <b>hotbar</b> (1–9 or mouse wheel) and an <b>inventory</b> (E) with search — pick any block, texture-pack blocks included.',
+      'Esc in the inventory pauses the walk; click to continue, Esc again to exit.',
+    ]],
+  },
+  {
     v: '0.4.0',
     uk: ['Камера, прогулянка, текстури, англійська', [
       'Нова камера: панорама «тримає» точку під курсором, зум — до курсора, швидкість не залежить від розміру сітки. <b>Shift</b> — швидше.',
       'Сітка адаптується до масштабу: зблизька видно кожен блок, здалеку — лише чанки (16) і регіони (256).',
-      'Режим <b>🚶 Прогулянка</b> (V): ходьба від першої особи з зіткненнями, стрибки, біг (двічі W або R — як у Minecraft; Ctrl+W браузер не дає перехопити), політ (F), ламати/ставити блоки.',
+      'Режим <b>Прогулянка</b> (V): ходьба від першої особи з зіткненнями, стрибки, біг (двічі W або R — як у Minecraft; Ctrl+W браузер не дає перехопити), політ (F), ламати/ставити блоки.',
       '<b>Текстур-паки</b>: завантажте ресурс-пак .zip або .jar моду/клієнта — блоки отримують текстури, нові текстури стають блоками в палітрі.',
       'Фарбування: розмір пензля (1/3/5/9) і заливка — уся видима <b>грань</b> або вся <b>фігура</b> того ж блоку. Розмір пензля працює і для «Ламати».',
       'Заливка (G) у режимі «Авто» заповнює горизонтальний шар у місці кліку — напр. дірку будь-якої форми (зірку) в підлозі.',
@@ -23,7 +37,7 @@ export const CHANGELOG = [
     en: ['Camera, walk mode, textures, English', [
       'New camera: panning keeps the point under the cursor, zoom goes towards the cursor, speed no longer depends on the grid size. <b>Shift</b> — faster.',
       'The grid adapts to the zoom: every block up close, only chunks (16) and regions (256) from afar.',
-      '<b>🚶 Walk</b> mode (V): first-person walking with collisions, jumping, sprinting (double-tap W or R — like Minecraft; browsers do not let pages catch Ctrl+W), flying (F), breaking/placing blocks.',
+      '<b>Walk</b> mode (V): first-person walking with collisions, jumping, sprinting (double-tap W or R — like Minecraft; browsers do not let pages catch Ctrl+W), flying (F), breaking/placing blocks.',
       '<b>Texture packs</b>: load a resource pack .zip or a mod/client .jar — blocks get textures, new textures become palette blocks.',
       'Paint: brush size (1/3/5/9) and fill — the whole visible <b>face</b> or the whole <b>shape</b> of the same block. Brush size works for Erase too.',
       'Fill (G) in "Auto" mode fills the horizontal layer where you click — e.g. a hole of any shape (a star) in a floor.',
@@ -35,7 +49,7 @@ export const CHANGELOG = [
   {
     v: '0.3.0',
     uk: ['Зручність інтерфейсу', [
-      'Кнопка <b>ℹ Інфо</b> (F1): керівництво користувача, лог версій, посилання на репозиторій.',
+      'Кнопка <b>Інфо</b> (F1): керівництво користувача, лог версій, посилання на репозиторій.',
       'Права панель тепер ховається повністю, як ліва: робоча зона займає звільнене місце.',
       'Меню «Експорт» більше не ховається під робочою зоною.',
       'Сітка під моделлю автоматично росте, коли будуєте за її межами.',
@@ -43,7 +57,7 @@ export const CHANGELOG = [
       'Іконки для інструментів, рівне вирівнювання назв і гарячих клавіш.',
     ]],
     en: ['UI polish', [
-      '<b>ℹ Info</b> button (F1): user guide, changelog, repository link.',
+      '<b>Info</b> button (F1): user guide, changelog, repository link.',
       'The right panel now collapses completely, like the left one.',
       'The Export menu is no longer hidden behind the viewport.',
       'The ground grid grows automatically when you build past its edge.',
@@ -55,7 +69,7 @@ export const CHANGELOG = [
     v: '0.2.0',
     uk: ['Переміщення, заливка, хостинг', [
       'Праву панель можна ховати і розширювати, потягнувши за край.',
-      'Попередній перегляд фігури ховається після «Застосувати»; <kbd class="k">H</kbd> / 👁 — показати знову.',
+      'Попередній перегляд фігури ховається після «Застосувати»; <kbd class="k">H</kbd> або кнопка «Перегляд» — показати знову.',
       'Інструмент <b>Переміщення (M)</b>: клік по фігурі — виділення, стрілки й PgUp/PgDn — рух по трьох осях.',
       'Вкладка <b>Заповнення</b>: заливка замкнених контурів, інструмент Заливка (G), візерунки блоків, перефарбування.',
       'Гарячі клавіші працюють на будь-якій розкладці.',
@@ -63,7 +77,7 @@ export const CHANGELOG = [
     ]],
     en: ['Moving, fills, self-hosting', [
       'The right panel can be hidden and resized by dragging its edge.',
-      'The shape preview hides after Apply; <kbd class="k">H</kbd> / 👁 shows it again.',
+      'The shape preview hides after Apply; <kbd class="k">H</kbd> or the Preview button shows it again.',
       '<b>Move (M)</b> tool: click a shape to select it, arrows and PgUp/PgDn move it on all three axes.',
       '<b>Fill</b> tab: enclosed-outline fill, the Fill tool (G), block patterns, repainting.',
       'Shortcuts work on any keyboard layout.',
@@ -96,9 +110,10 @@ const GUIDE_UK = `
   <tr><td>СКМ + рух</td><td>панорама — точка під курсором «їде» за мишею</td></tr>
   <tr><td>Колесо</td><td>масштаб у бік курсора</td></tr>
   <tr><td>Shift</td><td>утримуйте разом з колесом / СКМ — утричі швидше</td></tr>
-  <tr><td>F / «⤢ Все»</td><td>показати всю модель (або виділення)</td></tr>
+  <tr><td>F / «Все»</td><td>показати всю модель (або виділення)</td></tr>
   <tr><td>Ізо, Зверху, Спереду, Збоку</td><td>стандартні види</td></tr>
-  <tr><td>V / «🚶 Прогулянка»</td><td>ходьба від першої особи: WASD, пробіл — стрибок, Shift — присісти, двічі W або R — біг, F — політ, ЛКМ/ПКМ — ламати/ставити, Esc — вийти</td></tr>
+  <tr><td>V / «Прогулянка»</td><td>ходьба від першої особи: WASD, пробіл — стрибок, Shift — присісти, двічі W або R — біг, F — політ, ЛКМ/ПКМ — ламати/ставити, Esc — вийти</td></tr>
+  <tr><td>E · 1–9 · колесо</td><td>у прогулянці: інвентар (будь-який блок у активну комірку) і вибір комірки хотбару</td></tr>
 </table>
 
 <h4>Інструменти (ліва панель, ЛКМ)</h4>
@@ -185,9 +200,10 @@ const GUIDE_EN = `
   <tr><td>MMB + drag</td><td>pan — the point under the cursor follows the mouse</td></tr>
   <tr><td>Wheel</td><td>zoom towards the cursor</td></tr>
   <tr><td>Shift</td><td>hold with the wheel / MMB — three times faster</td></tr>
-  <tr><td>F / “⤢ All”</td><td>frame the whole model (or the selection)</td></tr>
+  <tr><td>F / “All”</td><td>frame the whole model (or the selection)</td></tr>
   <tr><td>Iso, Top, Front, Side</td><td>standard views</td></tr>
-  <tr><td>V / “🚶 Walk”</td><td>first-person walk: WASD, Space — jump, Shift — sneak, double-tap W or R — sprint, F — fly, LMB/RMB — break/place, Esc — exit</td></tr>
+  <tr><td>V / “Walk”</td><td>first-person walk: WASD, Space — jump, Shift — sneak, double-tap W or R — sprint, F — fly, LMB/RMB — break/place, Esc — exit</td></tr>
+  <tr><td>E · 1–9 · wheel</td><td>in walk mode: inventory (any block into the active slot) and hotbar slot selection</td></tr>
 </table>
 
 <h4>Tools (left panel, LMB)</h4>
@@ -267,7 +283,7 @@ const GUIDE_EN = `
 <p class="note">The project is saved in the browser automatically. For a backup use “Save” (.json).</p>
 `;
 
-const GH_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+const GH_ICON = icon('github');
 const repoLink = () => `<p><a class="repo-link" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">${GH_ICON} ${REPO_URL.replace('https://', '')}</a></p>`;
 
 const ABOUT_UK = () => `
@@ -275,7 +291,7 @@ const ABOUT_UK = () => `
 <p>Онлайн CAD для проектування будівель Minecraft у блоках: параметричні фігури, ескізи й криві з точною математикою, імпорт з Fusion, експорт у схематики Create / WorldEdit.</p>
 ${repoLink()}
 <p>Там можна знайти вихідний код, повідомити про помилку або запропонувати ідею.</p>
-<div class="info">⚠️ Увесь проект — код, документація й конфігурація — написаний за допомогою штучного інтелекту (Claude, Anthropic) за технічним завданням автора.</div>
+<div class="info">${icon('warning')}Увесь проект — код, документація й конфігурація — написаний за допомогою штучного інтелекту (Claude, Anthropic) за технічним завданням автора.</div>
 <h4>Технології</h4>
 <p>Чистий JavaScript (ES-модулі, без збірки), Three.js для 3D. Усе працює в браузері — модель і текстур-паки нікуди не відправляються.</p>`;
 const ABOUT_EN = () => `
@@ -283,7 +299,7 @@ const ABOUT_EN = () => `
 <p>An online CAD for designing Minecraft buildings in blocks: parametric shapes, sketches and curves with exact math, import from Fusion, export to Create / WorldEdit schematics.</p>
 ${repoLink()}
 <p>Source code, bug reports and ideas are welcome there.</p>
-<div class="info">⚠️ The entire project — code, documentation and configuration — was written with the help of artificial intelligence (Claude by Anthropic) based on the author's requirements.</div>
+<div class="info">${icon('warning')}The entire project — code, documentation and configuration — was written with the help of artificial intelligence (Claude by Anthropic) based on the author's requirements.</div>
 <h4>Technology</h4>
 <p>Plain JavaScript (ES modules, no build step) and Three.js for 3D. Everything runs in the browser — your model and texture packs are never uploaded.</p>`;
 

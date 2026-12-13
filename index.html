@@ -14,38 +14,44 @@
 </head>
 <body>
   <header id="topbar">
-    <button id="toggleLeft" class="icon" title="Сховати/показати ліву панель ([)">◧</button>
-    <div class="logo">▦ Schematica</div>
-    <button data-act="new" title="Новий проект">Новий</button>
-    <button data-act="open" title="Відкрити: проект .json, схематику .nbt/.schem/.litematic, модель .stl/.obj, ескіз .dxf">Відкрити…</button>
-    <button data-act="save" title="Зберегти проект (.json)">Зберегти</button>
+    <button id="toggleLeft" class="ghost" data-icon="panelLeft" title="Сховати/показати ліву панель ([)"></button>
+    <div class="logo" data-icon="logo">Schematica</div>
+    <div class="group">
+      <button data-act="new" data-icon="newFile" title="Новий проект">Новий</button>
+      <button data-act="open" data-icon="open" title="Відкрити: проект .json, схематику .nbt/.schem/.litematic, модель .stl/.obj, ескіз .dxf">Відкрити…</button>
+      <button data-act="save" data-icon="save" title="Зберегти проект (.json)">Зберегти</button>
+    </div>
     <div class="dropdown" id="exportDd">
-      <button>Експорт ▾</button>
+      <button data-icon="download" class="dd-btn">Експорт<span class="caret" data-icon="chevronDown"></span></button>
       <div class="menu">
-        <button data-act="exp-nbt">Create / ванільна схематика (.nbt)</button>
-        <button data-act="exp-nbt-air">.nbt з повітрям (очищає область)</button>
-        <button data-act="exp-schem">WorldEdit / Sponge (.schem)</button>
-        <button data-act="exp-mcf">Команди (.mcfunction)</button>
-        <button data-act="exp-mat">Список матеріалів (.txt)</button>
-        <button data-act="exp-png">Знімок екрану (.png)</button>
+        <button data-act="exp-nbt" data-icon="pack">Create / ванільна схематика (.nbt)</button>
+        <button data-act="exp-nbt-air" data-icon="box">.nbt з повітрям (очищає область)</button>
+        <button data-act="exp-schem" data-icon="file">WorldEdit / Sponge (.schem)</button>
+        <button data-act="exp-mcf" data-icon="terminal">Команди (.mcfunction)</button>
+        <button data-act="exp-mat" data-icon="list">Список матеріалів (.txt)</button>
+        <button data-act="exp-png" data-icon="image">Знімок екрану (.png)</button>
       </div>
     </div>
     <span class="sep"></span>
-    <button data-act="undo" title="Ctrl+Z">↶</button>
-    <button data-act="redo" title="Ctrl+Y">↷</button>
+    <div class="group">
+      <button data-act="undo" data-icon="undo" title="Скасувати (Ctrl+Z)"></button>
+      <button data-act="redo" data-icon="redo" title="Повторити (Ctrl+Y)"></button>
+    </div>
     <span class="sep"></span>
-    <button data-act="view-iso">Ізо</button>
-    <button data-act="view-top">Зверху</button>
-    <button data-act="view-front">Спереду</button>
-    <button data-act="view-side">Збоку</button>
-    <button data-act="frame" title="Показати все (F)">⤢ Все</button>
-    <button id="walkBtn" title="Прогулянка від першої особи (V): WASD, пробіл, миша; двічі W — біг; F — політ; Esc — вийти">🚶 Прогулянка</button>
+    <div class="group">
+      <button data-act="view-iso" data-icon="viewIso" title="Ізометрія">Ізо</button>
+      <button data-act="view-top" data-icon="viewTop" title="Вид зверху"></button>
+      <button data-act="view-front" data-icon="viewFront" title="Вид спереду"></button>
+      <button data-act="view-side" data-icon="viewSide" title="Вид збоку"></button>
+      <button data-act="frame" data-icon="frame" title="Показати все (F)">Все</button>
+    </div>
+    <button id="walkBtn" data-icon="walk" title="Прогулянка від першої особи (V): WASD, пробіл, миша; двічі W — біг; E — інвентар; F — політ; Esc — вийти">Прогулянка</button>
     <span class="grow"></span>
     <label class="exp-scope"><input type="checkbox" id="expSel"> експорт лише виділення</label>
-    <button id="langBtn" title="Перемкнути мову">EN</button>
-    <button id="infoBtn" title="Довідка, як користуватись, що нового (F1)">ℹ Інфо</button>
-    <button id="togglePreview" title="Показати/сховати попередній перегляд фігури (H)">👁 Перегляд</button>
-    <button id="toggleRight" class="icon" title="Сховати/показати праву панель (])">◨</button>
+    <button id="langBtn" data-icon="globe" title="Перемкнути мову">EN</button>
+    <button id="infoBtn" data-icon="info" title="Довідка, як користуватись, що нового (F1)">Інфо</button>
+    <button id="togglePreview" data-icon="eye" title="Показати/сховати попередній перегляд фігури (H)">Перегляд</button>
+    <button id="toggleRight" class="ghost" data-icon="panelRight" title="Сховати/показати праву панель (])"></button>
     <input type="file" id="fileInput" hidden>
   </header>
 
@@ -60,7 +66,15 @@
   </aside>
 
   <main id="viewport">
-    <div id="fpHud" hidden><div class="cross"></div><div class="hint" id="fpHint"></div></div>
+    <div id="fpHud" hidden><div class="cross"></div><div class="hint" id="fpHint"></div><div id="hotbar"></div></div>
+    <div id="fpInv" hidden>
+      <div class="inv-box">
+        <div class="inv-head"><span data-icon="inventory">Інвентар</span><input id="invSearch" placeholder="Пошук блоку…" spellcheck="false"><button id="invClose" data-icon="close" title="Закрити (E / Esc)"></button></div>
+        <div class="note">Клік по блоку — покласти в активну комірку хотбару й повернутися до прогулянки. 1–9 або колесо — вибір комірки.</div>
+        <div id="invGrid"></div>
+      </div>
+    </div>
+    <div id="fpPaused" hidden><div>Клікніть, щоб продовжити прогулянку · Esc — вийти</div></div>
   </main>
   <div id="splitter" title="Потягніть, щоб змінити ширину панелі. Подвійний клік — стандартна ширина"></div>
 
@@ -79,12 +93,12 @@
 
   <dialog id="infoDlg">
     <header>
-      <span class="title">▦ Schematica</span><span class="ver" id="infoVer"></span>
-      <button class="tab" data-sec="guide">Як користуватись</button>
-      <button class="tab" data-sec="changes">Що нового</button>
-      <button class="tab" data-sec="about">Про проект</button>
+      <span class="title" data-icon="logo">Schematica</span><span class="ver" id="infoVer"></span>
+      <button class="tab" data-sec="guide" data-icon="info">Як користуватись</button>
+      <button class="tab" data-sec="changes" data-icon="list">Що нового</button>
+      <button class="tab" data-sec="about" data-icon="github">Про проект</button>
       <span class="grow"></span>
-      <button id="infoClose" title="Закрити (Esc)">✕</button>
+      <button id="infoClose" class="ghost" data-icon="close" title="Закрити (Esc)"></button>
     </header>
     <div id="infoBody"></div>
   </dialog>

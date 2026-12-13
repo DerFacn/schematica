@@ -9,6 +9,7 @@ import { parseSTL, parseOBJ, voxelizeMesh, parseDXF, rasterizeDXF } from './mesh
 import { PATTERNS, makePattern } from './pattern.js';
 import { key, unkey } from './voxels.js';
 import { initInfo } from './info.js';
+import { icon, decorateIcons } from './icons.js';
 import { LANG, setLang, tr, startTranslation } from './i18n.js';
 
 const $ = s => document.querySelector(s);
@@ -48,24 +49,12 @@ function updateStatus() {
 }
 
 /* ------------------------------------------------------------------ tools */
-const ICON = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const TOOL_ICONS = {
-  place: ICON('<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>'),
-  erase: ICON('<path d="m16 4 5 5-10 10H6l-3-3z"/><path d="m10 10 5 5M14 19h7"/>'),
-  paint: ICON('<path d="M18 3 9 12"/><path d="M9.5 11.5 12.5 14.5"/><path d="M8 13c-2 0-3.5 1.5-3.5 3.5 0 1.2-.7 2.2-1.5 2.5 1 .7 2.3 1 3.5 1 2.5 0 4.5-2 4.5-4.5z"/>'),
-  pick: ICON('<path d="m14 7 3 3"/><path d="M19.5 4.5a2.1 2.1 0 0 0-3 0L14 7l3 3 2.5-2.5a2.1 2.1 0 0 0 0-3z"/><path d="m15.5 8.5-9 9L4 20l2.5-2.5"/>'),
-  select: ICON('<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" /><path d="M11 4h2M11 20h2M4 11v2M20 11v2" />'),
-  move: ICON('<path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'),
-  fill: ICON('<path d="m5 11 7-7 7 7-7 7z"/><path d="M5 11h14"/><path d="M20 15s1.5 2 1.5 3a1.5 1.5 0 0 1-3 0c0-1 1.5-3 1.5-3z"/>'),
-  line: ICON('<path d="M6 18 18 6"/><circle cx="5" cy="19" r="1.8"/><circle cx="19" cy="5" r="1.8"/>'),
-  point: ICON('<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>'),
-};
 const TOOLS = [
   ['place', 'Ставити', 'B'], ['erase', 'Ламати', 'E'], ['paint', 'Фарбувати', 'P'], ['pick', 'Піпетка', 'I'],
   ['select', 'Виділення', 'S'], ['move', 'Переміщення', 'M'], ['fill', 'Заливка', 'G'], ['line', 'Лінія', 'L'], ['point', 'Точка фігури', 'O'],
 ];
 for (const [id, name, k] of TOOLS) {
-  const b = el('button', { title: `${name} (${k})` }, `${TOOL_ICONS[id]}<span>${name}</span><kbd>${k}</kbd>`);
+  const b = el('button', { title: `${name} (${k})` }, `${icon(id)}<span>${name}</span><kbd>${k}</kbd>`);
   b.dataset.tool = id; b.onclick = () => setTool(id); $('#tools').append(b);
 }
 function setTool(t) {
@@ -111,12 +100,16 @@ function setBlock(id) {
   document.querySelectorAll('#palette div').forEach(d => d.classList.toggle('on', d.dataset.id === state.block));
   if (state.preview) refreshPreview();
 }
+/** every block offered to the user: built-in list, blocks used in the model, texture-pack-only blocks */
+function paletteIds() {
+  const ids = new Set(BLOCKS.map(b => b[0])); grid.palette.forEach(id => ids.add(id));
+  for (const id of packs.extraBlocks(ids)) ids.add(id);
+  return [...ids];
+}
 function renderPalette() {
   const q = $('#blockSearch').value.trim().toLowerCase();
   const p = $('#palette'); p.innerHTML = '';
-  const ids = new Set(BLOCKS.map(b => b[0])); grid.palette.forEach(id => ids.add(id));
-  for (const id of packs.extraBlocks(ids)) ids.add(id);   // blocks that exist only in the loaded texture pack
-  for (const id of ids) {
+  for (const id of paletteIds()) {
     if (q && !id.includes(q)) continue;
     const d = el('div', {}, `<span class="swatch" style="background:${swatchBg(id)}"></span>${id.replace('minecraft:', '')}`);
     d.dataset.id = id; d.title = id; d.onclick = () => setBlock(id);
@@ -169,8 +162,9 @@ function buildForm(fields, onChange) {
 
 /* ------------------------------------------------------------------ tabs / panels */
 const panels = {};
+const TAB_ICONS = { shape3d: 'shape3d', sketch: 'sketch', curve: 'curve', select: 'select', import: 'upload', fill: 'fill', view: 'layers' };
 function addPanel(id, title) {
-  const b = el('button', { textContent: title }); b.dataset.tab = id;
+  const b = el('button', { textContent: title }); b.dataset.tab = id; if (TAB_ICONS[id]) b.dataset.icon = TAB_ICONS[id];
   b.onclick = () => setTab(id); $('#tabs').append(b);
   const p = el('div', { className: 'panel' }); p.dataset.tab = id; $('#panels').append(p);
   panels[id] = { el: p, title };
@@ -186,7 +180,7 @@ function setTab(id) {
   if (id === 'fill') panels.fill.refreshList();
 }
 
-const MODE_FIELD = { k: 'mode', l: 'Операція (як у Fusion)', t: 's', w: 3, o: [['add', '➕ Додати (Join)'], ['sub', '➖ Вирізати (Cut)'], ['replace', '🎨 Замінити існуючі блоки'], ['intersect', '∩ Перетин (лишити тільки всередині)']] };
+const MODE_FIELD = { k: 'mode', l: 'Операція (як у Fusion)', t: 's', w: 3, o: [['add', 'Додати (Join)'], ['sub', 'Вирізати (Cut)'], ['replace', 'Замінити існуючі блоки'], ['intersect', 'Перетин (лишити тільки всередині)']] };
 const MODE_COLOR = { add: '#4fc3ff', sub: '#ff5a5a', replace: '#ffd43b', intersect: '#c77dff' };
 const FILL_FIELDS = [
   { k: 'fill', l: 'Заповнення', t: 's', o: [['shell', 'Порожнисте (оболонка)'], ['solid', 'Суцільне']] },
@@ -210,16 +204,16 @@ function genPanel(id, title, intro, fields, gen, presets = []) {
   p.el.append(p.form.el);
   p.info = el('div', { className: 'info' }, '—');
   const btns = el('div', { className: 'btns' });
-  const apply = el('button', { className: 'primary', textContent: 'Застосувати (Enter)' }); apply.onclick = applyPreview;
-  const pick = el('button', { textContent: 'Позиція з кліку (O)' }); pick.onclick = () => setTool('point');
-  const center = el('button', { textContent: 'До виділення' }); center.onclick = () => {
+  const apply = el('button', { className: 'primary', textContent: 'Застосувати (Enter)' }); apply.onclick = applyPreview; apply.dataset.icon = 'check';
+  const pick = el('button', { textContent: 'Позиція з кліку (O)' }); pick.onclick = () => setTool('point'); pick.dataset.icon = 'point';
+  const center = el('button', { textContent: 'До виділення' }); center.dataset.icon = 'fit'; center.onclick = () => {
     if (!state.sel) return msg('Немає виділення', true);
     const s = O.boxSize(state.sel); const v = { x: state.sel.min[0], y: state.sel.min[1], z: state.sel.min[2] };
     if ('sx' in p.form.inputs) Object.assign(v, { sx: s[0], sy: s[1], sz: s[2] });
     p.form.set(v); refreshPreview();
   };
   const applySel = el('button', { textContent: 'Застосувати й виділити', title: 'Після цього фігуру можна рухати стрілками' });
-  applySel.onclick = () => applyPreview(true);
+  applySel.onclick = () => applyPreview(true); applySel.dataset.icon = 'checkBox';
   btns.append(apply, applySel, pick, center);
   p.el.append(btns, nudgePad((axis, d) => nudgePreview(axis, d), 'Рух фігури'), p.info);
   p.gen = gen;
@@ -395,27 +389,27 @@ const panelCurve = genPanel('curve', 'Криві',
     <div class="note">Інструмент <b>Виділення (S)</b>: два кліки в сцені. Або введіть координати вручну.</div>
     <div class="row">Від <input type="number" id="s0x"><input type="number" id="s0y"><input type="number" id="s0z"></div>
     <div class="row">До&nbsp; <input type="number" id="s1x"><input type="number" id="s1y"><input type="number" id="s1z"></div>
-    <div class="btns"><button id="selAll">Усе</button><button id="selNone">Скинути (Esc)</button><button id="selInvertMask">Лише блоки в рамці</button></div>
+    <div class="btns"><button id="selAll" data-icon="selectAll">Усе</button><button id="selNone" data-icon="close">Скинути (Esc)</button><button id="selInvertMask" data-icon="select">Лише блоки в рамці</button></div>
     <div id="selNudge"></div>
     <h4>Заповнення</h4>
     <div class="btns">
-      <button id="opFill">Заповнити</button><button id="opClear" class="danger">Видалити (Del)</button>
-      <button id="opReplace">Замінити всі → поточний</button>
-      <button id="opWalls">Стіни</button><button id="opFrame">Каркас (ребра)</button><button id="opShellBox">Коробка</button>
+      <button id="opFill" data-icon="fill">Заповнити</button><button id="opClear" class="danger" data-icon="trash">Видалити (Del)</button>
+      <button id="opReplace" data-icon="replace">Замінити всі на поточний</button>
+      <button id="opWalls" data-icon="walls">Стіни</button><button id="opFrame" data-icon="edges">Каркас (ребра)</button><button id="opShellBox" data-icon="box">Коробка</button>
     </div>
-    <div class="row">Порожнина, товщина <input type="number" id="hollowT" value="1"><label><input type="checkbox" id="hollowThick"> щільна</label><button id="opHollow">Зробити порожнистим</button></div>
+    <div class="row">Порожнина, товщина <input type="number" id="hollowT" value="1"><label><input type="checkbox" id="hollowThick"> щільна</label><button id="opHollow" data-icon="hollow">Зробити порожнистим</button></div>
     <h4>Буфер</h4>
-    <div class="btns"><button id="opCopy">Копіювати (Ctrl+C)</button><button id="opCut">Вирізати (Ctrl+X)</button><button id="opPaste">Вставити в мін. кут виділення (Ctrl+V)</button></div>
+    <div class="btns"><button id="opCopy" data-icon="copy">Копіювати (Ctrl+C)</button><button id="opCut" data-icon="cut">Вирізати (Ctrl+X)</button><button id="opPaste" data-icon="paste">Вставити в мін. кут виділення (Ctrl+V)</button></div>
     <h4>Перетворення</h4>
-    <div class="row">Зсув <input type="number" id="mvx" value="0"><input type="number" id="mvy" value="0"><input type="number" id="mvz" value="0"><label><input type="checkbox" id="mvCopy"> копія</label><button id="opMove">Перемістити</button></div>
+    <div class="row">Зсув <input type="number" id="mvx" value="0"><input type="number" id="mvy" value="0"><input type="number" id="mvz" value="0"><label><input type="checkbox" id="mvCopy"> копія</label><button id="opMove" data-icon="move">Перемістити</button></div>
     <div class="row">Поворот навколо <select id="rotAxis"><option value="1">Y</option><option value="0">X</option><option value="2">Z</option></select>
-      <select id="rotTimes"><option value="1">90°</option><option value="2">180°</option><option value="3">270°</option></select><button id="opRotate">Повернути</button></div>
+      <select id="rotTimes"><option value="1">90°</option><option value="2">180°</option><option value="3">270°</option></select><button id="opRotate" data-icon="rotate">Повернути</button></div>
     <div class="row">Дзеркало по <select id="mirAxis"><option value="0">X</option><option value="2">Z</option><option value="1">Y</option></select>
-      <select id="mirMode"><option value="inplace">на місці</option><option value="copy">копія поруч</option><option value="copyShared">копія зі спільним рядом (непарна симетрія)</option></select><button id="opMirror">Віддзеркалити</button></div>
-    <div class="row">Масштаб × <input type="number" id="scaleK" value="2" min="1"><button id="opScale">Збільшити</button></div>
+      <select id="mirMode"><option value="inplace">на місці</option><option value="copy">копія поруч</option><option value="copyShared">копія зі спільним рядом (непарна симетрія)</option></select><button id="opMirror" data-icon="mirror">Віддзеркалити</button></div>
+    <div class="row">Масштаб × <input type="number" id="scaleK" value="2" min="1"><button id="opScale" data-icon="scale">Збільшити</button></div>
     <h4>Масиви (Pattern)</h4>
-    <div class="row">Лінійний: к-сть <input type="number" id="lpN" value="4"> крок <input type="number" id="lpx" value="0"><input type="number" id="lpy" value="0"><input type="number" id="lpz" value="8"><button id="opLinear">Створити</button></div>
-    <div class="row">Круговий (вісь Y): к-сть <input type="number" id="cpN" value="6"> кут <input type="number" id="cpA" value="360"><br>центр X <input type="number" id="cpX" value="0" step="0.5"> Z <input type="number" id="cpZ" value="0" step="0.5"><button id="cpCenter">центр виділення</button><button id="opCircular">Створити</button></div>
+    <div class="row">Лінійний: к-сть <input type="number" id="lpN" value="4"> крок <input type="number" id="lpx" value="0"><input type="number" id="lpy" value="0"><input type="number" id="lpz" value="8"><button id="opLinear" data-icon="linear">Створити</button></div>
+    <div class="row">Круговий (вісь Y): к-сть <input type="number" id="cpN" value="6"> кут <input type="number" id="cpA" value="360"><br>центр X <input type="number" id="cpX" value="0" step="0.5"> Z <input type="number" id="cpZ" value="0" step="0.5"><button id="cpCenter" data-icon="fit">центр виділення</button><button id="opCircular" data-icon="circular">Створити</button></div>
     <div class="info" id="selInfo">Немає виділення</div>`;
   const ids = ['s0x', 's0y', 's0z', 's1x', 's1y', 's1z'];
   ids.forEach(id => $('#' + id).addEventListener('change', () => {
@@ -475,7 +469,7 @@ function setSel(box) {
     <b>З Fusion 360:</b> тіло → ПКМ → <i>Save as Mesh</i> (STL/OBJ) — модель вокселізується в блоки.
     Ескіз → ПКМ → <i>Save as DXF</i> — контур растеризується на площину (з видавлюванням).<br>
     <b>Схематики:</b> .nbt (Create/ванільні), .schem (WorldEdit), .litematic.`));
-  const fileBtn = el('button', { className: 'primary', textContent: 'Вибрати файл…' });
+  const fileBtn = el('button', { className: 'primary', textContent: 'Вибрати файл…' }); fileBtn.dataset.icon = 'open';
   fileBtn.onclick = () => openFile(['.stl', '.obj', '.dxf', '.nbt', '.schem', '.litematic']);
   p.el.append(el('div', { className: 'btns' }), fileBtn);
   p.fileInfo = el('div', { className: 'info' }, 'Файл не вибрано');
@@ -495,8 +489,8 @@ function setSel(box) {
   p.el.append(p.form.el);
   p.info = el('div', { className: 'info' }, '—');
   const btns = el('div', { className: 'btns' });
-  const ap = el('button', { className: 'primary', textContent: 'Застосувати (Enter)' }); ap.onclick = applyPreview;
-  const pk = el('button', { textContent: 'Позиція з кліку (O)' }); pk.onclick = () => setTool('point');
+  const ap = el('button', { className: 'primary', textContent: 'Застосувати (Enter)' }); ap.onclick = applyPreview; ap.dataset.icon = 'check';
+  const pk = el('button', { textContent: 'Позиція з кліку (O)' }); pk.onclick = () => setTool('point'); pk.dataset.icon = 'point';
   btns.append(ap, pk); p.el.append(btns, p.info);
   p.gen = v => {
     const d = state.importData; if (!d) return new Int32Array(0);
@@ -536,7 +530,7 @@ function fillOpts() { return fillForm.get(); }
   ]);
   p.el.append(fillForm.el);
   const b1 = el('div', { className: 'btns' });
-  const go = el('button', { className: 'primary', textContent: 'Залити замкнені області' });
+  const go = el('button', { className: 'primary', textContent: 'Залити замкнені області' }); go.dataset.icon = 'fill';
   go.onclick = () => guard(() => {
     const f = fillOpts();
     const box = state.sel ? { min: state.sel.min, max: state.sel.max } : grid.bounds();
@@ -544,7 +538,7 @@ function fillOpts() { return fillForm.get(); }
     const n = O.fillEnclosed(grid, box, f.axis, f.floor, blk());
     msg(n ? `Залито ${n} блоків` : 'Не знайдено замкнених областей — перевірте режим/виділення', !n);
   });
-  const tool = el('button', { textContent: 'Інструмент Заливка (G)' }); tool.onclick = () => setTool('fill');
+  const tool = el('button', { textContent: 'Інструмент Заливка (G)' }); tool.onclick = () => setTool('fill'); tool.dataset.icon = 'fill';
   b1.append(go, tool); p.el.append(b1);
 
   p.el.append(el('h4', { textContent: 'Візерунок блоків' }), el('div', { className: 'note' },
@@ -562,22 +556,22 @@ function fillOpts() { return fillForm.get(); }
   ], () => syncPattern());
   p.el.append(patForm.el);
   const b2 = el('div', { className: 'btns' });
-  const add = el('button', { textContent: '+ поточний блок у список' });
+  const add = el('button', { textContent: 'Поточний блок у список' }); add.dataset.icon = 'plus';
   add.onclick = () => { const v = patForm.get(); patForm.set({ list: (v.list.trim() ? v.list.trim() + '\n' : '') + state.block.replace('minecraft:', '') + ' 10' }); syncPattern(); };
-  const yAuto = el('button', { textContent: 'Висота з виділення/моделі' });
+  const yAuto = el('button', { textContent: 'Висота з виділення/моделі' }); yAuto.dataset.icon = 'ruler';
   yAuto.onclick = () => { const b = state.sel || grid.bounds(); if (b) { patForm.set({ y0: b.min[1], y1: b.max[1] }); syncPattern(); } };
   b2.append(add, yAuto); p.el.append(b2);
 
   p.el.append(el('h4', { textContent: 'Перефарбування (у виділенні або всій моделі)' }));
   const b3 = el('div', { className: 'btns' });
   const scope = () => state.sel || grid.bounds();
-  const rAll = el('button', { textContent: 'Перефарбувати все' }); rAll.onclick = () => guard(() => { const b = scope(); if (b) O.replaceInBox(grid, b, null, blk()); });
-  const rSurf = el('button', { textContent: 'Лише поверхню' }); rSurf.onclick = () => guard(() => { const b = scope(); if (b) O.replaceInBox(grid, b, null, blk(), true); });
+  const rAll = el('button', { textContent: 'Перефарбувати все' }); rAll.dataset.icon = 'paint'; rAll.onclick = () => guard(() => { const b = scope(); if (b) O.replaceInBox(grid, b, null, blk()); });
+  const rSurf = el('button', { textContent: 'Лише поверхню' }); rSurf.dataset.icon = 'box'; rSurf.onclick = () => guard(() => { const b = scope(); if (b) O.replaceInBox(grid, b, null, blk(), true); });
   b3.append(rAll, rSurf); p.el.append(b3);
   const row = el('div', { className: 'row' }, 'Замінити тип ');
   const from = el('input', { placeholder: 'minecraft:stone', spellcheck: false }); from.setAttribute('list', 'paletteList'); from.style.flex = '1';
   const dl = el('datalist', { id: 'paletteList' });
-  const rep = el('button', { textContent: '→ поточний' });
+  const rep = el('button', { textContent: 'На поточний' }); rep.dataset.icon = 'replace';
   rep.onclick = () => guard(() => { const b = scope(); if (b && from.value.trim()) O.replaceInBox(grid, b, normalizeId(from.value), blk()); });
   row.append(from, rep, dl); p.el.append(row, el('div', { className: 'note' }, 'Підказка: піпеткою (I) виберіть блок, який хочете замінити, скопіюйте його id сюди, потім виберіть новий блок.'));
   p.refreshList = () => { dl.innerHTML = grid.palette.map(id => `<option value="${id}">`).join(''); };
@@ -596,12 +590,12 @@ syncPattern();
   p.el.innerHTML = `
     <h4>Пошарово (для будівництва в грі)</h4>
     <div class="row"><label><input type="checkbox" id="sliceOn"> обмежити висоту</label><label><input type="checkbox" id="sliceOnly"> лише один шар</label></div>
-    <div class="row">Y = <input type="number" id="sliceY" value="0"> <button id="sliceDn">▼</button><button id="sliceUp">▲</button></div>
+    <div class="row">Y = <input type="number" id="sliceY" value="0"> <button id="sliceDn" data-icon="chevronDown" title="Шар нижче"></button><button id="sliceUp" data-icon="chevronUp" title="Шар вище"></button></div>
     <input type="range" id="sliceRange" min="-64" max="320" value="0" style="width:100%">
     <div class="note">У режимі "лише один шар" клік по сітці ставить блоки на цей шар.</div>
     <h4>Текстур-пак</h4>
     <div class="note">Завантажте ресурс-пак Minecraft (<b>.zip</b>) — блоки отримають його текстури, а текстури з паку, яких немає в списку, з'являться в палітрі як нові блоки. Підходить і <b>.jar</b> моду (напр. Create) або клієнта Minecraft (<code>versions/1.21.1/1.21.1.jar</code>) — для ванільних текстур. Паки зберігаються в браузері; пізніший перекриває попередній.</div>
-    <div class="btns"><button id="packAdd" class="primary">Завантажити пак…</button><label class="row" style="margin:0"><input type="checkbox" id="packOn"> показувати текстури</label></div>
+    <div class="btns"><button id="packAdd" class="primary" data-icon="pack">Завантажити пак…</button><label class="row" style="margin:0"><input type="checkbox" id="packOn"> показувати текстури</label></div>
     <div id="packList"></div>
     <h4>Сцена</h4>
     <div class="note">Сітка під моделлю росте автоматично, коли будуєте за її межами. Робоча область: ±65 536 блоків по кожній осі.</div>
@@ -844,20 +838,74 @@ document.querySelectorAll('.dropdown').forEach(dd => {
 function fpHint() {
   $('#fpHint').textContent = (view.fp.fly ? 'ПОЛІТ · пробіл/Shift — вгору/вниз' : 'WASD — рух · пробіл — стрибок · Shift — присісти')
     + (view.fp.sprintLock ? ' · БІГ УВІМК. (R)' : ' · двічі W або R — біг')
-    + ' · F — політ · ЛКМ — ламати · ПКМ — ставити · Esc — вийти';
+    + ' · F — політ · E — інвентар · ЛКМ — ламати · ПКМ — ставити · Esc — вийти';
 }
+/* hotbar (1–9 / wheel) and inventory (E), like in the game */
+const HOTBAR_DEFAULT = ['minecraft:stone', 'minecraft:stone_bricks', 'minecraft:oak_planks', 'minecraft:oak_log', 'minecraft:glass',
+  'minecraft:bricks', 'minecraft:smooth_stone', 'minecraft:white_concrete', 'create:andesite_casing'];
+let hotbar = (() => { try { const h = JSON.parse(localStorage.getItem('schematica.hotbar')); if (Array.isArray(h) && h.length === 9) return h; } catch { /* default */ } return HOTBAR_DEFAULT.slice(); })();
+let hotSlot = 0;
+function saveHotbar() { localStorage.setItem('schematica.hotbar', JSON.stringify(hotbar)); }
+function renderHotbar() {
+  const bar = $('#hotbar'); bar.innerHTML = '';
+  hotbar.forEach((id, i) => {
+    const s = el('div', { className: 'slot' + (i === hotSlot ? ' on' : '') }, `<i>${i + 1}</i><span class="swatch" style="background:${swatchBg(id)}"></span>`);
+    s.dataset.name = id.replace('minecraft:', ''); bar.append(s);
+  });
+}
+function selectSlot(i) { hotSlot = (i + 9) % 9; setBlock(hotbar[hotSlot]); renderHotbar(); }
+function invOpen() { return !$('#fpInv').hidden; }
+function renderInv() {
+  const q = $('#invSearch').value.trim().toLowerCase();
+  const g = $('#invGrid'); g.innerHTML = '';
+  for (const id of paletteIds()) {
+    if (q && !id.includes(q)) continue;
+    const d = el('div', { title: id }, `<span class="swatch" style="background:${swatchBg(id)}"></span><small>${id.replace('minecraft:', '')}</small>`);
+    if (id === hotbar[hotSlot]) d.classList.add('on');
+    d.onclick = () => { hotbar[hotSlot] = id; saveHotbar(); selectSlot(hotSlot); closeInv(true); };
+    g.append(d);
+  }
+}
+function openInv() {
+  view.fp.pause(); view.setHover(null);
+  $('#fpPaused').hidden = true; $('#fpInv').hidden = false;
+  $('#invSearch').value = ''; renderInv(); $('#invSearch').focus();
+}
+/** resume=true only from a click (the browser needs a gesture to capture the mouse again) */
+function closeInv(resume) {
+  $('#fpInv').hidden = true; $('#invSearch').blur();
+  if (resume) { view.fp.resume(); $('#fpPaused').hidden = true; } else $('#fpPaused').hidden = false;
+}
+$('#invSearch').oninput = renderInv;
+$('#invClose').onclick = () => closeInv(true);
+window.addEventListener('keydown', e => {
+  if (!view.fp.active) return;
+  if (invOpen()) {
+    if (e.code === 'Escape') { e.preventDefault(); closeInv(false); }
+    else if (e.code === 'KeyE' && document.activeElement !== $('#invSearch')) closeInv(false);
+    return;
+  }
+  if (view.fp.paused) { if (e.code === 'Escape') view.fp.exit(); return; }
+  if (e.code === 'KeyE') { e.preventDefault(); openInv(); return; }
+  const d = /^Digit([1-9])$/.exec(e.code); if (d) selectSlot(+d[1] - 1);
+}, true);
+canvas.addEventListener('wheel', e => { if (view.fp.active && !view.fp.paused) { e.preventDefault(); selectSlot(hotSlot + Math.sign(e.deltaY)); } }, { passive: false });
 function startWalk() {
   setSel(null); state.selStart = state.lineStart = null;
   view.enterFirstPerson();
   view.fp.onHud = fpHint; fpHint();
+  // the current block goes into the active hotbar slot
+  if (!hotbar.includes(state.block)) { hotbar[hotSlot] = state.block; saveHotbar(); } else hotSlot = hotbar.indexOf(state.block);
+  renderHotbar();
   $('#fpHud').hidden = false; $('#walkBtn').classList.add('on-state');
   msg('Прогулянка: клікніть у сцену, якщо миша не захопилась. Esc — вийти');
 }
 $('#walkBtn').onclick = startWalk;
-view.onFpExit = () => { $('#fpHud').hidden = true; $('#walkBtn').classList.remove('on-state'); view.setHover(null); if (panels[state.tab]?.gen && !state.previewHidden) refreshPreview(); };
-view.onFpFrame = () => { const h = view.pick(null, null); view.setHover(h && h.block, '#ffffff'); };
+view.onFpExit = () => { $('#fpHud').hidden = true; $('#fpInv').hidden = true; $('#fpPaused').hidden = true; $('#walkBtn').classList.remove('on-state'); view.setHover(null); if (panels[state.tab]?.gen && !state.previewHidden) refreshPreview(); };
+view.onFpFrame = () => { if (view.fp.paused) return; const h = view.pick(null, null); view.setHover(h && h.block, '#ffffff'); };
 canvas.addEventListener('mousedown', e => {
   if (!view.fp.active) return;
+  if (view.fp.paused) { if (!invOpen()) { $('#fpPaused').hidden = true; view.fp.resume(); } return; }
   if (document.pointerLockElement !== canvas) { try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* ignore */ } return; }
   const h = view.pick(null, null); if (!h) return;
   if (e.button === 0) grid.set(...h.block, null);
@@ -881,7 +929,7 @@ function renderPacks() {
   box.innerHTML = packs.packs.length ? '' : '<div class="note">Не завантажено — блоки показуються кольорами.</div>';
   for (const p of packs.packs) {
     const row = el('div', { className: 'pack' }, `<span title="${p.name}">${p.name}</span><span class="note" style="flex:none">${p.files.size}</span>`);
-    const rm = el('button', { textContent: '✕', title: 'Прибрати пак' }); rm.onclick = () => guardA(() => packs.remove(p.id));
+    const rm = el('button', { className: 'ghost', innerHTML: icon('close'), title: 'Прибрати пак' }); rm.onclick = () => guardA(() => packs.remove(p.id));
     row.append(rm); box.append(row);
   }
   $('#packOn').checked = packs.enabled;
@@ -970,11 +1018,12 @@ renderPacks();
 packs.restore();
 
 /* ------------------------------------------------------------------ language */
-$('#langBtn').textContent = LANG === 'en' ? 'УКР' : 'EN';
+$('#langBtn').append(LANG === 'en' ? 'УКР' : 'EN');
 $('#langBtn').onclick = () => {
   try { localStorage.setItem('schematica.autosave', JSON.stringify(grid.toJSON())); } catch (e) { /* quota */ }
   setLang(LANG === 'en' ? 'uk' : 'en'); location.reload();
 };
+decorateIcons(document);
 startTranslation();
 
 // expose for debugging

@@ -97,7 +97,7 @@ export class FirstPerson {
     this.sprint = false; this.sprintLock = false; this.lastW = -1e9;
     this.keys = new Set();
     this.onKey = e => {
-      if (!this.active) return;
+      if (!this.active || this.paused) return;
       if (e.type === 'keydown') {
         if (e.code === 'KeyF' && !e.repeat) { this.fly = !this.fly; this.vel.set(0, 0, 0); this.onHud?.(); }
         // sprint like Minecraft: double-tap W (Ctrl+W would close the browser tab), or toggle with R
@@ -114,7 +114,8 @@ export class FirstPerson {
       this.yaw -= e.movementX * 0.0025;
       this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch - e.movementY * 0.0025));
     };
-    this.onLock = () => { if (this.active && document.pointerLockElement !== this.dom) this.exit(); };
+    // losing the pointer lock (Esc) ends the walk, unless we released it ourselves (inventory open)
+    this.onLock = () => { if (this.active && !this.paused && document.pointerLockElement !== this.dom) this.exit(); };
     window.addEventListener('keydown', this.onKey, true);
     window.addEventListener('keyup', this.onKey, true);
     document.addEventListener('mousemove', this.onMouse);
@@ -131,9 +132,20 @@ export class FirstPerson {
     this.camera.near = 0.05; this.camera.fov = 70; this.camera.updateProjectionMatrix();
     try { this.dom.requestPointerLock?.()?.catch?.(() => {}); } catch { /* not allowed here */ }
   }
+  /** freeze the walk and free the mouse (inventory); resume() must come from a click to re-lock it */
+  pause() {
+    if (!this.active || this.paused) return;
+    this.paused = true; this.keys.clear(); this.vel.x = this.vel.z = 0;
+    if (document.pointerLockElement === this.dom) document.exitPointerLock();
+  }
+  resume() {
+    if (!this.active) return;
+    this.paused = false; this.keys.clear();
+    try { this.dom.requestPointerLock?.()?.catch?.(() => {}); } catch { /* not allowed here */ }
+  }
   exit() {
     if (!this.active) return;
-    this.active = false; this.keys.clear();
+    this.active = false; this.paused = false; this.keys.clear();
     if (document.pointerLockElement === this.dom) document.exitPointerLock();
     this.camera.near = this.saved.near; this.camera.fov = this.saved.fov; this.camera.updateProjectionMatrix();
     this.onExit?.(this.saved);
@@ -163,7 +175,7 @@ export class FirstPerson {
   }
 
   update(dt) {
-    if (!this.active) return;
+    if (!this.active || this.paused) return;
     dt = Math.min(dt, 0.05);
     const k = this.keys;
     const f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
