@@ -6,12 +6,11 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2229'/%3E%3Cpath d='M16 5 26 10.5v11L16 27 6 21.5v-11z' fill='%234fc3ff' fill-opacity='.18' stroke='%234fc3ff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M6 10.5 16 16l10-5.5M16 16v11' fill='none' stroke='%234fc3ff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
   <title>Schematica — CAD для схематик Minecraft</title>
   <link rel="stylesheet" href="css/style.css">
-  <script type="importmap">
-  { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  } }
-  </script>
+  <!-- Everything runs in this page: no server, no accounts, no analytics. The policy below lets the page load
+       code only from itself and three.js (checked by hash), and send data nowhere.
+       The import map stays on one line: its hash below must not depend on line endings. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-gkQsHE8ZRSkio+076Db0d2iRPPgdHdAhqHqR5ADM3ls=' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" }, "integrity": { "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js": "sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk" } }</script>
 </head>
 <body>
   <header id="topbar">

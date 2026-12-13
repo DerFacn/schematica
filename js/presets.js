@@ -139,6 +139,101 @@ function lighthouse() {
   return b.list();
 }
 
+/** amphitheatre: semicircle of stepped seats (real stairs) facing a stage with a colonnade and a pediment */
+function theatre() {
+  const b = new Build(); const cx = 20, cz = 11;
+  // orchestra floor and the stage
+  b.disc(cx, 0, cz, 7, 'polished_andesite');
+  b.box(2, 0, 0, 38, 1, 6, 'smooth_stone');
+  for (let x = 2; x <= 38; x++) b.set(x, 1, 6, 'smooth_stone_slab[type=bottom]');
+  for (let x = 17; x <= 23; x++) b.set(x, 1, 6, 'stone_brick_stairs[facing=north,half=bottom]');   // steps up to the stage
+  // stage building (skene): back wall with three doors
+  b.box(2, 2, 0, 38, 11, 0, 'quartz_block');
+  for (const dx of [11, 20, 29]) { b.set(dx, 2, 0, 'dark_oak_door[facing=south,half=lower,hinge=left]'); b.set(dx, 3, 0, 'dark_oak_door[facing=south,half=upper,hinge=left]'); b.set(dx, 4, 0, 'chiseled_quartz_block'); }
+  // colonnade: pillars with capitals, an architrave and a triangular pediment
+  for (let x = 4; x <= 36; x += 4) {
+    b.set(x, 2, 4, 'quartz_slab[type=bottom]'); b.set(x, 2, 4, 'smooth_quartz');
+    for (let y = 3; y <= 8; y++) b.set(x, y, 4, 'quartz_pillar[axis=y]');
+    b.set(x, 9, 4, 'chiseled_quartz_block');
+  }
+  b.box(2, 10, 0, 38, 10, 5, 'smooth_quartz');
+  for (let x = 2; x <= 38; x++) b.set(x, 11, 5, 'smooth_quartz_slab[type=bottom]');
+  for (let k = 0; k <= 9; k++) for (let x = 2 + 2 * k; x <= 38 - 2 * k; x++) {
+    const edge = x === 2 + 2 * k || x === 38 - 2 * k || x === 3 + 2 * k || x === 37 - 2 * k;
+    for (let z = 0; z <= 5; z++) b.set(x, 11 + k, z, edge && z === 5 ? (x < cx ? 'quartz_stairs[facing=east,half=bottom]' : 'quartz_stairs[facing=west,half=bottom]') : 'quartz_block');
+  }
+  // seats: rings of stairs rising away from the orchestra, solid stone underneath, two aisles
+  for (let x = cx - 19; x <= cx + 19; x++) for (let z = cz - 1; z <= cz + 19; z++) {
+    const d = Math.hypot(x - cx, z - cz), r = Math.floor(d);
+    if (r < 8 || r > 18) continue;
+    const h = r - 7, ang = Math.atan2(z - cz, x - cx) * 180 / Math.PI;
+    const aisle = Math.abs(ang - 60) < 4 || Math.abs(ang - 120) < 4;
+    b.box(x, 0, z, x, h - 1, z, 'stone_bricks');
+    const out = Math.abs(x - cx) > Math.abs(z - cz) ? (x > cx ? 'east' : 'west') : 'south';
+    b.set(x, h, z, aisle ? 'stone_brick_slab[type=bottom]' : `${r % 3 ? 'stone_brick' : 'polished_andesite'}_stairs[facing=${out},half=bottom]`);
+  }
+  // lanterns along the stage front
+  for (let x = 4; x <= 36; x += 8) b.set(x, 2, 6, 'lantern');
+  return b.list();
+}
+
+/** castle: curtain wall with battlements, four round towers with cone roofs, a gatehouse and a keep */
+function castle() {
+  const b = new Build(); const A = 3, Z = 31;
+  b.box(A, 0, A, Z, 0, Z, 'grass_block');
+  b.walls(A, 1, A, Z, 8, Z, 'stone_bricks');
+  for (let i = A; i <= Z; i++) for (const [x, z] of [[i, A], [i, Z], [A, i], [Z, i]]) {
+    if (i % 2 === 0) b.set(x, 9, z, 'stone_bricks');
+    if (i % 6 === 0 && i > A + 2 && i < Z - 2) b.set(x, 5, z, 'iron_bars');           // arrow slits
+  }
+  // wall walk on the inside
+  for (let i = A + 1; i < Z; i++) for (const [x, z] of [[i, A + 1], [i, Z - 1], [A + 1, i], [Z - 1, i]]) b.set(x, 8, z, 'spruce_slab[type=top]');
+  // round towers
+  for (const [x, z] of [[A, A], [Z, A], [A, Z], [Z, Z]]) {
+    for (let y = 1; y <= 12; y++) b.disc(x, y, z, 3, y % 4 === 0 ? 'cracked_stone_bricks' : 'stone_bricks', true);
+    b.disc(x, 0, z, 3, 'stone_bricks');
+    b.disc(x, 12, z, 3, 'spruce_planks');
+    for (let r = 4, y = 13; r >= 0; r--, y++) b.disc(x, y, z, r, 'dark_oak_planks', r > 0);
+    b.set(x, 18, z, 'red_banner');
+    for (const y of [5, 9]) { b.set(x + 3, y, z, 'glass_pane'); b.set(x - 3, y, z, 'glass_pane'); b.set(x, y, z + 3, 'glass_pane'); b.set(x, y, z - 3, 'glass_pane'); }
+  }
+  // gatehouse in the south wall
+  const g = (A + Z) / 2;
+  b.box(g - 4, 1, Z - 1, g + 4, 11, Z + 1, 'stone_bricks');
+  for (let x = g - 4; x <= g + 4; x += 2) { b.set(x, 12, Z - 1, 'stone_bricks'); b.set(x, 12, Z + 1, 'stone_bricks'); }
+  for (let x = g - 2; x <= g + 2; x++) for (let y = 1; y <= (Math.abs(x - g) === 2 ? 4 : 5); y++) for (let z = Z - 1; z <= Z + 1; z++) b.set(x, y, z, null);
+  for (let x = g - 2; x <= g + 2; x++) b.set(x, Math.abs(x - g) === 2 ? 4 : 5, Z + 1, 'iron_bars');   // portcullis
+  b.set(g - 3, 4, Z + 2, 'wall_torch[facing=south]'); b.set(g + 3, 4, Z + 2, 'wall_torch[facing=south]');
+  // path and the keep
+  for (let z = 18; z < Z - 1; z++) for (let x = g - 1; x <= g + 1; x++) b.set(x, 0, z, 'dirt_path');
+  b.box(g - 5, 0, 8, g + 5, 0, 17, 'stone_bricks');
+  b.walls(g - 5, 1, 8, g + 5, 14, 17, 'cobblestone', 'stone_bricks');
+  for (const y of [5, 9]) b.box(g - 4, y, 9, g + 4, y, 16, 'spruce_planks');
+  for (const y of [3, 7, 11]) for (let x = g - 3; x <= g + 3; x += 3) { b.set(x, y, 8, 'glass_pane'); b.set(x, y, 17, 'glass_pane'); }
+  b.set(g, 1, 17, 'oak_door[facing=south,half=lower,hinge=left]'); b.set(g, 2, 17, 'oak_door[facing=south,half=upper,hinge=left]');
+  b.box(g - 5, 15, 8, g + 5, 15, 17, 'stone_bricks');
+  for (let x = g - 5; x <= g + 5; x++) for (let z = 8; z <= 17; z++) if ((x === g - 5 || x === g + 5 || z === 8 || z === 17) && (x + z) % 2 === 0) b.set(x, 16, z, 'stone_bricks');
+  for (const [x, z] of [[g - 3, 19], [g + 3, 19]]) { b.set(x, 1, z, 'oak_fence'); b.set(x, 2, z, 'lantern'); }
+  return b.list();
+}
+
+/** stone bridge with three round arches, walls as railings and lanterns */
+function bridge() {
+  const b = new Build(); const L = 44, W = 6, D = 9, arches = [[8, 5], [22, 7], [36, 5]];
+  for (let x = 0; x <= L; x++) {
+    // the deck rises a little towards the middle
+    const deck = D + Math.round(2 - Math.abs(x - L / 2) / (L / 4));
+    for (let y = 0; y < deck; y++) {
+      if (arches.some(([c, r]) => (x - c) ** 2 + y * y * (r === 7 ? 0.8 : 1) < r * r + 0.5)) continue;
+      for (let z = 0; z <= W; z++) b.set(x, y, z, z === 0 || z === W ? 'stone_bricks' : 'cobblestone');
+    }
+    for (let z = 0; z <= W; z++) b.set(x, deck, z, z === 0 || z === W ? 'stone_bricks' : 'smooth_stone');
+    b.set(x, deck + 1, 0, 'stone_brick_wall'); b.set(x, deck + 1, W, 'stone_brick_wall');
+    if (x % 8 === 4) { b.set(x, deck + 2, 0, 'lantern'); b.set(x, deck + 2, W, 'lantern'); }
+  }
+  return b.list();
+}
+
 export const PRESETS = [
   { id: 'house', name: 'Будиночок', note: 'дерев\'яний дім з двосхилим дахом', build: house },
   { id: 'hangar', name: 'Ангар', note: 'еліптична арка з воротами', build: hangar },
@@ -146,6 +241,9 @@ export const PRESETS = [
   { id: 'gas', name: 'Заправка', note: 'навіс, колонки й магазинчик', build: gasStation },
   { id: 'factory', name: 'Заводик', note: 'цех із пилчастим дахом і трубою', build: factory },
   { id: 'lighthouse', name: 'Маяк', note: 'смугаста вежа з ліхтарем', build: lighthouse },
+  { id: 'theatre', name: 'Театр', note: 'амфітеатр зі сценою, колонадою й фронтоном', build: theatre },
+  { id: 'castle', name: 'Замок', note: 'мури, круглі вежі, брама й донжон', build: castle },
+  { id: 'bridge', name: 'Міст', note: 'кам\'яний міст із трьома арками', build: bridge },
 ];
 const cache = new Map();
 export function presetBlocks(id) {

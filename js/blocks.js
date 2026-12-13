@@ -168,8 +168,12 @@ export function baseId(id) {
   return i < 0 ? id : id.slice(0, i);
 }
 
+/** block ids come from files other people made (schematics, texture packs): keep only the characters a
+    block id can have, so an id can never carry HTML or script into the page */
+export const safeId = id => String(id).replace(/[^A-Za-z0-9_:.\-\/\[\]=,]/g, '');
+
 export function normalizeId(id) {
-  id = id.trim();
+  id = safeId(String(id).trim());
   if (!id) return 'minecraft:stone';
   if (!id.includes(':')) id = 'minecraft:' + id;
   return id;

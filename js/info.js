@@ -3,11 +3,38 @@
 import { LANG } from './i18n.js';
 import { icon } from './icons.js';
 
-export const APP_VERSION = '0.7.0';
+export const APP_VERSION = '0.8.0';
 export const REPO_URL = 'https://github.com/DerFacn/schematica';
 
 /** newest first; every entry has uk and en text */
 export const CHANGELOG = [
+  {
+    v: '0.8.0',
+    uk: ['Моделі блоків, прогулянка, нові пресети, безпека', [
+      '<b>Справжні моделі блоків</b>: сходи, плити, двері, люки, паркани, стіни, скляні панелі й ґрати (самі з\'єднуються з сусідами), факели, квіти й рослини, ліхтарі, драбини, килими, кнопки… Кожен усе ще займає одну клітинку.',
+      'Розумне ставлення: двері — одразу 1×2, ліжко — 2×1, високі рослини — у два блоки; сходи й двері дивляться туди, куди ви, печі й скрині — фасадом до вас, колоди лягають уздовж грані, факел на стіні стає настінним. Зламати одну половину дверей — зникають обидві.',
+      'Прогулянка: ви стоїте на сітці, а не на найнижчому блоці моделі; стрибок вищий — на блок тепер вискакується. Блоки можна ставити на порожню підлогу.',
+      'Камера більше не «вилітає» за поле: обертання ПКМ іде навколо того, що в центрі екрана, а зум біля горизонту не тягне центр обертання в далечінь.',
+      'Нові пресети: <b>Театр</b> (амфітеатр зі сценою й колонадою), <b>Замок</b>, <b>Міст</b>. Пресет з\'являється там, куди дивиться камера, і ракурс не скидається.',
+      'Безпека: політика CSP (сторінка нікуди не надсилає дані), перевірка Three.js за хешем, очищення назв блоків із чужих файлів, у формулах — лише математика. Розділ «Приватність і безпека» в «Інфо».',
+    ]],
+    en: ['Block models, walking, new presets, security', [
+      '<b>Real block models</b>: stairs, slabs, doors, trapdoors, fences, walls, glass panes and bars (they join their neighbours), torches, flowers and plants, lanterns, ladders, carpets, buttons… Each still takes one cell.',
+      'Smart placement: doors are placed 1×2, beds 2×1, tall plants two blocks high; stairs and doors face where you look, furnaces and chests face you, logs follow the clicked face, a torch on a wall becomes a wall torch. Breaking one half of a door removes both.',
+      'Walk mode: you stand on the grid, not on the lowest block of the model; the jump is higher, so you can jump onto a block. Blocks can be placed on the empty floor.',
+      'The camera no longer flies off across the field: right-drag orbits around what is in the middle of the screen, and zooming near the horizon no longer drags the orbit centre far away.',
+      'New presets: <b>Theatre</b> (amphitheatre with a stage and colonnade), <b>Castle</b>, <b>Bridge</b>. A preset appears where the camera looks, and the view is not reset.',
+      'Security: a CSP policy (the page sends data nowhere), Three.js checked by hash, block names from other people\'s files are cleaned, formulas accept only math. See "Privacy and security" in Info.',
+    ]],
+    ru: ['Модели блоков, прогулка, новые пресеты, безопасность', [
+      '<b>Настоящие модели блоков</b>: ступеньки, плиты, двери, люки, заборы, стены, стеклянные панели и решётки (сами соединяются с соседями), факелы, цветы и растения, фонари, лестницы, ковры, кнопки… Каждый всё ещё занимает одну клетку.',
+      'Умная установка: двери — сразу 1×2, кровать — 2×1, высокие растения — в два блока; ступеньки и двери смотрят туда, куда вы, печи и сундуки — фасадом к вам, брёвна ложатся вдоль грани, факел на стене становится настенным. Сломать половину двери — исчезают обе.',
+      'Прогулка: вы стоите на сетке, а не на самом нижнем блоке модели; прыжок выше — на блок теперь запрыгивается. Блоки можно ставить на пустой пол.',
+      'Камера больше не «вылетает» за поле: вращение ПКМ идёт вокруг того, что в центре экрана, а зум у горизонта не утягивает центр вращения вдаль.',
+      'Новые пресеты: <b>Театр</b> (амфитеатр со сценой и колоннадой), <b>Замок</b>, <b>Мост</b>. Пресет появляется там, куда смотрит камера, и ракурс не сбрасывается.',
+      'Безопасность: политика CSP (страница никуда не отправляет данные), проверка Three.js по хешу, очистка названий блоков из чужих файлов, в формулах — только математика. Раздел «Приватность и безопасность» в «Инфо».',
+    ]],
+  },
   {
     v: '0.7.0',
     uk: ['Текстури, пресети, рамка й коло', [
@@ -226,7 +253,7 @@ const GUIDE_UK = `
 
 <h4>Інструменти (ліва панель, ЛКМ)</h4>
 <table>
-  <tr><td>B — Ставити</td><td>ставить поточний блок на грань під курсором або на сітку; <b>затисніть і ведіть</b> — малювати блоками в площині першого блоку</td></tr>
+  <tr><td>B — Ставити</td><td>ставить поточний блок на грань під курсором або на сітку; <b>затисніть і ведіть</b> — малювати в площині першого блоку. Двері ставляться 1×2, ліжко 2×1; сходи й двері дивляться туди, куди ви, печі й скрині — до вас, факел на стіні — настінний</td></tr>
   <tr><td>E — Ламати</td><td>видаляє блоки, можна протягувати; розмір пензля 1/3/5/9</td></tr>
   <tr><td>P — Фарбувати</td><td><b>Пензель</b> (1/3/5/9, протягувати) · <b>Грань</b> — уся видима поверхня того ж блоку в цій площині · <b>Фігура</b> — усі з'єднані блоки того ж типу</td></tr>
   <tr><td>I — Піпетка</td><td>бере блок зі сцени як поточний</td></tr>
@@ -325,7 +352,7 @@ const GUIDE_EN = `
 
 <h4>Tools (left panel, LMB)</h4>
 <table>
-  <tr><td>B — Place</td><td>places the current block on the face under the cursor or on the grid; <b>hold and drag</b> to draw blocks in the plane of the first one</td></tr>
+  <tr><td>B — Place</td><td>places the current block on the face under the cursor or on the grid; <b>hold and drag</b> to draw in the plane of the first one. Doors take 1×2, beds 2×1; stairs and doors face where you look, furnaces and chests face you, a torch on a wall becomes a wall torch</td></tr>
   <tr><td>E — Erase</td><td>removes blocks, drag to erase more; brush size 1/3/5/9</td></tr>
   <tr><td>P — Paint</td><td><b>Brush</b> (1/3/5/9, drag) · <b>Face</b> — the whole visible surface of the same block in that plane · <b>Shape</b> — all connected blocks of the same type</td></tr>
   <tr><td>I — Pick</td><td>takes a block from the scene as the current one</td></tr>
@@ -424,7 +451,7 @@ const GUIDE_RU = `
 
 <h4>Инструменты (левая панель, ЛКМ)</h4>
 <table>
-  <tr><td>B — Ставить</td><td>ставит текущий блок на грань под курсором или на сетку; <b>зажмите и ведите</b> — рисовать блоками в плоскости первого блока</td></tr>
+  <tr><td>B — Ставить</td><td>ставит текущий блок на грань под курсором или на сетку; <b>зажмите и ведите</b> — рисовать в плоскости первого блока. Двери ставятся 1×2, кровать 2×1; ступеньки и двери смотрят туда, куда вы, печи и сундуки — к вам, факел на стене — настенный</td></tr>
   <tr><td>E — Ломать</td><td>удаляет блоки, можно протягивать; размер кисти 1/3/5/9</td></tr>
   <tr><td>P — Красить</td><td><b>Кисть</b> (1/3/5/9, протягивать) · <b>Грань</b> — вся видимая поверхность того же блока в этой плоскости · <b>Фигура</b> — все соединённые блоки того же типа</td></tr>
   <tr><td>I — Пипетка</td><td>берёт блок из сцены как текущий</td></tr>
@@ -519,6 +546,13 @@ ${repoLink()}
 <div class="info">${icon('warning')}Увесь проект — код, документація й конфігурація — написаний за допомогою штучного інтелекту (Claude, Anthropic) за технічним завданням автора.</div>
 <h4>Технології</h4>
 <p>Чистий JavaScript (ES-модулі, без збірки), Three.js для 3D. Усе працює в браузері — модель і текстур-паки нікуди не відправляються.</p>
+<h4>Приватність і безпека</h4>
+<ul>
+  <li><b>Усе локально.</b> Немає сервера, акаунтів, реклами й аналітики. Модель, текстур-паки й налаштування зберігаються лише у вашому браузері; файли, які ви відкриваєте, нікуди не надсилаються.</li>
+  <li>Сторінка має політику безпеки (CSP): код вантажиться лише з неї самої та бібліотеки Three.js, яку браузер перевіряє за хешем, а надсилати дані кудись їй заборонено.</li>
+  <li>Чужі схематики й паки безпечні: назви блоків із файлів очищуються від усього, що могло б стати HTML чи скриптом, а формули приймають лише числа, змінні й математичні функції.</li>
+  <li>Оригінальні текстури Minecraft беруться з вашого власного .jar і теж лишаються на вашому комп'ютері.</li>
+</ul>
 <h4>Ліцензія</h4>
 <p>PolyForm Noncommercial 1.0.0 (файл <code>LICENSE.md</code>). Можна користуватися, змінювати й робити форки для некомерційних цілей — з посиланням на оригінальний репозиторій. Комерційне використання не дозволене. Внески (pull request) вітаються, див. <code>CONTRIBUTING.md</code>.</p>`;
 const ABOUT_EN = () => `
@@ -529,6 +563,13 @@ ${repoLink()}
 <div class="info">${icon('warning')}The entire project — code, documentation and configuration — was written with the help of artificial intelligence (Claude by Anthropic) based on the author's requirements.</div>
 <h4>Technology</h4>
 <p>Plain JavaScript (ES modules, no build step) and Three.js for 3D. Everything runs in the browser — your model and texture packs are never uploaded.</p>
+<h4>Privacy and security</h4>
+<ul>
+  <li><b>Everything is local.</b> No server, no accounts, no ads, no analytics. Your model, texture packs and settings stay in your browser; files you open are never uploaded.</li>
+  <li>The page has a security policy (CSP): code loads only from the page itself and the Three.js library, which the browser checks by hash, and the page is not allowed to send data anywhere.</li>
+  <li>Schematics and packs from other people are safe to open: block names from files are stripped of anything that could become HTML or script, and formulas accept only numbers, variables and math functions.</li>
+  <li>The original Minecraft textures come from your own .jar and also stay on your computer.</li>
+</ul>
 <h4>Licence</h4>
 <p>PolyForm Noncommercial 1.0.0 (see <code>LICENSE.md</code>). You may use, change and fork it for noncommercial purposes, crediting the original repository. Commercial use is not allowed. Contributions (pull requests) are welcome, see <code>CONTRIBUTING.md</code>.</p>`;
 const ABOUT_RU = () => `
@@ -539,6 +580,13 @@ ${repoLink()}
 <div class="info">${icon('warning')}Весь проект — код, документация и конфигурация — написан с помощью искусственного интеллекта (Claude, Anthropic) по техническому заданию автора.</div>
 <h4>Технологии</h4>
 <p>Чистый JavaScript (ES-модули, без сборки), Three.js для 3D. Всё работает в браузере — модель и текстур-паки никуда не отправляются.</p>
+<h4>Приватность и безопасность</h4>
+<ul>
+  <li><b>Всё локально.</b> Нет сервера, аккаунтов, рекламы и аналитики. Модель, текстур-паки и настройки хранятся только в вашем браузере; открытые файлы никуда не отправляются.</li>
+  <li>У страницы есть политика безопасности (CSP): код загружается только с неё самой и из библиотеки Three.js, которую браузер проверяет по хешу, а отправлять данные куда-либо ей запрещено.</li>
+  <li>Чужие схематики и паки безопасны: названия блоков из файлов очищаются от всего, что могло бы стать HTML или скриптом, а формулы принимают только числа, переменные и математические функции.</li>
+  <li>Оригинальные текстуры Minecraft берутся из вашего собственного .jar и тоже остаются на вашем компьютере.</li>
+</ul>
 <h4>Лицензия</h4>
 <p>PolyForm Noncommercial 1.0.0 (файл <code>LICENSE.md</code>). Можно пользоваться, изменять и делать форки в некоммерческих целях — со ссылкой на оригинальный репозиторий. Коммерческое использование запрещено. Вклад (pull request) приветствуется, см. <code>CONTRIBUTING.md</code>.</p>`;
 

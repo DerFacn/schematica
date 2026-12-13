@@ -1,3 +1,4 @@
+import { safeId } from './blocks.js';
 // Sparse voxel storage + undo/redo history.
 const OFF = 65536, S = 131072; // coords in [-65536, 65535]; max key ≈ 2.25e15 < 2^53
 
@@ -30,7 +31,11 @@ export class VoxelGrid {
 
   idx(id) {
     let i = this.paletteIdx.get(id);
-    if (i === undefined) { i = this.palette.length; this.palette.push(id); this.paletteIdx.set(id, i); }
+    if (i === undefined) {
+      const clean = safeId(id);   // ids from imported files: no HTML-capable characters
+      if (clean !== id) return this.idx(clean || 'minecraft:stone');
+      i = this.palette.length; this.palette.push(id); this.paletteIdx.set(id, i);
+    }
     return i;
   }
 

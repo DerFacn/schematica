@@ -9,6 +9,13 @@ import { RU, RU_PATTERNS } from './i18n-ru.js';
 const norm = s => s.replace(/\s+/g, ' ').trim();
 
 const EN = {
+  "Театр": "Theatre",
+  "Замок": "Castle",
+  "Міст": "Bridge",
+  "амфітеатр зі сценою, колонадою й фронтоном": "amphitheatre with a stage, colonnade and pediment",
+  "мури, круглі вежі, брама й донжон": "walls, round towers, a gatehouse and a keep",
+  "кам'яний міст із трьома арками": "stone bridge with three arches",
+  "Недозволений символ у формулі": "Character not allowed in a formula",
   "вбудовані намальовані текстури (коли пак не завантажено)": "built-in drawn textures (when no pack is loaded)",
   "Рамка": "Rectangle",
   "Коло": "Circle",
@@ -231,8 +238,9 @@ const EN_PATTERNS = [
   [/^Невідом\S+ (фігура|профіль|крива|формат схематики:|NBT тег) (.*)$/, (m, w, p) => `Unknown ${{ 'фігура': 'shape', 'профіль': 'profile', 'крива': 'curve', 'формат схематики:': 'schematic format:', 'NBT тег': 'NBT tag' }[w]} ${p}`],
   [/^Непідтримуване стиснення zip: (.*)$/, (m, p) => `Unsupported zip compression: ${p}`],
   [/^Помилка: (.*)$/, (m, e) => `Error: ${tr(e)}`],
+  [/^Невідоме слово у формулі: (.*)$/, (m, w) => `Unknown word in the formula: ${w}`],
   [/^Пресет: (.*)$/, (m, p) => `Preset: ${tr(p)}`],
-  [/^(.*): перегляд поруч із моделлю — W\/R для руху й повороту, Enter — поставити$/, (m, p) => `${tr(p)}: preview next to the model — W/R to move and turn, Enter to place`],
+  [/^(.*): перегляд там, куди дивиться камера — W\/R для руху й повороту, Enter — поставити$/, (m, p) => `${tr(p)}: preview where the camera looks — W/R to move and turn, Enter to place`],
 ];
 
 const PATTERNS = LANG === 'ru' ? RU_PATTERNS(tr) : EN_PATTERNS;

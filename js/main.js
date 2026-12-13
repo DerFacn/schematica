@@ -1,6 +1,6 @@
 import { VoxelGrid } from './voxels.js';
 import { Renderer } from './renderer.js';
-import { BLOCKS, blockColor, normalizeId, setColorResolver } from './blocks.js';
+import { BLOCKS, blockColor, normalizeId, setColorResolver, safeId } from './blocks.js';
 import { TexturePacks } from './textures.js';
 import * as S from './shapes.js';
 import * as O from './ops.js';
@@ -12,10 +12,13 @@ import { initInfo } from './info.js';
 import { icon, decorateIcons, watchNumbers } from './icons.js';
 import { Gizmo } from './gizmo.js';
 import { procSwatch } from './proctex.js';
+import { placement, partnerOf, parseId } from './models.js';
 import { PRESETS, presetBlocks, presetThumb } from './presets.js';
 import { LANG, setLang, tr, startTranslation } from './i18n.js';
 
 const $ = s => document.querySelector(s);
+/** escape text that goes into HTML (file names and the like) */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); Object.assign(e, attrs); if (html) e.innerHTML = html; return e; };
 
 const grid = new VoxelGrid();
@@ -37,6 +40,22 @@ const state = {
 /** block source for every placing operation: the current block or the active pattern function */
 function blk() { return state.usePattern && state.pattern ? makePattern(state.pattern, state.block) : state.block; }
 function blkAt(x, y, z) { const b = blk(); return typeof b === 'function' ? b(x, y, z) : b; }
+/** camera forward vector (decides which way stairs, doors, furnaces… face) */
+function lookDir() { const e = view.camera.matrixWorld.elements; return [-e[8], -e[9], -e[10]]; }
+/** place the current block like the game does: doors take 1×2, beds 2×1, stairs face away from you,
+    torches on walls become wall torches… Returns the number of cells set. */
+function putBlock(t, normal) {
+  const cells = placement(blkAt(...t), t, lookDir(), normal, (x, y, z) => !grid.has(x, y, z));
+  for (const [x, y, z, id] of cells) grid.set(x, y, z, id);
+  return cells.length;
+}
+/** remove a block together with the other half of a door / bed / tall plant */
+function removeBlock(x, y, z) {
+  const id = grid.get(x, y, z); if (!id) return;
+  grid.set(x, y, z, null);
+  const q = partnerOf(x, y, z, id);
+  if (q) { const o = grid.get(...q); if (o && parseId(o).base === parseId(id).base) grid.set(...q, null); }
+}
 
 /* ------------------------------------------------------------------ status */
 let msgTimer;
@@ -118,7 +137,7 @@ function setBlock(id) {
 /** every block offered to the user: built-in list, blocks used in the model, texture-pack-only blocks */
 function paletteIds() {
   const ids = new Set(BLOCKS.map(b => b[0])); grid.palette.forEach(id => ids.add(id));
-  for (const id of packs.extraBlocks(ids)) ids.add(id);
+  for (const id of packs.extraBlocks(ids)) ids.add(safeId(id));
   return [...ids];
 }
 function renderPalette() {
@@ -449,16 +468,14 @@ const panelCurve = genPanel('curve', 'Криві',
     const c = el('button', { className: 'preset-card', title: q.note });
     c.append(presetThumb(q.id), el('b', { textContent: q.name }), el('small', { textContent: q.note }));
     c.onclick = () => {
-      // put it next to the existing model, on its ground level
-      const b = grid.bounds();
-      p.form.set({ preset: q.id, x: b ? b.max[0] + 6 : 0, y: b ? b.min[1] : 0, z: b ? b.min[2] : 0, rx: 0, ry: 0, rz: 0 });
+      // put it where the camera looks (the point in the middle of the view, on the ground), the camera stays
+      const bl = presetBlocks(q.id), size = [0, 2].map(k => Math.max(...bl.map(b => b[k])) + 1);
+      const at = view.pickPoint(null, null) || view.controls.target;
+      const gy = view.groundY || 0;
+      p.form.set({ preset: q.id, x: Math.round(at.x - size[0] / 2), y: gy, z: Math.round(at.z - size[1] / 2), rx: 0, ry: 0, rz: 0 });
       cards.querySelectorAll('.preset-card').forEach(x => x.classList.toggle('on', x === c));
       setPreviewHidden(false);
-      // show both the model and the new building
-      const bl = placed(p.form.get()), mn = [0, 1, 2].map(k => Math.min(...bl.map(q => q[k]))), mx = [0, 1, 2].map(k => Math.max(...bl.map(q => q[k])));
-      const all = b ? { min: mn.map((v, k) => Math.min(v, b.min[k])), max: mx.map((v, k) => Math.max(v, b.max[k])) } : { min: mn, max: mx };
-      view.frame(all);
-      msg(`${q.name}: перегляд поруч із моделлю — W/R для руху й повороту, Enter — поставити`);
+      msg(`${q.name}: перегляд там, куди дивиться камера — W/R для руху й повороту, Enter — поставити`);
     };
     cards.append(c);
   }
@@ -831,7 +848,7 @@ function shapeCells(end) {
 function placeAlong(to) {
   const d = state.placeDrag; if (!to) return;
   const line = S.line3D(d.last, to);
-  for (let i = 0; i < line.length; i += 3) if (!grid.has(line[i], line[i + 1], line[i + 2])) grid.set(line[i], line[i + 1], line[i + 2], blkAt(line[i], line[i + 1], line[i + 2]));
+  for (let i = 0; i < line.length; i += 3) if (!grid.has(line[i], line[i + 1], line[i + 2])) putBlock([line[i], line[i + 1], line[i + 2]], d.normal);
   d.last = to;
 }
 
@@ -859,9 +876,9 @@ canvas.addEventListener('pointerdown', e => {
   switch (state.tool) {
     case 'place': {
       const ax = planeAxis(h);
-      grid.begin(); state.dragging = true; state.placeDrag = { ax, v: t[ax], last: t };
+      grid.begin(); state.dragging = true; state.placeDrag = { ax, v: t[ax], last: t, normal: h.normal };
       try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
-      grid.set(t[0], t[1], t[2], blkAt(...t)); grid.emit();
+      putBlock(t, h.normal); grid.emit();
       break;
     }
     case 'rect': case 'circle': {
@@ -877,7 +894,7 @@ canvas.addEventListener('pointerdown', e => {
         msg(`Перефарбовано ${n} блоків`);
         break;
       }
-      grid.begin(); state.dragging = true; canvas.setPointerCapture(e.pointerId);
+      grid.begin(); state.dragging = true; try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
       brushAt(t, h.normal); grid.emit();
       break;
     case 'pick': { const id = grid.get(...t); if (id) { setBlock(id); renderPalette(); msg('Вибрано ' + id); } break; }
@@ -925,7 +942,7 @@ function brushAt(t, normal) {
   const cells = state.brush > 1 ? O.brushCells(t, normal || [0, 1, 0], state.brush) : [t];
   for (const c of cells) {
     if (!grid.has(...c)) continue;
-    grid.set(...c, state.tool === 'erase' ? null : blkAt(...c));
+    if (state.tool === 'erase') removeBlock(...c); else grid.set(...c, blkAt(...c));
   }
 }
 /** "Auto" fill: walk along the view ray, fill the first empty cell whose horizontal layer is closed */
@@ -1166,18 +1183,18 @@ function startWalk() {
 }
 $('#walkBtn').onclick = startWalk;
 view.onFpExit = () => { $('#fpHud').hidden = true; $('#fpInv').hidden = true; $('#fpPaused').hidden = true; $('#walkBtn').classList.remove('on-state'); view.setHover(null); if (panels[state.tab]?.gen && !state.previewHidden) refreshPreview(); };
-view.onFpFrame = () => { if (view.fp.paused) return; const h = view.pick(null, null); view.setHover(h && h.block, '#ffffff'); };
+view.onFpFrame = () => { if (view.fp.paused) return; const h = view.fpPick(); view.setHover(h && (h.block || h.place), h && !h.block ? '#7dff9a' : '#ffffff'); };
 canvas.addEventListener('mousedown', e => {
   if (!view.fp.active) return;
   if (view.fp.paused) { if (!invOpen()) { $('#fpPaused').hidden = true; view.fp.resume(); } return; }
   if (document.pointerLockElement !== canvas) { try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* ignore */ } return; }
-  const h = view.pick(null, null); if (!h) return;
-  if (e.button === 0) grid.set(...h.block, null);
+  const h = view.fpPick(); if (!h) return;
+  if (e.button === 0 && h.block) removeBlock(...h.block);
   if (e.button === 2) {
     const p = h.place, fp = view.fp.pos;
     // do not place a block inside the player
     if (p[0] === Math.floor(fp.x) && p[2] === Math.floor(fp.z) && (p[1] === Math.floor(fp.y) || p[1] === Math.floor(fp.y + 1))) return;
-    grid.set(...p, blkAt(...p));
+    putBlock(p, h.normal);
   }
 }, true);
 
@@ -1192,7 +1209,7 @@ function renderPacks() {
   const box = $('#packList'); if (!box) return;
   box.innerHTML = packs.packs.length ? '' : '<div class="note">Не завантажено — блоки показуються кольорами.</div>';
   for (const p of packs.packs) {
-    const row = el('div', { className: 'pack' }, `<span title="${p.name}">${p.name}</span><span class="note" style="flex:none">${p.files.size}</span>`);
+    const row = el('div', { className: 'pack' }, `<span title="${esc(p.name)}">${esc(p.name)}</span><span class="note" style="flex:none">${p.files.size}</span>`);
     const rm = el('button', { className: 'ghost', innerHTML: icon('close'), title: 'Прибрати пак' }); rm.onclick = () => guardA(() => packs.remove(p.id));
     row.append(rm); box.append(row);
   }
@@ -1229,7 +1246,7 @@ async function loadFile(f) {
   data.name = name;
   state.importData = data;
   const p = panels.import;
-  p.fileInfo.innerHTML = `<b>${name}</b> — ` + (data.kind === 'mesh' ? `${(data.tris.length / 9).toLocaleString('uk')} трикутників` : data.kind === 'dxf' ? `${data.polys.length} контурів` : `${data.format}, ${data.blocks.length.toLocaleString('uk')} блоків`);
+  p.fileInfo.innerHTML = `<b>${esc(name)}</b> — ` + (data.kind === 'mesh' ? `${(data.tris.length / 9).toLocaleString('uk')} трикутників` : data.kind === 'dxf' ? `${data.polys.length} контурів` : `${data.format}, ${data.blocks.length.toLocaleString('uk')} блоків`);
   setTab('import'); p.form.refresh(); refreshPreview();
   msg('Завантажено ' + name + ' — налаштуйте і натисніть "Застосувати"');
 }

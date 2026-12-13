@@ -12,8 +12,13 @@ const D2R = Math.PI / 180;
 /* -------------------------------------------------------------------------- */
 /* expressions                                                                */
 /* -------------------------------------------------------------------------- */
+const MATH_NAMES = new Set(Object.getOwnPropertyNames(Math));
 export function compileExpr(args, expr) {
   const src = String(expr).replace(/\^/g, '**');
+  // only arithmetic: the variables, numbers and Math functions — a formula copied from somewhere
+  // cannot reach the page, the network or your data
+  if (/[;{}\[\]'"`\\]|=>/.test(src)) throw new Error('Недозволений символ у формулі');
+  for (const w of src.match(/[A-Za-z_$][\w$]*/g) || []) if (!args.includes(w) && !MATH_NAMES.has(w) && !/^e\d*$/.test(w)) throw new Error('Невідоме слово у формулі: ' + w);
   // eslint-disable-next-line no-new-func
   const f = new Function(...args, `with (Math) { return (${src}); }`);
   f(...args.map(() => 0.123)); // validate

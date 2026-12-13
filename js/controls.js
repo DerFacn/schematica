@@ -33,6 +33,7 @@ export class OrbitRig {
     e.preventDefault();
     try { this.dom.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
     const d = { button: e.button, x: e.clientX, y: e.clientY, id: e.pointerId };
+    if (e.button === 2) this.repivot(e.clientX, e.clientY);
     if (e.button === 1) {
       // grab-pan: world size of one pixel at the depth of the point under the cursor
       const p = this.pickPoint(e.clientX, e.clientY) || this.target;
@@ -61,6 +62,17 @@ export class OrbitRig {
       this.camera.position.add(move); this.target.add(move);
     }
     this.update();
+  }
+  /** orbit around what is actually on screen: put the pivot at the depth of the block in the middle of the
+      view (or under the cursor), without turning the camera. Zooming towards the cursor moves the pivot too,
+      and near the horizon it used to drift far away from the model, so a later orbit threw the camera off. */
+  repivot(cx, cy) {
+    const fwd = this.camera.getWorldDirection(new THREE.Vector3());
+    for (const p of [this.pickPoint(null, null), this.pickPoint(cx, cy)]) {
+      if (!p) continue;
+      const depth = _v2.copy(p).sub(this.camera.position).dot(fwd);
+      if (depth > 0.5) { this.target.copy(this.camera.position).addScaledVector(fwd, depth); return; }
+    }
   }
   onUp(e) { if (this.drag && e.pointerId === this.drag.id) this.drag = null; }
 
@@ -192,7 +204,7 @@ export class FirstPerson {
     if (this.fly) {
       this.vel.y = ((k.has('Space') ? 1 : 0) - (k.has('ShiftLeft') || k.has('ShiftRight') ? 1 : 0)) * speed;
     } else {
-      if (k.has('Space') && this.onGround) this.vel.y = 9;
+      if (k.has('Space') && this.onGround) this.vel.y = 9.8;   // ≈1.4 blocks: clears one block even at a low frame rate
       this.vel.y = Math.max(this.vel.y - 32 * dt, -78);
     }
     this.onGround = false;

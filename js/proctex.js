@@ -216,9 +216,10 @@ function paint(style, name, face, p, c, R) {
     case 'torch': { const fl = rgb(/soul/.test(name) ? '#5fd7e0' : /redstone/.test(name) ? '#ff2a1a' : '#ffd24a'); p.rect(7, 6, 2, 10, /rod/.test(name) ? c : [120, 88, 50]); p.rect(6, 3, 4, 4, fl); p.rect(7, 2, 2, 2, shade(fl, 0.5)); return 'cutout'; }
     case 'lantern': { const fl = rgb(/soul/.test(name) ? '#5fd7e0' : '#ffc94a'); p.rect(4, 5, 8, 10, [60, 62, 68]); p.rect(5, 7, 6, 6, fl); p.rect(6, 2, 4, 3, [60, 62, 68]); return 'cutout'; }
     case 'rail': { if (face !== 'top') return null; for (let y = 1; y < S; y += 4) p.rect(1, y, 14, 2, [110, 80, 45]); p.rect(3, 0, 2, S, /powered/.test(name) ? [210, 170, 40] : [150, 150, 150]); p.rect(11, 0, 2, S, /powered/.test(name) ? [210, 170, 40] : [150, 150, 150]); return 'cutout'; }
-    case 'door': case 'trapdoor': {
+    case 'door': case 'door_upper': case 'trapdoor': {
       p.fill(c); p.noise(c, 0.06); p.frame(dk);
-      if (style === 'door') { p.rect(3, 2, 4, 5, dk, 0.95); p.rect(9, 2, 4, 5, dk, 0.95); p.rect(12, 9, 2, 2, [40, 40, 40]); }
+      if (style === 'door_upper') { p.rect(0, 15, S, 1, c); p.rect(3, 3, 4, 9, dk, 0.95); p.rect(9, 3, 4, 9, dk, 0.95); }
+      else if (style === 'door') { p.rect(0, 0, S, 1, c); p.rect(3, 3, 10, 4, shade(c, -0.15)); p.rect(3, 9, 10, 4, shade(c, -0.15)); p.rect(12, 1, 2, 2, [40, 40, 40]); }
       else { for (const [x, y] of [[3, 3], [9, 3], [3, 9], [9, 9]]) p.rect(x, y, 4, 4, dk); }
       return 'opaque';
     }
@@ -315,16 +316,17 @@ function makeFace(id, name, style, face, color) {
 }
 /** [px, nx, py, ny, pz, nz] face textures for a block id (same shape as texture-pack faces) */
 export function procFaces(id) {
-  const b = baseId(id);
-  if (cache.has(b)) return cache.get(b);
+  const b = baseId(id), upper = /_door$/.test(b) && /half=upper/.test(id);   // doors: windows on the upper half
+  const ck = upper ? b + '|upper' : b;
+  if (cache.has(ck)) return cache.get(ck);
   const name = b.split(':')[1] || b;
-  const base = baseName(name), style = styleOf(base);
+  const base = baseName(name), style = upper ? 'door_upper' : styleOf(base);
   const color = rgb(blockColor(b));
   const side = makeFace(b, base, style, 'side', color) || makeFace(b, base, 'flat', 'side', color);
   const top = makeFace(b, base, style, 'top', color) || side, bottom = makeFace(b, base, style, 'bottom', color) || top;
   const front = FRONTED.has(style) || (style === 'pumpkin' && name !== 'pumpkin') ? makeFace(b, base, style, 'front', color) : side;
   const res = [side, side, top, bottom, front, side];
-  cache.set(b, res);
+  cache.set(ck, res);
   return res;
 }
 /** css background for palette swatches */

@@ -3,6 +3,7 @@ import { OrbitRig, FirstPerson } from './controls.js';
 import { key, unkey } from './voxels.js';
 import { blockColor } from './blocks.js';
 import { procFaces } from './proctex.js';
+import { geometryFor, isFullCube, modelKind, connectGroup, parseId } from './models.js';
 
 function makeBlockTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 32;
@@ -14,6 +15,17 @@ function makeBlockTexture() {
   const t = new THREE.CanvasTexture(c);
   t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+/** turn the face textures by the block state: furnace fronts follow "facing", logs lie along "axis" */
+function orientFaces(faces, id) {
+  const { props } = parseId(id);
+  let f = faces;
+  if (props.axis === 'x') f = [f[2], f[3], f[0], f[1], f[4], f[5]];
+  else if (props.axis === 'z') f = [f[0], f[1], f[4], f[5], f[2], f[3]];
+  const at = { south: 4, north: 5, east: 0, west: 1 }[props.facing];
+  if (at !== undefined && at !== 4 && f[4] !== f[0] && modelKind(id) === 'cube') { f = f.slice(); [f[4], f[at]] = [f[at], f[4]]; }
+  return f;
 }
 
 export class Renderer {
@@ -143,7 +155,11 @@ export class Renderer {
     const map = this.grid.map;
     const byPal = new Map();
     const S = this.sliceY, only = this.sliceOnly;
-    const solid = (x, y, z) => this.visible(y) && map.has(key(x, y, z));
+    const pal = this.grid.palette;
+    const full = pal.map(id => isFullCube(id)), group = pal.map(id => connectGroup(id));
+    // only full cubes hide their neighbours (a stair or a fence next to a block leaves it visible)
+    const solid = (x, y, z) => { if (!this.visible(y)) return false; const q = map.get(key(x, y, z)); return q !== undefined && full[q]; };
+    const joins = (g, x, y, z) => { const q = map.get(key(x, y, z)); return q !== undefined && this.visible(y) && (full[q] || group[q] === g || (g === 'fence' && group[q] === 'fence')); };
     let maxAbs = 0;
     for (const [k, p] of map) {
       const [x, y, z] = unkey(k);
@@ -151,14 +167,19 @@ export class Renderer {
       if (ax > maxAbs) maxAbs = ax; if (az > maxAbs) maxAbs = az;
       if (!this.visible(y)) continue;
       if (!only && solid(x + 1, y, z) && solid(x - 1, y, z) && solid(x, y + 1, z) && solid(x, y - 1, z) && solid(x, y, z + 1) && solid(x, y, z - 1)) continue;
-      let arr = byPal.get(p); if (!arr) byPal.set(p, arr = []);
+      // fences, walls and panes: one mesh per palette entry + set of connected sides
+      let gk = p;
+      const g = group[p];
+      if (g) gk = p + '|' + ((joins(g, x, y, z - 1) ? 1 : 0) | (joins(g, x + 1, y, z) ? 2 : 0) | (joins(g, x, y, z + 1) ? 4 : 0) | (joins(g, x - 1, y, z) ? 8 : 0));
+      let arr = byPal.get(gk); if (!arr) byPal.set(gk, arr = []);
       arr.push(x, y, z);
     }
     this.fitGrid(maxAbs);
     const mtx = new THREE.Matrix4();
-    for (const [p, arr] of byPal) {
+    for (const [gk, arr] of byPal) {
       const n = arr.length / 3;
-      const mesh = new THREE.InstancedMesh(this.geom, this.materialFor(this.grid.palette[p]), n);
+      const [p, mask] = String(gk).split('|').map(Number), id = pal[p];
+      const mesh = new THREE.InstancedMesh(geometryFor(id, mask || 0) || this.geom, this.materialFor(id), n);
       for (let i = 0; i < n; i++) { mtx.makeTranslation(arr[i * 3] + 0.5, arr[i * 3 + 1] + 0.5, arr[i * 3 + 2] + 0.5); mesh.setMatrixAt(i, mtx); }
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
@@ -178,7 +199,9 @@ export class Renderer {
         map: t.texture, color: t.tint || '#ffffff',
         transparent: t.alpha === 'blend', alphaTest: t.alpha === 'cutout' ? 0.5 : 0, depthWrite: t.alpha !== 'blend',
       });
-      const uniq = new Map(); m = faces.map(t => { if (!uniq.has(t)) uniq.set(t, mk(t)); return uniq.get(t); });
+      const f = orientFaces(faces, id);
+      const uniq = new Map(); m = f.map(t => { if (!uniq.has(t)) uniq.set(t, mk(t)); return uniq.get(t); });
+      if (modelKind(id) !== 'cube') m.forEach(x => { x.side = THREE.DoubleSide; });
     } else m = new THREE.MeshLambertMaterial({ color: new THREE.Color(blockColor(id)), map: this.texture });
     this.matCache.set(id, m);
     return m;
@@ -264,7 +287,9 @@ export class Renderer {
     for (const m of this.meshes) { const h = ray.intersectObject(m.mesh, false); if (h.length && h[0].distance < best) best = h[0].distance; }
     if (best < Infinity) return ray.ray.at(best, new THREE.Vector3());
     const p = new THREE.Vector3();
-    if (ray.ray.intersectPlane(this.groundPlane, p) && p.distanceTo(this.camera.position) < 20000) return p;
+    // far ground hits (near the horizon) would make zoom / pan jump hundreds of blocks: ignore them
+    const far = Math.max(250, 4 * this.camera.position.distanceTo(this.controls.target));
+    if (ray.ray.intersectPlane(this.groundPlane, p) && p.distanceTo(this.camera.position) < far) return p;
     return null;
   }
 
@@ -280,7 +305,7 @@ export class Renderer {
       const b = [c[i * 3], c[i * 3 + 1], c[i * 3 + 2]];
       const n = best.hit.face.normal;
       const nn = [Math.round(n.x), Math.round(n.y), Math.round(n.z)];
-      return { block: b, place: [b[0] + nn[0], b[1] + nn[1], b[2] + nn[2]], normal: nn };
+      return { block: b, place: [b[0] + nn[0], b[1] + nn[1], b[2] + nn[2]], normal: nn, dist: best.hit.distance };
     }
     if (clientX === null) return null; // first-person: only blocks
     const p = new THREE.Vector3();
@@ -323,14 +348,29 @@ export class Renderer {
 
   /** walk mode: start at the orbit centre (on the ground / top of the floor there) */
   enterFirstPerson() {
-    const b = this.grid.bounds();
-    this.fpFloor = Math.min(this.groundY || 0, b ? b.min[1] : 0);
+    // you walk on the grid (blocks below it are underground), not on the lowest block of the model
+    this.fpFloor = this.groundY || 0;
     const t = this.controls.target;
     const dir = t.clone().sub(this.camera.position); dir.y = 0;
     const yaw = Math.atan2(-dir.x, -dir.z);
     this.controls.enabled = false;
     this.fp.enter(new THREE.Vector3(Math.floor(t.x) + 0.5, this.fpFloor, Math.floor(t.z) + 0.5), yaw);
     this.setGhost(null);
+  }
+
+  /** walk mode: the block under the crosshair, or the empty floor (the grid) within reach */
+  fpPick(reach = 8) {
+    const h = this.pick(null, null);
+    const ray = this.rayAt(null, null).ray, p = new THREE.Vector3();
+    const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(this.fpFloor || 0));
+    if (ray.intersectPlane(floor, p)) {
+      const d = p.distanceTo(ray.origin);
+      if (d <= reach && (!h || d < h.dist)) {
+        const x = Math.floor(p.x), z = Math.floor(p.z), y = this.fpFloor || 0;
+        return { block: null, place: [x, y, z], normal: [0, 1, 0], dist: d };
+      }
+    }
+    return h;
   }
 
   render() {
