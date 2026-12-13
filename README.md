@@ -5,6 +5,8 @@
 > 🤖 **Увесь проект написано за допомогою штучного інтелекту** (Claude, Anthropic) на основі вимог автора.
 > **This entire project was written with the help of artificial intelligence** (Claude by Anthropic), based on the author's requirements.
 
+Репозиторій / Repository: https://github.com/DerFacn/schematica
+
 ---
 
 ## Українська
@@ -32,14 +34,21 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 ### Керування
 | Дія | Клавіші |
 |---|---|
-| Обертати / панорама / масштаб | ПКМ / СКМ / колесо |
+| Обертати / панорама / масштаб | ПКМ / СКМ / колесо (зум до курсора); Shift — швидше |
+| Прогулянка від першої особи | V або «🚶 Прогулянка»: WASD, пробіл, двічі W або R — біг, F — політ, Esc — вийти |
+| Мова | кнопка EN / УКР |
 | Інструменти | B ставити · E ламати · P фарбувати · I піпетка · S виділення · M переміщення · G заливка · L лінія · O точка фігури |
 | Рух фігури / виділення | ←↑→↓ (відносно камери), PgUp/PgDn або Ctrl+↑↓ по Y, Shift — крок 5 |
 | Перегляд фігури | H — сховати/показати, Esc — сховати |
 | Панелі | `[` / `]` або кнопки ◧ ◨; праву панель можна тягнути за край |
 | Інше | Ctrl+Z/Y, Ctrl+C/X/V, Del, F — показати все, Enter — застосувати |
+| Довідка | F1 або кнопка «ℹ Інфо»: керівництво, лог версій, про проект |
 
 Гарячі клавіші прив'язані до фізичних клавіш, тому працюють і на українській розкладці.
+
+Робоча область — ±65 536 блоків по кожній осі; сітка під моделлю росте автоматично.
+
+**Текстур-паки:** вкладка «Вигляд» → «Завантажити пак…» — ресурс-пак `.zip`, `.jar` моду (Create) або клієнта Minecraft (`versions/1.21.1/1.21.1.jar`) для ванільних текстур. Паки зберігаються лише у браузері (IndexedDB) і нікуди не відправляються.
 
 ### Як перенести в Minecraft (NeoForge 1.21.1 + Create)
 1. **Create:** Експорт → `.nbt` → `.minecraft/schematics/`. У грі: Schematic Table → покласти схему → Schematicannon.
@@ -88,6 +97,10 @@ python -m http.server 8123
 | `js/voxels.js` | Сховище блоків, undo/redo |
 | `js/renderer.js` | 3D-сцена (Three.js) |
 | `js/main.js` | Інтерфейс |
+| `js/controls.js` | Камера (орбіта, панорама, зум) і прогулянка від першої особи |
+| `js/textures.js` | Текстур-паки: читання zip/jar, кеш у браузері |
+| `js/i18n.js` | Англійський переклад інтерфейсу |
+| `js/info.js` | Вікно «Інфо»: керівництво, **лог версій** (`CHANGELOG`), версія застосунку |
 | `docker/`, `docker-compose.yml` | Розгортання |
 
 ### Обмеження
@@ -122,14 +135,21 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 ### Controls
 | Action | Keys |
 |---|---|
-| Orbit / pan / zoom | RMB / MMB / wheel |
+| Orbit / pan / zoom | RMB / MMB / wheel (zoom to cursor); Shift — faster |
+| First-person walk | V or “🚶 Walk”: WASD, Space, double-tap W or R — sprint, F — fly, Esc — exit |
+| Language | EN / УКР button |
 | Tools | B place · E erase · P paint · I pick · S select · M move · G fill · L line · O shape point |
 | Move figure / selection | ←↑→↓ (camera-relative), PgUp/PgDn or Ctrl+↑↓ for Y, Shift = 5 blocks |
 | Shape preview | H toggle, Esc hide |
 | Panels | `[` / `]` or the ◧ ◨ buttons; drag the right panel's edge to resize |
 | Other | Ctrl+Z/Y, Ctrl+C/X/V, Del, F frame all, Enter apply |
+| Help | F1 or the “ℹ Інфо” button: user guide, changelog, about |
 
 Shortcuts are bound to physical keys, so they work on any keyboard layout.
+
+The working area is ±65,536 blocks on each axis; the ground grid grows automatically.
+
+**Texture packs:** View tab → “Load pack…” — a resource pack `.zip`, a mod `.jar` (Create) or the Minecraft client (`versions/1.21.1/1.21.1.jar`) for vanilla textures. Packs stay in the browser (IndexedDB) and are never uploaded.
 
 ### Getting it into Minecraft (NeoForge 1.21.1 + Create)
 1. **Create:** Export → `.nbt` → `.minecraft/schematics/`. In game: Schematic Table → place the schematic → Schematicannon.
@@ -178,6 +198,10 @@ Then open http://localhost:8123.
 | `js/voxels.js` | Block storage, undo/redo |
 | `js/renderer.js` | 3D scene (Three.js) |
 | `js/main.js` | User interface |
+| `js/controls.js` | Camera (orbit, pan, zoom) and first-person walk |
+| `js/textures.js` | Texture packs: zip/jar reader, browser cache |
+| `js/i18n.js` | English UI translation |
+| `js/info.js` | Info dialog: user guide, **changelog** (`CHANGELOG`), app version |
 | `docker/`, `docker-compose.yml` | Deployment |
 
 ### Limitations

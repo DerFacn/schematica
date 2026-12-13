@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { OrbitRig, FirstPerson } from './controls.js';
 import { key, unkey } from './voxels.js';
 import { blockColor } from './blocks.js';
 
@@ -30,14 +30,15 @@ export class Renderer {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#1d2128');
-    this.camera = new THREE.PerspectiveCamera(55, 1, 0.1, 5000);
+    this.camera = new THREE.PerspectiveCamera(55, 1, 0.2, 60000);
     this.camera.position.set(30, 28, 38);
 
-    const ctl = this.controls = new OrbitControls(this.camera, r.domElement);
-    ctl.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
-    ctl.enableDamping = true; ctl.dampingFactor = 0.15;
-    ctl.screenSpacePanning = true;
-    ctl.target.set(0, 0, 0);
+    this.controls = new OrbitRig(this.camera, r.domElement, (x, y) => this.pickPoint(x, y));
+    this.packs = null;  // TexturePacks, set by main
+    this.fp = new FirstPerson(this.camera, r.domElement,
+      (x, y, z) => grid.map.has(key(x, y, z)) || y < this.fpFloor,
+      saved => { this.controls.enabled = true; this.camera.position.copy(saved.pos); this.controls.update(); this.onFpExit?.(); });
+    this.clock = new THREE.Clock();
 
     this.scene.add(new THREE.HemisphereLight('#ffffff', '#555566', 1.6));
     const sun = new THREE.DirectionalLight('#ffffff', 1.4); sun.position.set(0.6, 1, 0.35);
@@ -83,14 +84,38 @@ export class Renderer {
   buildGround() {
     this.groundGroup.clear();
     const n = this.gridSize;
-    const g = new THREE.GridHelper(n, n, '#3d4655', '#2c323c');
-    g.position.y = 0.001;
-    this.groundGroup.add(g);
-    const g16 = new THREE.GridHelper(n, n / 16, '#56657a', '#56657a');
-    g16.position.y = 0.002; this.groundGroup.add(g16);
+    // one quad, lines drawn in the shader: 1-block lines fade out when they get denser than a few pixels,
+    // chunk (16) and region (256) lines take over — the grid adapts to the zoom level like in CAD tools
+    if (!this.gridMat) this.gridMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { c1: { value: new THREE.Vector3(0x3d / 255, 0x46 / 255, 0x55 / 255) }, c16: { value: new THREE.Vector3(0x5a / 255, 0x6a / 255, 0x80 / 255) }, c256: { value: new THREE.Vector3(0x7a / 255, 0x8c / 255, 0xa6 / 255) } },
+      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `varying vec3 vW; uniform vec3 c1, c16, c256;
+        float gl(vec2 p, float s){ vec2 q = p / s; vec2 w = fwidth(q); vec2 g = abs(fract(q - 0.5) - 0.5) / max(w, vec2(1e-6)); return 1.0 - min(min(g.x, g.y), 1.0); }
+        void main(){
+          vec2 p = vW.xz;
+          float px = max(length(vec2(dFdx(p.x), dFdy(p.x))), length(vec2(dFdx(p.y), dFdy(p.y)))); // blocks per pixel
+          float a1 = gl(p, 1.0) * (1.0 - smoothstep(0.12, 0.33, px)) * 0.6;
+          float a16 = gl(p, 16.0) * (1.0 - smoothstep(2.0, 5.0, px)) * 0.85;
+          float a256 = gl(p, 256.0) * 0.9;
+          vec3 col = c1; float a = a1;
+          if (a16 > a) { col = c16; a = a16; }
+          if (a256 > a) { col = c256; a = a256; }
+          if (a < 0.02) discard;
+          gl_FragColor = vec4(col, a);
+        }`,
+    });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(n, n), this.gridMat);
+    plane.rotation.x = -Math.PI / 2; plane.position.y = 0.001; plane.renderOrder = -1;
+    this.groundGroup.add(plane);
     const axes = new THREE.AxesHelper(6); axes.position.y = 0.01; this.groundGroup.add(axes);
   }
   setGridSize(n) { this.gridSize = Math.max(16, Math.round(n / 16) * 16); this.buildGround(); }
+  /** grow (or shrink back) the ground grid so it always covers the model plus a margin */
+  fitGrid(maxAbs) {
+    const need = Math.max(128, Math.ceil((maxAbs + 24) / 32) * 64);
+    if (need !== this.gridSize) { this.gridSize = need; this.buildGround(); }
+  }
 
   resize() {
     const w = this.container.clientWidth, h = this.container.clientHeight;
@@ -117,24 +142,48 @@ export class Renderer {
     const byPal = new Map();
     const S = this.sliceY, only = this.sliceOnly;
     const solid = (x, y, z) => this.visible(y) && map.has(key(x, y, z));
+    let maxAbs = 0;
     for (const [k, p] of map) {
       const [x, y, z] = unkey(k);
+      const ax = x < 0 ? -x - 1 : x + 1, az = z < 0 ? -z - 1 : z + 1;
+      if (ax > maxAbs) maxAbs = ax; if (az > maxAbs) maxAbs = az;
       if (!this.visible(y)) continue;
       if (!only && solid(x + 1, y, z) && solid(x - 1, y, z) && solid(x, y + 1, z) && solid(x, y - 1, z) && solid(x, y, z + 1) && solid(x, y, z - 1)) continue;
       let arr = byPal.get(p); if (!arr) byPal.set(p, arr = []);
       arr.push(x, y, z);
     }
+    this.fitGrid(maxAbs);
     const mtx = new THREE.Matrix4();
     for (const [p, arr] of byPal) {
       const n = arr.length / 3;
-      const mat = new THREE.MeshLambertMaterial({ color: new THREE.Color(blockColor(this.grid.palette[p])), map: this.texture });
-      const mesh = new THREE.InstancedMesh(this.geom, mat, n);
+      const mesh = new THREE.InstancedMesh(this.geom, this.materialFor(this.grid.palette[p]), n);
       for (let i = 0; i < n; i++) { mtx.makeTranslation(arr[i * 3] + 0.5, arr[i * 3 + 1] + 0.5, arr[i * 3 + 2] + 0.5); mesh.setMatrixAt(i, mtx); }
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
       this.blockGroup.add(mesh);
       this.meshes.push({ mesh, coords: Int32Array.from(arr) });
     }
+  }
+
+  /** material (or 6 face materials) for a block id; cached, rebuilt when packs change */
+  materialFor(id) {
+    if (!this.matCache) this.matCache = new Map();
+    let m = this.matCache.get(id);
+    if (m) return m;
+    const faces = this.packs?.faces(id);
+    if (faces) {
+      const mk = t => new THREE.MeshLambertMaterial({
+        map: t.texture, color: t.tint || '#ffffff',
+        transparent: t.alpha === 'blend', alphaTest: t.alpha === 'cutout' ? 0.5 : 0, depthWrite: t.alpha !== 'blend',
+      });
+      const uniq = new Map(); m = faces.map(t => { if (!uniq.has(t)) uniq.set(t, mk(t)); return uniq.get(t); });
+    } else m = new THREE.MeshLambertMaterial({ color: new THREE.Color(blockColor(id)), map: this.texture });
+    this.matCache.set(id, m);
+    return m;
+  }
+  clearMaterials() {
+    for (const m of this.matCache?.values() || []) (Array.isArray(m) ? m : [m]).forEach(x => x.dispose());
+    this.matCache = new Map(); this.dirty = true;
   }
 
   /** positions: flat Int32Array/Array [x,y,z,...]; mode 'add'|'sub'|'other' */
@@ -182,10 +231,27 @@ export class Renderer {
   }
 
   /** Returns {block:[x,y,z]|null, place:[x,y,z], normal:[nx,ny,nz]} or null */
-  pick(clientX, clientY) {
+  rayAt(clientX, clientY) {
+    const ray = new THREE.Raycaster();
+    if (clientX === null) { ray.setFromCamera(new THREE.Vector2(0, 0), this.camera); return ray; }  // screen centre
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-    const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, this.camera);
+    ray.setFromCamera(ndc, this.camera);
+    return ray;
+  }
+  /** world point under the cursor (block surface or ground), for zoom/pan anchoring */
+  pickPoint(clientX, clientY) {
+    const ray = this.rayAt(clientX, clientY);
+    let best = Infinity;
+    for (const m of this.meshes) { const h = ray.intersectObject(m.mesh, false); if (h.length && h[0].distance < best) best = h[0].distance; }
+    if (best < Infinity) return ray.ray.at(best, new THREE.Vector3());
+    const p = new THREE.Vector3();
+    if (ray.ray.intersectPlane(this.groundPlane, p) && p.distanceTo(this.camera.position) < 20000) return p;
+    return null;
+  }
+
+  pick(clientX, clientY) {
+    const ray = this.rayAt(clientX, clientY);
     let best = null;
     for (const m of this.meshes) {
       const hits = ray.intersectObject(m.mesh, false);
@@ -198,6 +264,7 @@ export class Renderer {
       const nn = [Math.round(n.x), Math.round(n.y), Math.round(n.z)];
       return { block: b, place: [b[0] + nn[0], b[1] + nn[1], b[2] + nn[2]], normal: nn };
     }
+    if (clientX === null) return null; // first-person: only blocks
     const p = new THREE.Vector3();
     if (ray.ray.intersectPlane(this.groundPlane, p)) {
       const x = Math.floor(p.x), z = Math.floor(p.z), gy = this.groundY || 0;
@@ -208,13 +275,14 @@ export class Renderer {
 
   frame(bounds) {
     const b = bounds || this.grid.bounds();
-    if (!b) { this.controls.target.set(0, 0, 0); this.camera.position.set(30, 28, 38); return; }
+    if (!b) { this.controls.target.set(0, 0, 0); this.camera.position.set(30, 28, 38); this.controls.update(); return; }
     const c = new THREE.Vector3((b.min[0] + b.max[0] + 1) / 2, (b.min[1] + b.max[1] + 1) / 2, (b.min[2] + b.max[2] + 1) / 2);
     const size = Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]) + 1;
     this.controls.target.copy(c);
     const dir = this.camera.position.clone().sub(this.controls.target).normalize();
     if (!isFinite(dir.x)) dir.set(1, 0.8, 1).normalize();
     this.camera.position.copy(c).addScaledVector(dir, size * 1.8 + 10);
+    this.controls.update();
   }
 
   view(name) {
@@ -222,6 +290,7 @@ export class Renderer {
     const dirs = { top: [0, 1, 0.0001], front: [0, 0, 1], side: [1, 0, 0], iso: [1, 0.8, 1] };
     const v = new THREE.Vector3(...dirs[name]).normalize();
     this.camera.position.copy(t).addScaledVector(v, d);
+    this.controls.update();
   }
 
   /** camera-relative horizontal axes snapped to world X/Z: { fwd:[x,0,z], right:[x,0,z] } */
@@ -233,9 +302,22 @@ export class Renderer {
     return { fwd, right };
   }
 
+  /** walk mode: start at the orbit centre (on the ground / top of the floor there) */
+  enterFirstPerson() {
+    const b = this.grid.bounds();
+    this.fpFloor = Math.min(this.groundY || 0, b ? b.min[1] : 0);
+    const t = this.controls.target;
+    const dir = t.clone().sub(this.camera.position); dir.y = 0;
+    const yaw = Math.atan2(-dir.x, -dir.z);
+    this.controls.enabled = false;
+    this.fp.enter(new THREE.Vector3(Math.floor(t.x) + 0.5, this.fpFloor, Math.floor(t.z) + 0.5), yaw);
+    this.setGhost(null);
+  }
+
   render() {
     if (this.dirty) this.rebuild();
-    this.controls.update();
+    const dt = this.clock.getDelta();
+    if (this.fp.active) { this.fp.update(dt); this.onFpFrame?.(); }
     this.renderer.render(this.scene, this.camera);
   }
 }

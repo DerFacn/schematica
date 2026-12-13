@@ -82,8 +82,13 @@ export function normalizeId(id) {
   return id;
 }
 
+/** colors taken from a loaded resource pack (average texture color) override the built-in ones */
+let colorResolver = null;
+export function setColorResolver(fn) { colorResolver = fn; }
+
 export function blockColor(id) {
   const b = baseId(id);
+  const o = colorResolver?.(b); if (o) return o;
   if (COLOR_MAP.has(b)) return COLOR_MAP.get(b);
   // deterministic hash color for unknown ids
   let h = 0;

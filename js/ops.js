@@ -35,7 +35,7 @@ function remask(oldBox, newBox, placed, copy) {
   if (copy) for (const k of oldBox.mask) list.push(unkeyLocal(k));
   return maskSelection(list) || newBox;
 }
-const OFF = 2048, S = 4096;
+const OFF = 65536, S = 131072; // must match voxels.js
 function unkeyLocal(k) { const z = (k % S) - OFF; k = (k - (z + OFF)) / S; const y = (k % S) - OFF; const x = (k - (y + OFF)) / S - OFF; return [x, y, z]; }
 
 /** 26-connected group of blocks starting at a block (optionally only the same block type) */
@@ -342,4 +342,97 @@ export function paste(grid, clip, at, replaceAir = false) {
   for (const [x, y, z, id] of clip.blocks) grid.set(at[0] + x, at[1] + y, at[2] + z, id);
   grid.commit('Вставити');
   return { min: at.slice(), max: at.map((v, i) => v + clip.size[i] - 1) };
+}
+
+/* ------------------------------------------------------------------ horizontal "smart" fill under the cursor */
+/** 4-connected flood in the horizontal layer of `seed`, limited to bounds (x/z).
+ *  Returns the list of cells, or null if the region leaks out of bounds. Visited cells of a leaking
+ *  region are added to `leaked` so other seeds in the same region are skipped quickly. */
+export function enclosedLayer(grid, seed, bounds, leaked, limit = 2e6) {
+  const [sx, y, sz] = seed;
+  const k0 = key(sx, y, sz);
+  if (grid.has(sx, y, sz) || leaked.has(k0)) return null;
+  const seen = new Set([k0]); const cells = [seed]; const q = [seed];
+  let leak = false;
+  while (q.length && !leak) {
+    const [x, , z] = q.pop();
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const X = x + dx, Z = z + dz;
+      if (X < bounds.min[0] || X > bounds.max[0] || Z < bounds.min[2] || Z > bounds.max[2]) { leak = true; break; }
+      const k = key(X, y, Z);
+      if (seen.has(k) || grid.has(X, y, Z)) continue;
+      if (leaked.has(k)) { leak = true; break; }
+      seen.add(k); cells.push([X, y, Z]); q.push([X, y, Z]);
+      if (cells.length > limit) { leak = true; break; }
+    }
+  }
+  if (leak) { for (const k of seen) leaked.add(k); return null; }
+  return cells;
+}
+
+/** try candidate empty cells (front to back along the view ray) until one lies in a closed horizontal region */
+export function fillLayerAlongRay(grid, candidates, bounds, id) {
+  const leaked = new Set();
+  for (const c of candidates) {
+    const cells = enclosedLayer(grid, c, bounds, leaked);
+    if (!cells) continue;
+    const f = idFn(id);
+    grid.begin();
+    for (const [x, y, z] of cells) grid.set(x, y, z, f(x, y, z));
+    grid.commit('Заливка шару');
+    return { count: cells.length, y: c[1] };
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------ paint helpers */
+/** cells of an N×N square brush lying in the plane of the clicked face */
+export function brushCells(center, normal, size) {
+  const r = Math.floor(size / 2), ax = normal.findIndex(v => v !== 0);
+  const [u, v] = [0, 1, 2].filter(i => i !== (ax < 0 ? 1 : ax));
+  const out = [];
+  for (let a = -r; a <= size - 1 - r; a++) for (let b = -r; b <= size - 1 - r; b++) {
+    const p = center.slice(); p[u] += a; p[v] += b; out.push(p);
+  }
+  return out;
+}
+/** repaint the connected visible surface: same block type, same plane, face towards `normal` uncovered */
+export function paintFace(grid, start, normal, id, limit = 1e6) {
+  const from = grid.get(...start); if (!from) return 0;
+  const f = idFn(id);
+  const ax = normal.findIndex(v => v !== 0);
+  const [u, v] = [0, 1, 2].filter(i => i !== ax);
+  const front = p => { const q = p.slice(); q[ax] += normal[ax]; return q; };
+  const ok = p => grid.get(...p) === from && !grid.has(...front(p));
+  const seen = new Set([key(...start)]); const q = [start]; const cells = [start];
+  while (q.length) {
+    const p = q.pop();
+    for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = p.slice(); n[u] += du; n[v] += dv;
+      const k = key(...n); if (seen.has(k)) continue; seen.add(k);
+      if (!ok(n)) continue;
+      cells.push(n); q.push(n);
+      if (cells.length > limit) break;
+    }
+  }
+  grid.begin(); for (const p of cells) grid.set(...p, f(...p)); grid.commit('Фарбувати грань');
+  return cells.length;
+}
+/** repaint every block of the same type connected (by faces) to `start` */
+export function paintRegion(grid, start, id, limit = 3e6) {
+  const from = grid.get(...start); if (!from) return 0;
+  const f = idFn(id);
+  const seen = new Set([key(...start)]); const q = [start]; const cells = [start];
+  while (q.length) {
+    const [x, y, z] = q.pop();
+    for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+      const n = [x + dx, y + dy, z + dz]; const k = key(...n);
+      if (seen.has(k)) continue; seen.add(k);
+      if (grid.get(...n) !== from) continue;
+      cells.push(n); q.push(n);
+      if (cells.length > limit) break;
+    }
+  }
+  grid.begin(); for (const p of cells) grid.set(...p, f(...p)); grid.commit('Фарбувати фігуру');
+  return cells.length;
 }

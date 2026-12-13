@@ -1,5 +1,5 @@
 // Sparse voxel storage + undo/redo history.
-const OFF = 2048, S = 4096; // coords in [-2048, 2047]
+const OFF = 65536, S = 131072; // coords in [-65536, 65535]; max key ≈ 2.25e15 < 2^53
 
 export const key = (x, y, z) => ((x + OFF) * S + (y + OFF)) * S + (z + OFF);
 export function unkey(k) {

@@ -19,7 +19,7 @@
     <button data-act="new" title="Новий проект">Новий</button>
     <button data-act="open" title="Відкрити: проект .json, схематику .nbt/.schem/.litematic, модель .stl/.obj, ескіз .dxf">Відкрити…</button>
     <button data-act="save" title="Зберегти проект (.json)">Зберегти</button>
-    <div class="dropdown">
+    <div class="dropdown" id="exportDd">
       <button>Експорт ▾</button>
       <div class="menu">
         <button data-act="exp-nbt">Create / ванільна схематика (.nbt)</button>
@@ -39,8 +39,11 @@
     <button data-act="view-front">Спереду</button>
     <button data-act="view-side">Збоку</button>
     <button data-act="frame" title="Показати все (F)">⤢ Все</button>
+    <button id="walkBtn" title="Прогулянка від першої особи (V): WASD, пробіл, миша; двічі W — біг; F — політ; Esc — вийти">🚶 Прогулянка</button>
     <span class="grow"></span>
     <label class="exp-scope"><input type="checkbox" id="expSel"> експорт лише виділення</label>
+    <button id="langBtn" title="Перемкнути мову">EN</button>
+    <button id="infoBtn" title="Довідка, як користуватись, що нового (F1)">ℹ Інфо</button>
     <button id="togglePreview" title="Показати/сховати попередній перегляд фігури (H)">👁 Перегляд</button>
     <button id="toggleRight" class="icon" title="Сховати/показати праву панель (])">◨</button>
     <input type="file" id="fileInput" hidden>
@@ -49,13 +52,16 @@
   <aside id="left">
     <h3>Інструменти</h3>
     <div id="tools"></div>
+    <div id="toolOpts"></div>
     <h3>Блок</h3>
     <div id="curBlock"><span class="swatch"></span><input id="blockId" spellcheck="false"></div>
     <input id="blockSearch" placeholder="Пошук блоку…">
     <div id="palette"></div>
   </aside>
 
-  <main id="viewport"></main>
+  <main id="viewport">
+    <div id="fpHud" hidden><div class="cross"></div><div class="hint" id="fpHint"></div></div>
+  </main>
   <div id="splitter" title="Потягніть, щоб змінити ширину панелі. Подвійний клік — стандартна ширина"></div>
 
   <aside id="right">
@@ -70,6 +76,18 @@
     <span class="grow"></span>
     <span id="stMsg"></span>
   </footer>
+
+  <dialog id="infoDlg">
+    <header>
+      <span class="title">▦ Schematica</span><span class="ver" id="infoVer"></span>
+      <button class="tab" data-sec="guide">Як користуватись</button>
+      <button class="tab" data-sec="changes">Що нового</button>
+      <button class="tab" data-sec="about">Про проект</button>
+      <span class="grow"></span>
+      <button id="infoClose" title="Закрити (Esc)">✕</button>
+    </header>
+    <div id="infoBody"></div>
+  </dialog>
 
   <script type="module" src="js/main.js"></script>
 </body>

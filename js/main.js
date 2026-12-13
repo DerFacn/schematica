@@ -1,23 +1,32 @@
 import { VoxelGrid } from './voxels.js';
 import { Renderer } from './renderer.js';
-import { BLOCKS, blockColor, normalizeId } from './blocks.js';
+import { BLOCKS, blockColor, normalizeId, setColorResolver } from './blocks.js';
+import { TexturePacks } from './textures.js';
 import * as S from './shapes.js';
 import * as O from './ops.js';
 import { exportStructureNbt, exportSponge, exportMcfunction, importSchematicFile } from './formats.js';
 import { parseSTL, parseOBJ, voxelizeMesh, parseDXF, rasterizeDXF } from './meshimport.js';
 import { PATTERNS, makePattern } from './pattern.js';
 import { key, unkey } from './voxels.js';
+import { initInfo } from './info.js';
+import { LANG, setLang, tr, startTranslation } from './i18n.js';
 
 const $ = s => document.querySelector(s);
 const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); Object.assign(e, attrs); if (html) e.innerHTML = html; return e; };
 
 const grid = new VoxelGrid();
 const view = new Renderer($('#viewport'), grid);
+const packs = new TexturePacks();
+view.packs = packs;
+setColorResolver(id => packs.color(id));
+/** css background for a block swatch: pack texture if loaded, else the colour */
+const swatchBg = id => packs.swatch(id) || blockColor(id);
 
 const state = {
   tool: 'place', block: 'minecraft:stone', sel: null, selStart: null, lineStart: null,
   clip: null, preview: null, previewPanel: null, tab: 'shape3d', dragging: false, importData: null,
   previewHidden: false, pattern: null, usePattern: false,
+  brush: +(localStorage.getItem('schematica.brush') || 1), paintMode: localStorage.getItem('schematica.paintMode') || 'brush',
 };
 /** block source for every placing operation: the current block or the active pattern function */
 function blk() { return state.usePattern && state.pattern ? makePattern(state.pattern, state.block) : state.block; }
@@ -39,16 +48,33 @@ function updateStatus() {
 }
 
 /* ------------------------------------------------------------------ tools */
+const ICON = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const TOOL_ICONS = {
+  place: ICON('<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>'),
+  erase: ICON('<path d="m16 4 5 5-10 10H6l-3-3z"/><path d="m10 10 5 5M14 19h7"/>'),
+  paint: ICON('<path d="M18 3 9 12"/><path d="M9.5 11.5 12.5 14.5"/><path d="M8 13c-2 0-3.5 1.5-3.5 3.5 0 1.2-.7 2.2-1.5 2.5 1 .7 2.3 1 3.5 1 2.5 0 4.5-2 4.5-4.5z"/>'),
+  pick: ICON('<path d="m14 7 3 3"/><path d="M19.5 4.5a2.1 2.1 0 0 0-3 0L14 7l3 3 2.5-2.5a2.1 2.1 0 0 0 0-3z"/><path d="m15.5 8.5-9 9L4 20l2.5-2.5"/>'),
+  select: ICON('<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" /><path d="M11 4h2M11 20h2M4 11v2M20 11v2" />'),
+  move: ICON('<path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'),
+  fill: ICON('<path d="m5 11 7-7 7 7-7 7z"/><path d="M5 11h14"/><path d="M20 15s1.5 2 1.5 3a1.5 1.5 0 0 1-3 0c0-1 1.5-3 1.5-3z"/>'),
+  line: ICON('<path d="M6 18 18 6"/><circle cx="5" cy="19" r="1.8"/><circle cx="19" cy="5" r="1.8"/>'),
+  point: ICON('<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>'),
+};
 const TOOLS = [
   ['place', 'Ставити', 'B'], ['erase', 'Ламати', 'E'], ['paint', 'Фарбувати', 'P'], ['pick', 'Піпетка', 'I'],
   ['select', 'Виділення', 'S'], ['move', 'Переміщення', 'M'], ['fill', 'Заливка', 'G'], ['line', 'Лінія', 'L'], ['point', 'Точка фігури', 'O'],
 ];
 for (const [id, name, k] of TOOLS) {
-  const b = el('button', { title: `${name} (${k})` }, `${name}<kbd>${k}</kbd>`);
+  const b = el('button', { title: `${name} (${k})` }, `${TOOL_ICONS[id]}<span>${name}</span><kbd>${k}</kbd>`);
   b.dataset.tool = id; b.onclick = () => setTool(id); $('#tools').append(b);
 }
 function setTool(t) {
+  const prev = state.tool;
+  // leaving the line / select tool must not leave its half-made ghost on screen (like Esc)
+  if (prev === 'line' && state.lineStart) { view.setGhost(null); if (panels[state.tab]?.gen && !state.previewHidden) refreshPreview(); }
+  if (prev === 'select' && state.selStart) view.setSelection(state.sel);
   state.tool = t; state.selStart = null; state.lineStart = null;
+  renderToolOpts();
   document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (t === 'point') msg('Клікніть у сцені — позиція (мін. кут) запишеться в активну фігуру');
   if (t === 'select') msg('Клік — перший кут, другий клік — протилежний кут');
@@ -56,13 +82,32 @@ function setTool(t) {
   if (t === 'move') msg('Клік по блоку — виділити всю фігуру (Shift — додати, Alt — лише блоки того ж типу). Далі стрілки ←↑→↓ і PgUp/PgDn (Shift = ×5)');
   if (t === 'fill') msg('Клік у порожнє місце всередині контуру — заливка (площина у вкладці "Заповнення"). Shift+клік по блоку — перефарбувати область');
 }
+/** options under the tool list: brush size for paint/erase, paint fill modes */
+function renderToolOpts() {
+  const box = $('#toolOpts'); box.innerHTML = '';
+  const t = state.tool;
+  if (t !== 'paint' && t !== 'erase') return;
+  const seg = (label, items, cur, set) => {
+    box.append(el('div', { className: 'lbl', textContent: label }));
+    const row = el('div', { className: 'seg' });
+    for (const [v, text, title] of items) {
+      const b = el('button', { textContent: text, title: title || '' }); b.classList.toggle('on', v === cur);
+      b.onclick = () => { set(v); renderToolOpts(); }; row.append(b);
+    }
+    box.append(row);
+  };
+  if (t === 'paint') seg('Фарбування', [['brush', 'Пензель', 'Фарбує блоки під пензлем'], ['face', 'Грань', 'Заливка: уся видима поверхня того ж блоку в цій площині'], ['region', 'Фігура', 'Заливка: усі з\'єднані блоки того ж типу']],
+    state.paintMode, v => { state.paintMode = v; localStorage.setItem('schematica.paintMode', v); });
+  if (t === 'erase' || state.paintMode === 'brush')
+    seg('Розмір пензля', [[1, '1'], [3, '3'], [5, '5'], [9, '9']], state.brush, v => { state.brush = v; localStorage.setItem('schematica.brush', v); });
+}
 setTool('place');
 
 /* ------------------------------------------------------------------ palette */
 function setBlock(id) {
   state.block = normalizeId(id);
   $('#blockId').value = state.block;
-  $('#curBlock .swatch').style.background = blockColor(state.block);
+  $('#curBlock .swatch').style.background = swatchBg(state.block);
   document.querySelectorAll('#palette div').forEach(d => d.classList.toggle('on', d.dataset.id === state.block));
   if (state.preview) refreshPreview();
 }
@@ -70,9 +115,10 @@ function renderPalette() {
   const q = $('#blockSearch').value.trim().toLowerCase();
   const p = $('#palette'); p.innerHTML = '';
   const ids = new Set(BLOCKS.map(b => b[0])); grid.palette.forEach(id => ids.add(id));
+  for (const id of packs.extraBlocks(ids)) ids.add(id);   // blocks that exist only in the loaded texture pack
   for (const id of ids) {
     if (q && !id.includes(q)) continue;
-    const d = el('div', {}, `<span class="swatch" style="background:${blockColor(id)}"></span>${id.replace('minecraft:', '')}`);
+    const d = el('div', {}, `<span class="swatch" style="background:${swatchBg(id)}"></span>${id.replace('minecraft:', '')}`);
     d.dataset.id = id; d.title = id; d.onclick = () => setBlock(id);
     if (id === state.block) d.classList.add('on');
     p.append(d);
@@ -157,7 +203,7 @@ function genPanel(id, title, intro, fields, gen, presets = []) {
   p.el.append(el('div', { className: 'note' }, intro));
   if (presets.length) {
     const pr = el('div', { className: 'btns' });
-    for (const [name, vals] of presets) { const b = el('button', { className: 'preset', textContent: name }); b.onclick = () => { p.form.set(vals); refreshPreview(); if (state.previewBounds) view.frame(state.previewBounds); }; pr.append(b); }
+    for (const [name, vals] of presets) { const b = el('button', { className: 'preset', textContent: name }); b.onclick = () => { p.form.set(vals); refreshPreview(); }; pr.append(b); }
     p.el.append(el('h4', { textContent: 'Шаблони' }), pr);
   }
   p.form = buildForm([...fields, MODE_FIELD], () => schedulePreview());
@@ -486,7 +532,7 @@ function fillOpts() { return fillForm.get(); }
   fillForm = buildForm([
     { k: 'axis', l: 'Режим', t: 's', w: 3, o: [['z', 'Зрізи ⟂ Z (контури в площині XY)'], ['x', 'Зрізи ⟂ X (контури в площині ZY)'], ['y', 'Зрізи ⟂ Y (горизонтальні контури)'], ['3d', '3D — замкнені об\'єми']] },
     { k: 'floor', l: 'Основа закрита (низ області = стіна)', t: 'c', d: true },
-    { k: 'plane', l: 'Площина для інструмента Заливка (G)', t: 's', w: 3, o: [['xy', 'XY'], ['zy', 'ZY'], ['xz', 'XZ (горизонтальна)'], ['3d', '3D']] },
+    { k: 'plane', l: 'Площина для інструмента Заливка (G)', t: 's', w: 3, o: [['auto', 'Авто — горизонтальний шар у місці кліку (крізь дірку)'], ['xz', 'XZ (горизонтальна, від грані)'], ['xy', 'XY'], ['zy', 'ZY'], ['3d', '3D']] },
   ]);
   p.el.append(fillForm.el);
   const b1 = el('div', { className: 'btns' });
@@ -553,8 +599,12 @@ syncPattern();
     <div class="row">Y = <input type="number" id="sliceY" value="0"> <button id="sliceDn">▼</button><button id="sliceUp">▲</button></div>
     <input type="range" id="sliceRange" min="-64" max="320" value="0" style="width:100%">
     <div class="note">У режимі "лише один шар" клік по сітці ставить блоки на цей шар.</div>
+    <h4>Текстур-пак</h4>
+    <div class="note">Завантажте ресурс-пак Minecraft (<b>.zip</b>) — блоки отримають його текстури, а текстури з паку, яких немає в списку, з'являться в палітрі як нові блоки. Підходить і <b>.jar</b> моду (напр. Create) або клієнта Minecraft (<code>versions/1.21.1/1.21.1.jar</code>) — для ванільних текстур. Паки зберігаються в браузері; пізніший перекриває попередній.</div>
+    <div class="btns"><button id="packAdd" class="primary">Завантажити пак…</button><label class="row" style="margin:0"><input type="checkbox" id="packOn"> показувати текстури</label></div>
+    <div id="packList"></div>
     <h4>Сцена</h4>
-    <div class="row">Розмір сітки <input type="number" id="gridN" value="128" step="16"><button id="gridApply">OK</button></div>
+    <div class="note">Сітка під моделлю росте автоматично, коли будуєте за її межами. Робоча область: ±65 536 блоків по кожній осі.</div>
     <h4>Матеріали <span id="matScope" class="note"></span></h4>
     <div id="materials"></div>`;
   const apply = () => {
@@ -567,7 +617,8 @@ syncPattern();
   $('#sliceRange').oninput = e => { $('#sliceY').value = e.target.value; if (!$('#sliceOnly').checked) $('#sliceOn').checked = true; apply(); };
   $('#sliceUp').onclick = () => { $('#sliceY').value = (+$('#sliceY').value || 0) + 1; apply(); };
   $('#sliceDn').onclick = () => { $('#sliceY').value = (+$('#sliceY').value || 0) - 1; apply(); };
-  $('#gridApply').onclick = () => view.setGridSize(+$('#gridN').value || 128);
+  $('#packAdd').onclick = () => openFile(['.zip', '.jar']);
+  $('#packOn').onchange = e => packs.setEnabled(e.target.checked);
 }
 function renderMaterials() {
   const box = state.sel;
@@ -575,37 +626,12 @@ function renderMaterials() {
   $('#matScope').textContent = box ? '(у виділенні)' : '(уся модель)';
   const total = list.reduce((a, b) => a + b[1], 0);
   $('#materials').innerHTML = list.map(([id, n]) =>
-    `<div class="mat"><span><span class="swatch" style="background:${blockColor(id)}"></span>${id.replace('minecraft:', '')}</span><span>${n} <span class="note">(${Math.floor(n / 64)}ст + ${n % 64})</span></span></div>`).join('')
+    `<div class="mat"><span><span class="swatch" style="background:${swatchBg(id)}"></span>${id.replace('minecraft:', '')}</span><span>${n} <span class="note">(${Math.floor(n / 64)}ст + ${n % 64})</span></span></div>`).join('')
     + `<div class="mat"><b>Разом</b><b>${total}</b></div>`;
 }
 
-/* ------------------------------------------------------------------ help */
-{
-  const p = addPanel('help', 'Довідка');
-  p.el.innerHTML = `<div class="help">
-  <h4>Керування</h4>
-  <ul>
-    <li><b>ПКМ</b> — обертати камеру, <b>СКМ</b> — панорама, <b>колесо</b> — масштаб</li>
-    <li><b>ЛКМ</b> — дія інструмента. Ламати/Фарбувати працюють протягуванням.</li>
-    <li>B ставити · E ламати · P фарбувати · I піпетка · S виділення · M переміщення · G заливка · L лінія · O точка фігури</li>
-    <li><b>Переміщення фігури:</b> інструмент M → клік по блоку виділяє всю зв'язну фігуру; <kbd class="k">←↑→↓</kbd> рухають по горизонталі відносно камери, <kbd class="k">PgUp/PgDn</kbd> або <kbd class="k">Ctrl+↑↓</kbd> — по Y, Shift — крок 5. Або кнопка "Застосувати й виділити" у фігурі.</li>
-    <li>Стрілки без виділення рухають <b>попередній перегляд</b> фігури у відкритій вкладці.</li>
-    <li><b>H</b> — сховати/показати перегляд фігури, <b>Esc</b> — сховати перегляд / скинути виділення, <b>[</b> і <b>]</b> — сховати ліву/праву панель. Праву панель можна розширити, потягнувши за її край.</li>
-    <li>Ctrl+Z / Ctrl+Y — скасувати/повторити, Ctrl+C/X/V — буфер, Del — видалити виділене, F — показати все, Enter — застосувати фігуру</li>
-  </ul>
-  <h4>Як працюють фігури</h4>
-  <p>Кожна фігура — це нерівність у координатах центрів блоків. Порожнисті тіла будуються морфологічною ерозією: залишаються блоки на відстані ≤ t від зовнішнього простору, тому оболонка завжди суцільна для будь-якої форми (еліпс, парабола, ланцюгова лінія).</p>
-  <p>Операції <b>Додати / Вирізати / Замінити / Перетин</b> — це булеві операції, як Join/Cut/Intersect у Fusion. Наприклад: ангар = напівеліптична арка (Додати) + вирізати ворота прямокутником (Вирізати).</p>
-  <h4>Як перенести в Minecraft (NeoForge 1.21.1)</h4>
-  <ol>
-    <li><b>Create:</b> Експорт → <code>.nbt</code>. Покладіть файл у <code>.minecraft/schematics/</code>. У грі: <i>Schematic Table</i> + порожня схема → вибрати файл → покласти схему → <i>Schematicannon</i> з матеріалами.</li>
-    <li><b>Миттєво, без модів:</b> той самий <code>.nbt</code> покладіть у <code>saves/&lt;світ&gt;/generated/minecraft/structures/назва.nbt</code>, потім у грі <code>/place template minecraft:назва ~ ~ ~</code>. Розмір не обмежений 48 блоками.</li>
-    <li><b>WorldEdit / FAWE / Litematica:</b> Експорт → <code>.schem</code> у <code>config/worldedit/schematics/</code>, потім <code>//schem load назва</code> і <code>//paste</code>.</li>
-    <li><b>Датапак:</b> Експорт → <code>.mcfunction</code>, будує від позиції гравця.</li>
-  </ol>
-  <p class="note">Проект автоматично зберігається в браузері. Для бекапу — "Зберегти" (.json).</p>
-  </div>`;
-}
+/* ------------------------------------------------------------------ info dialog (guide, changelog, about) */
+const info = initInfo();
 setTab('shape3d');
 
 /* ------------------------------------------------------------------ viewport interaction */
@@ -625,6 +651,7 @@ function targetFor(h, tool) {
 }
 
 canvas.addEventListener('pointermove', e => {
+  if (view.fp.active) return;
   const h = view.pick(e.clientX, e.clientY); lastHover = h;
   const t = targetFor(h, state.tool);
   state.shiftDown = e.shiftKey;
@@ -633,14 +660,11 @@ canvas.addEventListener('pointermove', e => {
   $('#stCursor').textContent = t ? `X ${t[0]}  Y ${t[1]}  Z ${t[2]}` + (h.block ? `  · ${grid.get(...h.block) || ''}` : '') : '—';
   if (state.tool === 'select' && state.selStart && t) view.setSelection(O.normBox(state.selStart, t));
   if (state.tool === 'line' && state.lineStart && t) view.setGhost(S.line3D(state.lineStart, t), '#4fc3ff');
-  if (state.dragging && t && (e.buttons & 1)) {
-    if (state.tool === 'erase') { grid.set(...t, null); grid.emit(); }
-    if (state.tool === 'paint') { grid.set(...t, blkAt(...t)); grid.emit(); }
-  }
+  if (state.dragging && t && (e.buttons & 1)) { brushAt(t, h.normal); grid.emit(); }
 });
 
 canvas.addEventListener('pointerdown', e => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 || view.fp.active) return;
   state.shiftDown = e.shiftKey;
   const h = view.pick(e.clientX, e.clientY);
   const t = targetFor(h, state.tool);
@@ -648,8 +672,13 @@ canvas.addEventListener('pointerdown', e => {
   switch (state.tool) {
     case 'place': grid.set(t[0], t[1], t[2], blkAt(...t)); break;
     case 'erase': case 'paint':
+      if (state.tool === 'paint' && state.paintMode !== 'brush') {
+        const n = state.paintMode === 'face' ? O.paintFace(grid, t, h.normal, blk()) : O.paintRegion(grid, t, blk());
+        msg(`Перефарбовано ${n} блоків`);
+        break;
+      }
       grid.begin(); state.dragging = true; canvas.setPointerCapture(e.pointerId);
-      grid.set(t[0], t[1], t[2], state.tool === 'erase' ? null : blkAt(...t)); grid.emit();
+      brushAt(t, h.normal); grid.emit();
       break;
     case 'pick': { const id = grid.get(...t); if (id) { setBlock(id); renderPalette(); msg('Вибрано ' + id); } break; }
     case 'select':
@@ -666,6 +695,7 @@ canvas.addEventListener('pointerdown', e => {
     case 'fill': guard(() => {
       const f = fillOpts();
       const bounds = state.sel ? { min: state.sel.min, max: state.sel.max } : grid.bounds();
+      if (f.plane === 'auto' && !(e.shiftKey && h.block)) return fillLayerAt(e.clientX, e.clientY, bounds);
       const n = O.bucketFill(grid, t, f.plane, bounds, f.floor, blk(), e.shiftKey && !!h.block);
       msg(`Залито ${n} блоків`);
     }); break;
@@ -682,12 +712,57 @@ canvas.addEventListener('pointerdown', e => {
     }
   }
 });
+/** paint / erase with the square brush in the plane of the clicked face */
+function brushAt(t, normal) {
+  const cells = state.brush > 1 ? O.brushCells(t, normal || [0, 1, 0], state.brush) : [t];
+  for (const c of cells) {
+    if (!grid.has(...c)) continue;
+    grid.set(...c, state.tool === 'erase' ? null : blkAt(...c));
+  }
+}
+/** "Auto" fill: walk along the view ray, fill the first empty cell whose horizontal layer is closed */
+function fillLayerAt(cx, cy, bounds) {
+  if (!bounds) return msg('Немає блоків', true);
+  const ray = view.rayAt(cx, cy).ray;
+  const lo = bounds.min, hi = bounds.max.map(v => v + 1);
+  // entry into the bounds box
+  let t0 = 0, t1 = Infinity;
+  for (let a = 0; a < 3; a++) {
+    const o = ray.origin.getComponent(a), d = ray.direction.getComponent(a);
+    if (Math.abs(d) < 1e-9) { if (o < lo[a] || o > hi[a]) return msg('Клікніть по області з блоками', true); continue; }
+    let ta = (lo[a] - o) / d, tb = (hi[a] - o) / d; if (ta > tb) [ta, tb] = [tb, ta];
+    t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+  }
+  if (t0 > t1) return msg('Клікніть по області з блоками', true);
+  // voxel walk (Amanatides–Woo)
+  const p = ray.at(t0 + 1e-4, ray.origin.clone());
+  const c = [Math.floor(p.x), Math.floor(p.y), Math.floor(p.z)], d = [ray.direction.x, ray.direction.y, ray.direction.z];
+  const step = d.map(Math.sign), tMax = [], tDelta = [];
+  for (let a = 0; a < 3; a++) {
+    const pa = [p.x, p.y, p.z][a];
+    tDelta[a] = step[a] ? Math.abs(1 / d[a]) : Infinity;
+    tMax[a] = step[a] > 0 ? (c[a] + 1 - pa) / d[a] : step[a] < 0 ? (pa - c[a]) / -d[a] : Infinity;
+  }
+  const cand = [];
+  for (let i = 0; i < 4096 && cand.length < 256; i++) {
+    if (c.some((v, a) => v < bounds.min[a] - 1 || v > bounds.max[a] + 1)) { if (i > 2) break; }
+    else if (grid.has(...c)) { if (cand.length) break; } else if (c[1] >= bounds.min[1] && c[1] <= bounds.max[1]) cand.push(c.slice());
+    const a = tMax[0] < tMax[1] ? (tMax[0] < tMax[2] ? 0 : 2) : (tMax[1] < tMax[2] ? 1 : 2);
+    c[a] += step[a]; tMax[a] += tDelta[a];
+  }
+  const r = O.fillLayerAlongRay(grid, cand, bounds, blk());
+  if (r) msg(`Залито ${r.count} блоків у шарі Y=${r.y}`);
+  else msg('Під курсором немає замкненого горизонтального контуру (у межах моделі/виділення)', true);
+}
 const endDrag = () => { if (state.dragging) { state.dragging = false; grid.commit(state.tool === 'erase' ? 'Ламати' : 'Фарбувати'); } };
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
 
 /* ------------------------------------------------------------------ keyboard */
 window.addEventListener('keydown', e => {
+  if (view.fp.active) return; // first-person mode handles its own keys
+  if (e.key === 'F1') { e.preventDefault(); info.open(); return; }
+  if (info.isOpen()) return; // the dialog handles its own keys (Esc closes it)
   const tag = document.activeElement?.tagName;
   const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   const ctrl = e.ctrlKey || e.metaKey;
@@ -706,6 +781,7 @@ window.addEventListener('keydown', e => {
   if (map[k]) { setTool(map[k]); return; }
   if (k === 'f') view.frame(state.sel || undefined);
   if (k === 'h') { setPreviewHidden(!state.previewHidden); return; }
+  if (k === 'v') { startWalk(); return; }
   if (e.code === 'BracketLeft') { togglePanel('left'); return; }
   if (e.code === 'BracketRight') { togglePanel('right'); return; }
   const arrows = { ArrowUp: 'fwd', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right', PageUp: 'up', PageDown: 'down' };
@@ -730,13 +806,13 @@ function download(data, name, type = 'application/octet-stream') {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 function projectName() { return (localStorage.getItem('schematica.name') || 'build').replace(/[^\w\-]+/g, '_'); }
-function askName(def) { const n = prompt('Назва файлу (латиницею, без пробілів — для /place template):', def || projectName()); if (n) localStorage.setItem('schematica.name', n); return n ? n.replace(/[^\w\-]+/g, '_').toLowerCase() : null; }
+function askName(def) { const n = prompt(tr('Назва файлу (латиницею, без пробілів — для /place template):'), def || projectName()); if (n) localStorage.setItem('schematica.name', n); return n ? n.replace(/[^\w\-]+/g, '_').toLowerCase() : null; }
 function exportList() { return $('#expSel').checked && state.sel ? grid.list(state.sel) : grid.list(); }
 function saveProject() { download(JSON.stringify(grid.toJSON()), projectName() + '.schematica.json', 'application/json'); msg('Проект збережено'); }
 
 const ACTIONS = {
-  new: () => { if (grid.count && !confirm('Очистити все? (можна скасувати Ctrl+Z)')) return; grid.clearAll('Новий проект'); setSel(null); },
-  open: () => openFile(['.json', '.nbt', '.schem', '.litematic', '.stl', '.obj', '.dxf']),
+  new: () => { if (grid.count && !confirm(tr('Очистити все? (можна скасувати Ctrl+Z)'))) return; grid.clearAll('Новий проект'); setSel(null); },
+  open: () => openFile(['.json', '.nbt', '.schem', '.litematic', '.stl', '.obj', '.dxf', '.zip', '.jar']),
   save: saveProject,
   'exp-nbt': () => guardA(async () => { const n = askName(); if (!n) return; download(await exportStructureNbt(exportList()), n + '.nbt'); msg('Експортовано .nbt (DataVersion 3955, 1.21.1)'); }),
   'exp-nbt-air': () => guardA(async () => { const n = askName(); if (!n) return; download(await exportStructureNbt(exportList(), { includeAir: true }), n + '.nbt'); msg('Експортовано .nbt з повітрям'); }),
@@ -752,6 +828,64 @@ const ACTIONS = {
   frame: () => view.frame(state.sel || undefined),
 };
 document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => ACTIONS[b.dataset.act]?.()));
+// dropdown menus are position:fixed (the top bar scrolls horizontally and would clip them) — place them under their button
+document.querySelectorAll('.dropdown').forEach(dd => {
+  const menu = dd.querySelector('.menu');
+  const place = () => {
+    const r = dd.getBoundingClientRect();
+    menu.style.top = r.bottom + 'px';
+    menu.style.left = Math.max(4, Math.min(r.left, window.innerWidth - Math.max(menu.offsetWidth, 260) - 4)) + 'px';
+  };
+  dd.addEventListener('mouseenter', place); dd.addEventListener('focusin', place);
+  menu.addEventListener('click', () => { document.activeElement?.blur(); menu.style.display = 'none'; setTimeout(() => menu.style.display = '', 300); });
+});
+
+/* ------------------------------------------------------------------ first-person walk */
+function fpHint() {
+  $('#fpHint').textContent = (view.fp.fly ? 'ПОЛІТ · пробіл/Shift — вгору/вниз' : 'WASD — рух · пробіл — стрибок · Shift — присісти')
+    + (view.fp.sprintLock ? ' · БІГ УВІМК. (R)' : ' · двічі W або R — біг')
+    + ' · F — політ · ЛКМ — ламати · ПКМ — ставити · Esc — вийти';
+}
+function startWalk() {
+  setSel(null); state.selStart = state.lineStart = null;
+  view.enterFirstPerson();
+  view.fp.onHud = fpHint; fpHint();
+  $('#fpHud').hidden = false; $('#walkBtn').classList.add('on-state');
+  msg('Прогулянка: клікніть у сцену, якщо миша не захопилась. Esc — вийти');
+}
+$('#walkBtn').onclick = startWalk;
+view.onFpExit = () => { $('#fpHud').hidden = true; $('#walkBtn').classList.remove('on-state'); view.setHover(null); if (panels[state.tab]?.gen && !state.previewHidden) refreshPreview(); };
+view.onFpFrame = () => { const h = view.pick(null, null); view.setHover(h && h.block, '#ffffff'); };
+canvas.addEventListener('mousedown', e => {
+  if (!view.fp.active) return;
+  if (document.pointerLockElement !== canvas) { try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* ignore */ } return; }
+  const h = view.pick(null, null); if (!h) return;
+  if (e.button === 0) grid.set(...h.block, null);
+  if (e.button === 2) {
+    const p = h.place, fp = view.fp.pos;
+    // do not place a block inside the player
+    if (p[0] === Math.floor(fp.x) && p[2] === Math.floor(fp.z) && (p[1] === Math.floor(fp.y) || p[1] === Math.floor(fp.y + 1))) return;
+    grid.set(...p, blkAt(...p));
+  }
+}, true);
+
+/* ------------------------------------------------------------------ texture packs */
+async function addPack(f) {
+  msg('Читаю текстур-пак ' + f.name + '…');
+  const n = await packs.addFile(f);
+  msg(`Текстур-пак "${f.name}": ${n} текстур блоків`);
+}
+packs.onChange = () => { view.clearMaterials(); renderPalette(); setBlock(state.block); renderPacks(); if (state.tab === 'view') renderMaterials(); };
+function renderPacks() {
+  const box = $('#packList'); if (!box) return;
+  box.innerHTML = packs.packs.length ? '' : '<div class="note">Не завантажено — блоки показуються кольорами.</div>';
+  for (const p of packs.packs) {
+    const row = el('div', { className: 'pack' }, `<span title="${p.name}">${p.name}</span><span class="note" style="flex:none">${p.files.size}</span>`);
+    const rm = el('button', { textContent: '✕', title: 'Прибрати пак' }); rm.onclick = () => guardA(() => packs.remove(p.id));
+    row.append(rm); box.append(row);
+  }
+  $('#packOn').checked = packs.enabled;
+}
 
 function openFile(exts) {
   const inp = $('#fileInput'); inp.accept = exts.join(','); inp.value = '';
@@ -762,9 +896,10 @@ function openFile(exts) {
 async function loadFile(f) {
   const name = f.name, ext = name.toLowerCase().split('.').pop();
   const buf = await f.arrayBuffer();
+  if (ext === 'zip' || ext === 'jar') return addPack(f);
   if (ext === 'json') {
     const data = JSON.parse(new TextDecoder().decode(buf));
-    if (grid.count && !confirm('Замінити поточний проект?')) return;
+    if (grid.count && !confirm(tr('Замінити поточний проект?'))) return;
     grid.loadJSON(data); renderPalette(); view.frame(); msg('Відкрито ' + name);
     localStorage.setItem('schematica.name', name.replace(/\.schematica\.json$|\.json$/i, ''));
     return;
@@ -831,6 +966,16 @@ try {
   if (saved) { grid.loadJSON(JSON.parse(saved), 'Автозбереження'); grid.undoStack.length = 0; renderPalette(); view.frame(); }
 } catch (e) { console.warn('autosave restore failed', e); }
 updateStatus();
+renderPacks();
+packs.restore();
+
+/* ------------------------------------------------------------------ language */
+$('#langBtn').textContent = LANG === 'en' ? 'УКР' : 'EN';
+$('#langBtn').onclick = () => {
+  try { localStorage.setItem('schematica.autosave', JSON.stringify(grid.toJSON())); } catch (e) { /* quota */ }
+  setLang(LANG === 'en' ? 'uk' : 'en'); location.reload();
+};
+startTranslation();
 
 // expose for debugging
-window.schematica = { grid, view, state, S, O };
+window.schematica = { grid, view, state, S, O, packs };
