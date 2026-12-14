@@ -3,11 +3,32 @@
 import { LANG } from './i18n.js';
 import { icon } from './icons.js';
 
-export const APP_VERSION = '0.8.0';
+export const APP_VERSION = '0.9.0';
 export const REPO_URL = 'https://github.com/DerFacn/schematica';
 
 /** newest first; every entry has uk and en text */
 export const CHANGELOG = [
+  {
+    v: '0.9.0',
+    uk: ['Градієнт-дороги, лінійка, нові фігури, мости', [
+      'Візерунок <b>«Градієнт із шумом і міксом»</b>: смуги блоків уздовж осі, від середини до країв (дорога) або від центру по колу; у кожній смузі — мікс кількох блоків через <code>|</code>, а шум робить межі хвилястими. Кнопка «Приклад: дорога» — стежка посередині, гравій і трава по краях.',
+      'Нові інструменти: <b>шестикутник</b> (6), <b>восьмикутник</b> (8), <b>хрестик</b> ✕ / ✚ (X) і <b>стрілка</b> (A) з налаштовною товщиною.',
+      '<b>Лінійка</b> (U): скільки завгодно точок, довжина кожного відрізка, сума, пряма відстань і відстані між усіма точками; наведіть на відрізок — середина й чверті з координатами.',
+      'У «Фігурах 3D» — <b>Міст (за точками)</b>: проставте точки кліками, міст піде плавною кривою через них. Налаштовуються вигин, горб посередині, ширина, поручні з ліхтарями, опори та арки між ними (півкруглі, пологі, готичні, коробові або балка). Настил — поточний блок або візерунок, тож можна одразу зробити міст-дорогу.',
+    ]],
+    en: ['Gradient roads, ruler, new shapes, bridges', [
+      'Pattern <b>"Noisy gradient with a mix"</b>: bands of blocks along an axis, from the middle to the edges (a road) or from a centre outwards; each band mixes several blocks with <code>|</code>, and noise makes the borders wavy. "Example: road" gives a path in the middle with gravel and grass at the edges.',
+      'New tools: <b>hexagon</b> (6), <b>octagon</b> (8), <b>cross</b> ✕ / ✚ (X) and <b>arrow</b> (A) with adjustable thickness.',
+      '<b>Ruler</b> (U): any number of points, each segment\'s length, the total, the straight distance and the distances between all points; hover a segment to see its middle and quarters with coordinates.',
+      'In 3D shapes — <b>Bridge (by points)</b>: click points and the bridge follows a smooth curve through them. Adjustable bend, hump, width, railings with lanterns, piers and arches between them (round, segmental, gothic, basket or a beam). The deck uses the current block or pattern, so a bridge can be a road right away.',
+    ]],
+    ru: ['Градиент-дороги, линейка, новые фигуры, мосты', [
+      'Узор <b>«Градиент с шумом и миксом»</b>: полосы блоков вдоль оси, от середины к краям (дорога) или от центра по кругу; в каждой полосе — микс нескольких блоков через <code>|</code>, а шум делает границы волнистыми. Кнопка «Пример: дорога» — тропа посередине, гравий и трава по краям.',
+      'Новые инструменты: <b>шестиугольник</b> (6), <b>восьмиугольник</b> (8), <b>крестик</b> ✕ / ✚ (X) и <b>стрелка</b> (A) с настраиваемой толщиной.',
+      '<b>Линейка</b> (U): сколько угодно точек, длина каждого отрезка, сумма, прямое расстояние и расстояния между всеми точками; наведите на отрезок — середина и четверти с координатами.',
+      'В «Фигурах 3D» — <b>Мост (по точкам)</b>: поставьте точки кликами, мост пойдёт плавной кривой через них. Настраиваются изгиб, горб посередине, ширина, перила с фонарями, опоры и арки между ними (полукруглые, пологие, готические, коробовые или балка). Настил — текущий блок или узор, так что можно сразу сделать мост-дорогу.',
+    ]],
+  },
   {
     v: '0.8.0',
     uk: ['Моделі блоків, прогулянка, нові пресети, безпека', [
@@ -262,6 +283,8 @@ const GUIDE_UK = `
   <tr><td>G — Заливка</td><td>«Авто»: клік у дірку — заливається горизонтальний шар, обмежений блоками (будь-якої форми). Shift+клік по блоку — перефарбувати зв'язну область</td></tr>
   <tr><td>L — Лінія</td><td>клік — початок, наступні кліки — ламана лінія; Esc або інший інструмент — завершити</td></tr>
   <tr><td>K — Рамка · C — Коло</td><td>клік — перший кут / центр, другий клік — протилежний кут / радіус; площина — грань, по якій клікнули (підлога чи стіна). Під інструментами: <b>Контур</b> або <b>Заповнена</b></td></tr>
+  <tr><td>6 / 8 · X · A</td><td>шести- й восьмикутник (центр → радіус), <b>хрестик</b> ✕ або ✚ (кут → кут), <b>стрілка</b> (початок → вістря); товщина хрестика й стрілки — під інструментами</td></tr>
+  <tr><td>U — Лінійка</td><td>кліками ставте скільки завгодно точок: видно довжину кожного відрізка, суму й відстані між точками; наведіть на відрізок — з'являться середина й чверті з координатами. Backspace — прибрати точку, Esc — очистити</td></tr>
   <tr><td>O — Точка фігури</td><td>клік у сцені записує позицію в активну фігуру</td></tr>
 </table>
 <p>Блок вибирається в палітрі зліва (є пошук; там майже всі блоки Minecraft до 1.21.1) або вводиться вручну, напр. <code>minecraft:oak_stairs[facing=east]</code> чи блок моду <code>create:andesite_casing</code>. <b>air</b> (повітря) — порожнеча: ставити чи заливати ним = видаляти блоки.</p>
@@ -361,6 +384,8 @@ const GUIDE_EN = `
   <tr><td>G — Fill</td><td>“Auto”: click into a hole — the horizontal layer bounded by blocks (any shape) is filled. Shift+click a block — repaint the connected area</td></tr>
   <tr><td>L — Line</td><td>click — start, next clicks — polyline; Esc or another tool — finish</td></tr>
   <tr><td>K — Rectangle · C — Circle</td><td>click — first corner / centre, second click — opposite corner / radius; the plane is the clicked face (floor or wall). Under the tools: <b>Outline</b> or <b>Filled</b></td></tr>
+  <tr><td>6 / 8 · X · A</td><td>hexagon and octagon (centre → radius), <b>cross</b> ✕ or ✚ (corner → corner), <b>arrow</b> (start → tip); thickness of the cross and arrow is under the tools</td></tr>
+  <tr><td>U — Ruler</td><td>click any number of points: you see each segment's length, the total and the distances between points; hover a segment to see its middle and quarters with coordinates. Backspace — remove a point, Esc — clear</td></tr>
   <tr><td>O — Shape point</td><td>a click in the scene sets the position of the active shape</td></tr>
 </table>
 <p>Choose a block in the palette on the left (searchable; it has nearly every Minecraft block up to 1.21.1) or type an id, e.g. <code>minecraft:oak_stairs[facing=east]</code> or a mod block such as <code>create:andesite_casing</code>. <b>air</b> is emptiness: placing or filling with it removes blocks.</p>
@@ -460,6 +485,8 @@ const GUIDE_RU = `
   <tr><td>G — Заливка</td><td>«Авто»: клик в дыру — заливается горизонтальный слой, ограниченный блоками (любой формы). Shift+клик по блоку — перекрасить связную область</td></tr>
   <tr><td>L — Линия</td><td>клик — начало, следующие клики — ломаная линия; Esc или другой инструмент — завершить</td></tr>
   <tr><td>K — Рамка · C — Круг</td><td>клик — первый угол / центр, второй клик — противоположный угол / радиус; плоскость — грань, по которой кликнули (пол или стена). Под инструментами: <b>Контур</b> или <b>Заполненная</b></td></tr>
+  <tr><td>6 / 8 · X · A</td><td>шести- и восьмиугольник (центр → радиус), <b>крестик</b> ✕ или ✚ (угол → угол), <b>стрелка</b> (начало → остриё); толщина крестика и стрелки — под инструментами</td></tr>
+  <tr><td>U — Линейка</td><td>кликами ставьте сколько угодно точек: видна длина каждого отрезка, сумма и расстояния между точками; наведите на отрезок — появятся середина и четверти с координатами. Backspace — убрать точку, Esc — очистить</td></tr>
   <tr><td>O — Точка фигуры</td><td>клик в сцене записывает позицию в активную фигуру</td></tr>
 </table>
 <p>Блок выбирается в палитре слева (есть поиск; там почти все блоки Minecraft до 1.21.1) или вводится вручную, напр. <code>minecraft:oak_stairs[facing=east]</code> или блок мода <code>create:andesite_casing</code>. <b>air</b> (воздух) — пустота: ставить или заливать им = удалять блоки.</p>

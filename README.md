@@ -26,6 +26,7 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 
 ### Можливості
 - **Пресети:** готові будівлі для старту — будиночок, ангар, млин, заправка, заводик, маяк, театр, замок, міст.
+- **Мости за точками** (криві, з опорами й арками), **градієнт-візерунки з шумом** (дороги), **лінійка** з кількома точками.
 - **Моделі блоків:** сходи, плити, двері (1×2), паркани й панелі, що з'єднуються, факели, рослини, ліхтарі…
 - **Приватність:** усе працює локально в браузері, сторінка нікуди не надсилає дані (CSP).
 - **Вбудовані текстури** для всіх блоків (свої, у стилі Bare Bones); оригінальні — з вашого клієнта Minecraft (.jar).
@@ -52,7 +53,7 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 | Обертати / панорама / масштаб | ПКМ / СКМ / колесо (зум до курсора); Shift — швидше |
 | Прогулянка від першої особи | V або «Прогулянка»: WASD, пробіл, двічі W або R — біг, E — інвентар, 1–9 — хотбар, F — політ, Esc — вийти |
 | Мова | список мов у верхній панелі (UA / EN / RU) |
-| Інструменти | B ставити · E ламати · P фарбувати · I піпетка · S виділення · M переміщення · G заливка · L лінія · K рамка · C коло · O точка фігури (B: затисніть і ведіть — малювати) |
+| Інструменти | B ставити · E ламати · P фарбувати · I піпетка · S виділення · M переміщення · G заливка · L лінія · K рамка · C коло · 6/8 шести-/восьмикутник · X хрестик · A стрілка · U лінійка · O точка фігури (B: затисніть і ведіть — малювати) |
 | Рух фігури / виділення | ←↑→↓ (відносно камери), PgUp/PgDn або Ctrl+↑↓ по Y, Shift — крок 5 |
 | Маніпулятор | W стрілки (рух) · R кільця (поворот) · Q сховати |
 | Перегляд фігури | H — сховати/показати, Esc — сховати |
@@ -120,6 +121,8 @@ python -m http.server 8123
 | `js/proctex.js` | Вбудовані намальовані текстури блоків |
 | `js/presets.js` | Готові будівлі для вкладки «Пресети» |
 | `js/models.js` | Моделі блоків (сходи, двері, паркани…) і розумне ставлення |
+| `js/draw2d.js` | Плоскі фігури: багатокутники, хрестик, стрілка |
+| `js/bridge.js` | Генератор мостів |
 | `js/icons.js` | Набір іконок інтерфейсу |
 | `js/info.js` | Вікно «Інфо»: керівництво, **лог версій** (`CHANGELOG`), версія застосунку |
 | `docker/`, `docker-compose.yml` | Розгортання |
@@ -143,6 +146,7 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 
 ### Features
 - **Presets:** ready-made builds to start from — cottage, hangar, windmill, gas station, small factory, lighthouse, theatre, castle, bridge.
+- **Bridges by points** (curved, with piers and arches), **noisy gradient patterns** (roads), a multi-point **ruler**.
 - **Block models:** stairs, slabs, doors (1×2), connecting fences and panes, torches, plants, lanterns…
 - **Privacy:** everything runs locally in the browser; the page sends data nowhere (CSP).
 - **Built-in textures** for every block (our own, Bare Bones style); the originals come from your Minecraft client (.jar).
@@ -169,7 +173,7 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 | Orbit / pan / zoom | RMB / MMB / wheel (zoom to cursor); Shift — faster |
 | First-person walk | V or “Walk”: WASD, Space, double-tap W or R — sprint, E — inventory, 1–9 — hotbar, F — fly, Esc — exit |
 | Language | language drop-down in the top bar (UA / EN / RU) |
-| Tools | B place · E erase · P paint · I pick · S select · M move · G fill · L line · K rectangle · C circle · O shape point (B: hold and drag to draw) |
+| Tools | B place · E erase · P paint · I pick · S select · M move · G fill · L line · K rectangle · C circle · 6/8 hexagon/octagon · X cross · A arrow · U ruler · O shape point (B: hold and drag to draw) |
 | Move figure / selection | ←↑→↓ (camera-relative), PgUp/PgDn or Ctrl+↑↓ for Y, Shift = 5 blocks |
 | Manipulator | W arrows (move) · R rings (rotate) · Q hide |
 | Shape preview | H toggle, Esc hide |
@@ -237,6 +241,8 @@ Then open http://localhost:8123.
 | `js/proctex.js` | Built-in drawn block textures |
 | `js/presets.js` | Ready-made builds for the Presets tab |
 | `js/models.js` | Block models (stairs, doors, fences…) and smart placement |
+| `js/draw2d.js` | Flat shapes: polygons, cross, arrow |
+| `js/bridge.js` | Bridge generator |
 | `js/icons.js` | UI icon set |
 | `js/info.js` | Info dialog: user guide, **changelog** (`CHANGELOG`), app version |
 | `docker/`, `docker-compose.yml` | Deployment |

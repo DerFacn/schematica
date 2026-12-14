@@ -230,3 +230,16 @@ kbd.k { background: #12161b; border: 1px solid var(--line); border-radius: 3px; 
 .preset-card b { font-size: 13px; }
 .preset-card small { color: var(--dim); font-size: 11px; line-height: 1.25; }
 .preset-card.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+
+/* ruler */
+#rulerLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+#rulerLayer .rl { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 11px/1.2 system-ui, sans-serif; padding: 2px 6px; border-radius: 4px;
+  margin: -9px 0 0 6px; background: #1d2128e6; color: #ffd43b; border: 1px solid #ffd43b88; }
+#rulerLayer .rl.pt { color: #fff; border-color: #fff4; margin: -20px 0 0 6px; }
+#rulerLayer .rl.mark { color: #4fc3ff; border-color: #4fc3ff88; }
+#rulerLayer .rl.live { opacity: .8; border-style: dashed; }
+.rulerTable { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+.rulerTable td { padding: 2px 4px; border-bottom: 1px solid #ffffff10; }
+.rulerTable td:last-child { text-align: right; font-variant-numeric: tabular-nums; color: #ffd43b; }
+.rulerTable tr.tot td { font-weight: 700; border-top: 1px solid #ffffff30; }
+.rulerTable tr.dim td { color: var(--dim); }

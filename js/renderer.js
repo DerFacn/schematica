@@ -358,6 +358,37 @@ export class Renderer {
     this.setGhost(null);
   }
 
+  /** ruler overlay: line segments (pairs of points), measured points and mid / quarter marks, drawn on top */
+  setRuler(segs, points, marks, preview) {
+    if (!this.rulerGroup) { this.rulerGroup = new THREE.Group(); this.rulerGroup.renderOrder = 10; this.scene.add(this.rulerGroup); }
+    for (const o of this.rulerGroup.children) o.geometry?.dispose?.();
+    this.rulerGroup.clear();
+    const line = (arr, color, dashed) => {
+      if (!arr.length) return;
+      const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(arr.flat(), 3));
+      const m = dashed ? new THREE.LineDashedMaterial({ color, dashSize: 0.4, gapSize: 0.25, depthTest: false, transparent: true })
+        : new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true });
+      const l = new THREE.LineSegments(g, m); if (dashed) l.computeLineDistances(); l.renderOrder = 10; this.rulerGroup.add(l);
+    };
+    line(segs.flat(), '#ffd43b');
+    if (preview) line(preview, '#ffd43b', true);
+    const dots = (pts, size, color) => {
+      if (!pts.length) return;
+      const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true }), pts.length);
+      const m = new THREE.Matrix4(); pts.forEach((p, i) => { m.makeTranslation(p[0], p[1], p[2]); mesh.setMatrixAt(i, m); });
+      mesh.renderOrder = 11; this.rulerGroup.add(mesh);
+    };
+    dots(points, 0.28, '#ffd43b');
+    dots(marks, 0.2, '#4fc3ff');
+  }
+  /** world point -> pixel position inside the viewport (null when behind the camera) */
+  toScreen(p) {
+    const v = new THREE.Vector3(p[0], p[1], p[2]).project(this.camera);
+    if (v.z > 1) return null;
+    const w = this.renderer.domElement.clientWidth, h = this.renderer.domElement.clientHeight;
+    return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h];
+  }
+
   /** walk mode: the block under the crosshair, or the empty floor (the grid) within reach */
   fpPick(reach = 8) {
     const h = this.pick(null, null);

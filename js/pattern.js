@@ -7,7 +7,33 @@ export const PATTERNS = {
   checker: 'Шахівниця (чергування)',
   stripes: 'Смуги вздовж осі',
   gradient: 'Градієнт по висоті (знизу → вгору)',
+  blend: 'Градієнт із шумом і міксом (дорога, перехід)',
 };
+/** directions of the noisy gradient */
+export const BLEND_DIRS = {
+  x: 'Уздовж X', z: 'Уздовж Z', y: 'По висоті (Y)',
+  acrossX: 'Від середини до країв по X (дорога вздовж Z)', acrossZ: 'Від середини до країв по Z (дорога вздовж X)',
+  radial: 'Від центру по колу',
+};
+
+/** gradient stops: one line per stop, a stop can be a mix "id weight | id weight" */
+export function parseStops(text) {
+  return String(text || '').split(/[\n;]/).map(s => s.trim()).filter(Boolean)
+    .map(line => parseList(line.split('|').join('\n'))).filter(st => st.length);
+}
+
+/** smooth 3D value noise in [0,1] (two octaves), cell size = scale blocks */
+export function valueNoise(x, y, z, scale, seed) {
+  const one = (x, y, z, sd) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), z0 = Math.floor(z), fx = x - x0, fy = y - y0, fz = z - z0;
+    const s = t => t * t * (3 - 2 * t), u = s(fx), v = s(fy), w = s(fz);
+    const h = (i, j, k) => hash3(x0 + i, y0 + j, z0 + k, sd);
+    const l = (a, b, t) => a + (b - a) * t;
+    return l(l(l(h(0, 0, 0), h(1, 0, 0), u), l(h(0, 1, 0), h(1, 1, 0), u), v), l(l(h(0, 0, 1), h(1, 0, 1), u), l(h(0, 1, 1), h(1, 1, 1), u), v), w);
+  };
+  const k = 1 / Math.max(0.5, scale);
+  return (one(x * k, y * k, z * k, seed + 11) * 2 + one(x * k * 2.3, y * k * 2.3, z * k * 2.3, seed + 23)) / 3;
+}
 
 /** "id weight" per line (weight optional) -> [[id, weight], ...] */
 export function parseList(text) {
@@ -26,8 +52,9 @@ export function hash3(x, y, z, seed = 0) {
   return (h >>> 0) / 4294967296;
 }
 
-/** spec: { type, list (text), axis: 0|1|2, period, y0, y1, dither, seed }, fallback block id */
+/** spec: { type, list (text), axis: 0|1|2, period, y0, y1, dither, seed, dir, a0, a1, cx, cz, r, nscale, noise }, fallback block id */
 export function makePattern(spec, fallback) {
+  if (spec.type === 'blend') return makeBlend(spec, fallback);
   const list = parseList(spec.list);
   if (spec.type === 'single' || !list.length) return fallback;
   const ids = list.map(l => l[0]);
@@ -54,4 +81,37 @@ export function makePattern(spec, fallback) {
     }
   }
   return fallback;
+}
+
+/** noisy gradient: the position along a direction picks a stop (with a smooth noise that makes the border
+    wavy and a per-block jitter), then a weighted random block of that stop — e.g. a road: dirt path in the
+    middle, coarse dirt and gravel towards the edges, grass at the very edge */
+function makeBlend(spec, fallback) {
+  const stops = parseStops(spec.list);
+  if (!stops.length) return fallback;
+  const n = stops.length, seed = spec.seed | 0;
+  const cum = stops.map(st => { const tot = st.reduce((a, l) => a + l[1], 0); let c = 0; return st.map(([, w]) => (c += w / tot)); });
+  const a0 = +spec.a0 || 0, a1 = +spec.a1 || 0, span = Math.max(1, Math.abs(a1 - a0) + 1), lo = Math.min(a0, a1), rev = a1 < a0;
+  const mid = (a0 + a1) / 2, half = Math.max(0.5, span / 2);
+  const cx = +spec.cx || 0, cz = +spec.cz || 0, R = Math.max(1, +spec.r || 1);
+  const noise = spec.noise ?? 0.35, nscale = spec.nscale ?? 6, dither = spec.dither ?? 0.3;
+  const pos = (x, y, z) => {
+    switch (spec.dir) {
+      case 'y': return (y - lo + 0.5) / span;
+      case 'z': return (z - lo + 0.5) / span;
+      case 'acrossX': return Math.abs(x + 0.5 - (mid + 0.5)) / half;
+      case 'acrossZ': return Math.abs(z + 0.5 - (mid + 0.5)) / half;
+      case 'radial': return Math.hypot(x + 0.5 - cx - 0.5, z + 0.5 - cz - 0.5) / R;
+      default: return (x - lo + 0.5) / span;
+    }
+  };
+  return (x, y, z) => {
+    let t = pos(x, y, z);
+    if (rev && (spec.dir === 'x' || spec.dir === 'y' || spec.dir === 'z' || !spec.dir)) t = 1 - t;
+    t += (valueNoise(x, y, z, nscale, seed) - 0.5) * noise * 2 + (hash3(x, y, z, seed + 7) - 0.5) * dither / n;
+    const i = Math.min(n - 1, Math.max(0, Math.floor(t * n)));
+    const r = hash3(x, y, z, seed + 101 + i), c = cum[i];
+    for (let j = 0; j < c.length; j++) if (r < c[j]) return stops[i][j][0];
+    return stops[i][c.length - 1][0];
+  };
 }

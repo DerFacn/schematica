@@ -160,6 +160,7 @@ export function shellVolume(vol, sx, sy, sz, t, thick) {
 /* -------------------------------------------------------------------------- */
 export const PRIMITIVES = {
   box: { name: 'Паралелепіпед (Box)' },
+  bridge: { name: 'Міст (за точками)' },
   ellipsoid: { name: 'Сфера / Еліпсоїд' },
   cylinder: { name: 'Циліндр (еліптичний)', axis: true, open: true },
   cone: { name: 'Конус / Зрізаний конус', axis: true, open: true, ratio: 'Верх / низ (0 = гострий)' },
