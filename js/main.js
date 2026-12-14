@@ -6,7 +6,7 @@ import * as S from './shapes.js';
 import * as O from './ops.js';
 import { exportStructureNbt, exportSponge, exportMcfunction, importSchematicFile } from './formats.js';
 import { parseSTL, parseOBJ, voxelizeMesh, parseDXF, rasterizeDXF } from './meshimport.js';
-import { PATTERNS, BLEND_DIRS, makePattern } from './pattern.js';
+import { PATTERNS, BLEND_DIRS, HEIGHT_PLANES, makePattern } from './pattern.js';
 import { key, unkey, AIR } from './voxels.js';
 import { initInfo } from './info.js';
 import { icon, decorateIcons, watchNumbers } from './icons.js';
@@ -293,6 +293,7 @@ function addPanel(id, title) {
 }
 function setTab(id) {
   state.tab = id;
+  if (id === 'fill') panels.fill?.drawPreview?.();
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.tab === id));
   const gp = panels[id];
@@ -454,6 +455,15 @@ const BRIDGE_FIELDS = [
   B({ k: 'baseY', l: 'Опори й арки до Y (або до першого блоку)', t: 'n', d: 0, step: 1 }),
   B({ k: 'arch', l: 'Арки між опорами', t: 's', w: 3, o: [['round', 'Півкруглі'], ['segment', 'Пологі (сегментні)'], ['pointed', 'Готичні (стрілчасті)'], ['basket', 'Коробові (плоский верх)'], ['beam', 'Балка під настилом'], ['none', 'Без арок']] }),
   { k: 'archH', l: 'Висота арки (0 = авто)', t: 'n', d: 0, step: 1, show: v => isBridge(v) && v.arch !== 'none' && v.arch !== 'beam' },
+  B({ k: 'top', l: 'Арки над настилом з вертикальними підвісками', t: 's', w: 3, o: [['none', 'Без верхніх арок'], ['spans', 'Над кожним прольотом (між опорами)'], ['whole', 'Одна арка над усім мостом']] }),
+  ...[
+    { k: 'topArch', l: 'Форма верхньої арки', t: 's', o: [['round', 'Півкругла'], ['segment', 'Полога'], ['pointed', 'Готична'], ['basket', 'Коробова']] },
+    { k: 'topH', l: 'Висота верхньої арки (0 = авто)', t: 'n', d: 0, step: 1 },
+    { k: 'ribT', l: 'Товщина ребра арки', t: 'n', d: 2, step: 1 },
+    { k: 'hangerEvery', l: 'Підвіска кожні … блоків', t: 'n', d: 3, step: 1 },
+    { k: 'hangerBlock', l: 'Блок підвісок', t: 'x', d: 'chain' },
+    { k: 'topBrace', l: 'Поперечні зв’язки зверху (де вистачає висоти)', t: 'c', d: true },
+  ].map(f => ({ ...f, show: v => isBridge(v) && v.top && v.top !== 'none' })),
 ];
 let bridgeCache = { k: '', blocks: [] };
 /** bridge blocks for the form values (cached: the preview and Apply use the same result) */
@@ -495,7 +505,8 @@ const shape3d = genPanel('shape3d', 'Фігури 3D',
     ['Тор', { type: 'torus', axis: 'y', sx: 31, sy: 7, sz: 31, cut: 'none', fill: 'solid' }],
     ['Конус', { type: 'cone', axis: 'y', sx: 21, sy: 20, sz: 21, ratio: 0, cut: 'none', fill: 'solid' }],
     ['Хвиляста стеля', { type: 'wave', sx: 40, sy: 6, sz: 30, amp: 2.5, wlx: 20, wlz: 0, fill: 'shell', t: 1 }],
-    ['Міст з арками', { type: 'bridge', x: 0, y: 0, z: 0, points: '0 8 0\n24 8 10\n48 8 0', width: 5, bend: 0.5, rise: 2, piers: true, pierEvery: 12, arch: 'round', rail: 'wall' }],
+    ['Арковий міст із підвісками', { type: 'bridge', x: 0, y: 0, z: 0, points: '0 4 0\n48 4 0', width: 7, bend: 0, rise: 0, piers: true, pierEvery: 48, pierWidth: 3, arch: 'none', rail: 'wall', lamps: false, top: 'whole', topArch: 'segment', topH: 14, hangerEvery: 4, hangerBlock: 'chain', topBrace: true }],
+    ['Міст з арками', { type: 'bridge', x: 0, y: 0, z: 0, points: '0 8 0\n24 8 10\n48 8 0', width: 5, bend: 0.5, rise: 2, piers: true, pierEvery: 12, arch: 'round', rail: 'wall', top: 'none' }],
   ]);
 // the bridge places several block types; other shapes use the current block / pattern
 shape3d.apply = () => {
@@ -750,6 +761,7 @@ function pasteAt(at) { if (!state.clip) return msg('Буфер порожній'
 
 function setSel(box) {
   state.sel = box; view.setSelection(box);
+  if (state.tab === 'fill') panels.fill?.drawPreview?.();
   const ids = ['s0x', 's0y', 's0z', 's1x', 's1y', 's1z'];
   ids.forEach((id, i) => { $('#' + id).value = box ? (i < 3 ? box.min[i] : box.max[i - 3]) : ''; });
   $('#selInfo').innerHTML = box ? (box.mask ? `Виділена фігура: <b>${box.mask.size}</b> блоків, габарит <b>${O.boxSize(box).join(' × ')}</b>` : (box.parts ? `Областей: <b>${box.parts.length}</b>, блоків у них: <b>${O.blocksIn(grid, box).length}</b>` : `Розмір <b>${O.boxSize(box).join(' × ')}</b>, блоків всередині: <b>${grid.list(box).length}</b>`)) : 'Немає виділення';
@@ -853,11 +865,37 @@ function fillOpts() { return fillForm.get(); }
     { k: 'r', l: 'Радіус', t: 'n', d: 10, step: 1, show: v => v.type === 'blend' && v.dir === 'radial' },
     { k: 'noise', l: 'Сила шуму (хвилястість меж)', t: 'n', d: 0.3, step: 0.05, show: v => v.type === 'blend' },
     { k: 'nscale', l: 'Розмір плям шуму', t: 'n', d: 5, step: 1, show: v => v.type === 'blend' },
-    { k: 'dither', l: 'Розмиття переходу', t: 'n', d: 0.6, step: 0.1, show: v => v.type === 'gradient' || v.type === 'blend' },
-    { k: 'seed', l: 'Seed', t: 'n', d: 1, step: 1, show: v => v.type === 'mix' || v.type === 'gradient' || v.type === 'blend' },
+    { k: 'plane', l: 'Площина мапи', t: 's', w: 3, o: Object.entries(HEIGHT_PLANES), show: v => v.type === 'height' },
+    { k: 'hscale', l: 'Розмір плям', t: 'n', d: 14, step: 1, show: v => v.type === 'height' },
+    { k: 'octaves', l: 'Деталізація (октави 1–6)', t: 'n', d: 3, step: 1, show: v => v.type === 'height' },
+    { k: 'rough', l: 'Шорсткість країв', t: 'n', d: 0.5, step: 0.05, show: v => v.type === 'height' },
+    { k: 'contrast', l: 'Контраст (більше = більші чисті плями)', t: 'n', d: 1, step: 0.1, show: v => v.type === 'height' },
+    { k: 'bias', l: 'Зсув (− = більше нижніх, + = верхніх)', t: 'n', d: 0, step: 0.1, show: v => v.type === 'height' },
+    { k: 'dither', l: 'Розмиття переходу', t: 'n', d: 0.6, step: 0.1, show: v => v.type === 'gradient' || v.type === 'blend' || v.type === 'height' },
+    { k: 'seed', l: 'Seed', t: 'n', d: 1, step: 1, show: v => v.type === 'mix' || v.type === 'gradient' || v.type === 'blend' || v.type === 'height' },
   ], () => syncPattern());
   p.el.append(el('div', { className: 'note' }, 'Для <b>градієнта з шумом</b>: кожен рядок — одна смуга градієнта, а в рядку можна змішати кілька блоків через <code>|</code>, напр. <code>gravel 2 | cobblestone 1</code>. Шум робить межі смуг хвилястими, розмиття — перемішує сусідні смуги.'));
+  p.el.append(el('div', { className: 'note' }, 'Для <b>мапи висот</b>: блоки від найнижчого («найважчого») до найвищого («найлегшого»), по одному рівню на рядок (так само можна мікс через <code>|</code>). Крайні рівні утворюють плями, середні — плавні кільця-переходи між ними. Мапа прив’язана до світу, тож кілька виділень чи заливок стикуються без швів.'));
   p.el.append(patForm.el);
+  // top-down preview of the pattern around the selection / model, so the map can be tuned before applying
+  const pv = el('canvas', { className: 'patPreview', width: 128, height: 128, title: 'Попередній перегляд візерунку (128 × 128 блоків довкола виділення)' });
+  p.el.append(pv);
+  p.drawPreview = () => {
+    const v = patForm.get(), show = v.type !== 'single';
+    pv.hidden = !show; if (!show) return;
+    const f = makePattern({ ...v, axis: +v.axis }, null);
+    const b = state.sel || grid.bounds() || { min: [0, 0, 0], max: [0, 0, 0] };
+    const c = b.min.map((m, i) => Math.round((m + b.max[i]) / 2)), ctx = pv.getContext('2d'), img = ctx.createImageData(128, 128), cache = new Map();
+    const rgb = id => { if (!cache.has(id)) { ctx.fillStyle = id ? blockColor(id) : '#000'; ctx.fillRect(0, 0, 1, 1); cache.set(id, ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)); } return cache.get(id); };
+    const pl = v.type === 'height' ? v.plane : 'xz';
+    for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) {
+      const u = i - 64, w = j - 64;
+      const [x, y, z] = pl === 'xy' ? [c[0] + u, c[1] - w, c[2]] : pl === 'zy' ? [c[0], c[1] - w, c[2] + u] : [c[0] + u, b.min[1], c[2] + w];
+      const col = rgb(typeof f === 'function' ? f(x, y, z) : f), o = (j * 128 + i) * 4;
+      img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  };
   const b2 = el('div', { className: 'btns' });
   const add = el('button', { textContent: 'Поточний блок у список' }); add.dataset.icon = 'plus';
   add.onclick = () => { const v = patForm.get(); patForm.set({ list: (v.list.trim() ? v.list.trim() + '\n' : '') + state.block.replace('minecraft:', '') + ' 10' }); syncPattern(); };
@@ -876,7 +914,16 @@ function fillOpts() { return fillForm.get(); }
     yAuto.onclick(); syncPattern();
     msg('Візерунок «дорога» увімкнено: виділіть смугу або намалюйте Рамкою / Заливкою — середина буде стежкою, краї — гравієм і травою');
   };
-  b2.append(add, yAuto, road); p.el.append(b2);
+  const spots = el('button', { textContent: 'Приклад: плями' }); spots.dataset.icon = 'sketch';
+  spots.onclick = () => {
+    patForm.set({ use: true, type: 'height', plane: 'xz', hscale: 20, octaves: 2, rough: 0.35, contrast: 1, bias: 0, dither: 0.4,
+      list: 'stone\nandesite | stone 1\ngravel\ncoarse_dirt | gravel 1\ngrass_block\nmoss_block | grass_block 1' });
+    syncPattern();
+    msg('Візерунок «плями» увімкнено: залийте виділення чи намалюйте Рамкою — камінь, гравій і трава розкладуться плямами з переходами');
+  };
+  const reseed = el('button', { textContent: 'Інший seed' }); reseed.dataset.icon = 'rotate';
+  reseed.onclick = () => { patForm.set({ seed: (patForm.get().seed | 0) + 1 }); syncPattern(); };
+  b2.append(add, yAuto, road, spots, reseed); p.el.append(b2);
 
   p.el.append(el('h4', { textContent: 'Перефарбування (у виділенні або всій моделі)' }));
   const b3 = el('div', { className: 'btns' });
@@ -896,6 +943,7 @@ function syncPattern() {
   const v = patForm.get();
   state.usePattern = v.use; state.pattern = { ...v, axis: +v.axis };
   $('#curBlock').classList.toggle('pattern', state.usePattern);
+  panels.fill?.drawPreview?.();
   if (state.preview) refreshPreview();
 }
 syncPattern();

@@ -61,12 +61,13 @@ export function buildBridge(v, solidAt = () => false) {
   const len = [0]; for (let i = 1; i < line.length; i++) len.push(len[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][2] - line[i - 1][2]));
   const L = len[len.length - 1] || 1, rise = +v.rise || 0;
   const cells = new Map();   // "x,z" -> { x, z, y (deck), s (position along) }
-  const rails = new Map();
+  const rails = new Map(), samples = [];
   for (let i = 0; i < line.length; i++) {
     const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)];
     let tx = b[0] - a[0], tz = b[2] - a[2]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
     const nx = -tz, nz = tx, s = len[i];
     const y = Math.round(line[i][1] + rise * Math.sin(Math.PI * s / L));
+    samples.push({ p: line[i], nx, nz, s, y });
     for (let w = -(W - 1) / 2; w <= (W - 1) / 2 + 1e-6; w += 0.35) {
       const x = Math.floor(line[i][0] + nx * w), z = Math.floor(line[i][2] + nz * w), k = x + ',' + z;
       if (!cells.has(k)) cells.set(k, { x, z, y, s });
@@ -74,7 +75,7 @@ export function buildBridge(v, solidAt = () => false) {
     for (const side of [-1, 1]) {
       const w = side * ((W - 1) / 2 + 1);
       const x = Math.floor(line[i][0] + nx * w), z = Math.floor(line[i][2] + nz * w), k = x + ',' + z;
-      if (!rails.has(k)) rails.set(k, { x, z, y, s });
+      if (!rails.has(k)) rails.set(k, { x, z, y, s, side });
     }
   }
   for (const k of cells.keys()) rails.delete(k);
@@ -115,6 +116,43 @@ export function buildBridge(v, solidAt = () => false) {
     if (H < 1) continue;
     const under = Math.round(c.y - H + (ARCH[v.arch] || ARCH.round)(Math.max(-1, Math.min(1, x))) * (H - 1));
     for (let y = c.y - 1; y >= under && y >= baseY; y--) out.push([c.x, y, c.z, body]);
+  }
+  // arches above the deck along both edges, with vertical hangers down to the deck (tied-arch bridge)
+  if (v.top && v.top !== 'none') {
+    const tspans = v.top === 'spans' ? spans : [[0, L]];
+    const prof = ARCH[v.topArch] || ARCH.round, hb = id(v.hangerBlock) || 'minecraft:chain';
+    const every = Math.max(1, v.hangerEvery | 0 || 3), railTop = v.rail && v.rail !== 'none' ? 2 : 1;
+    /** height of the arch above the deck at position s (−1 = no arch here) */
+    const archAt = s => {
+      const sp = tspans.find(([a, b]) => s >= a - 0.01 && s <= b + 0.01); if (!sp) return -1;
+      const [a, b] = sp, half = (b - a) / 2, H = (+v.topH || 0) > 0 ? +v.topH : Math.max(3, Math.round(half * (v.topArch === 'segment' ? 0.4 : 0.6)));
+      return Math.round(prof(Math.max(-1, Math.min(1, (s - (a + b) / 2) / half))) * H);
+    };
+    for (const side of [-1, 1]) {
+      const rib = [...rails.values()].filter(r => r.side === side).sort((a, b) => a.s - b.s);
+      const tops = rib.map(r => { const h = archAt(r.s); return h < 0 ? -1 : r.y + railTop + h; });
+      rib.forEach((r, i) => {
+        if (tops[i] < 0) return;
+        // rib: go down far enough to touch the neighbours, so steep parts stay connected
+        let lo = tops[i] - Math.max(1, v.ribT | 0 || 2) + 1;
+        for (const j of [i - 1, i + 1]) if (tops[j] >= 0) lo = Math.min(lo, tops[j]);
+        lo = Math.max(lo, r.y + 1);
+        for (let y = lo; y <= tops[i]; y++) out.push([r.x, y, r.z, body]);
+        // hangers every few blocks
+        if (Math.round(r.s) % every === Math.floor(every / 2))
+          for (let y = r.y + railTop; y < lo; y++) out.push([r.x, y, r.z, hb]);
+      });
+    }
+    // cross ties at the top, where there is head room
+    if (v.topBrace) {
+      const tie = Math.max(2, (v.braceEvery | 0) || every * 2);
+      for (const q of samples) {
+        if (Math.abs(((q.s % tie) + tie) % tie - tie / 2) > 0.11) continue;
+        const h = archAt(q.s); if (h < 4) continue;
+        for (let w = -(W + 1) / 2; w <= (W + 1) / 2 + 1e-6; w += 0.35)
+          out.push([Math.floor(q.p[0] + q.nx * w), q.y + railTop + h, Math.floor(q.p[2] + q.nz * w), body]);
+      }
+    }
   }
   // later entries win (railing over the deck edge, etc.)
   const m = new Map(); for (const b of out) m.set(b[0] + ',' + b[1] + ',' + b[2], b);

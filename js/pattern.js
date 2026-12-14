@@ -8,7 +8,10 @@ export const PATTERNS = {
   stripes: 'Смуги вздовж осі',
   gradient: 'Градієнт по висоті (знизу → вгору)',
   blend: 'Градієнт із шумом і міксом (дорога, перехід)',
+  height: 'Мапа висот (плями з переходами)',
 };
+/** which plane the height map lies in */
+export const HEIGHT_PLANES = { xz: 'Згори (X–Z, підлога, земля)', xy: 'Стіна X–Y', zy: 'Стіна Z–Y', xyz: 'Об’ємно (3D)' };
 /** directions of the noisy gradient */
 export const BLEND_DIRS = {
   x: 'Уздовж X', z: 'Уздовж Z', y: 'По висоті (Y)',
@@ -55,6 +58,7 @@ export function hash3(x, y, z, seed = 0) {
 /** spec: { type, list (text), axis: 0|1|2, period, y0, y1, dither, seed, dir, a0, a1, cx, cz, r, nscale, noise }, fallback block id */
 export function makePattern(spec, fallback) {
   if (spec.type === 'blend') return makeBlend(spec, fallback);
+  if (spec.type === 'height') return makeHeight(spec, fallback);
   const list = parseList(spec.list);
   if (spec.type === 'single' || !list.length) return fallback;
   const ids = list.map(l => l[0]);
@@ -109,6 +113,38 @@ function makeBlend(spec, fallback) {
     let t = pos(x, y, z);
     if (rev && (spec.dir === 'x' || spec.dir === 'y' || spec.dir === 'z' || !spec.dir)) t = 1 - t;
     t += (valueNoise(x, y, z, nscale, seed) - 0.5) * noise * 2 + (hash3(x, y, z, seed + 7) - 0.5) * dither / n;
+    const i = Math.min(n - 1, Math.max(0, Math.floor(t * n)));
+    const r = hash3(x, y, z, seed + 101 + i), c = cum[i];
+    for (let j = 0; j < c.length; j++) if (r < c[j]) return stops[i][j][0];
+    return stops[i][c.length - 1][0];
+  };
+}
+
+/** height map: fractal noise 0..1 -> level; blocks listed from the lowest (heaviest) to the highest (lightest).
+    Gives patches of the end blocks with gradient rings of the middle ones between them. */
+export function heightValue(spec) {
+  const scale = Math.max(1, +spec.hscale || 12), oct = Math.max(1, Math.min(6, spec.octaves | 0 || 3));
+  const rough = spec.rough ?? 0.5, seed = spec.seed | 0, plane = spec.plane || 'xz';
+  const contrast = spec.contrast ?? 1, bias = spec.bias ?? 0;
+  let norm = 0; for (let o = 0, a = 1; o < oct; o++, a *= rough) norm += a;
+  return (x, y, z) => {
+    const p = plane === 'xy' ? [x, y, 0] : plane === 'zy' ? [z, y, 0] : plane === 'xyz' ? [x, y, z] : [x, z, 0];
+    let h = 0;
+    for (let o = 0, a = 1, f = 1; o < oct; o++, a *= rough, f *= 2.03)
+      h += a * valueNoise(p[0] * f + o * 17.3, p[1] * f - o * 9.1, p[2] * f, scale, seed + o * 31);
+    h /= norm;
+    // value noise bunches up around 0.5: stretch it so every level shows up, then contrast and bias
+    h = 0.5 + (h - 0.5) * 2.6 * contrast + bias * 0.5;
+    return h;
+  };
+}
+function makeHeight(spec, fallback) {
+  const stops = parseStops(spec.list);
+  if (!stops.length) return fallback;
+  const n = stops.length, seed = spec.seed | 0, dither = spec.dither ?? 0.5, H = heightValue(spec);
+  const cum = stops.map(st => { const tot = st.reduce((a, l) => a + l[1], 0); let c = 0; return st.map(([, w]) => (c += w / tot)); });
+  return (x, y, z) => {
+    const t = H(x, y, z) + (hash3(x, y, z, seed + 7) - 0.5) * dither / n;
     const i = Math.min(n - 1, Math.max(0, Math.floor(t * n)));
     const r = hash3(x, y, z, seed + 101 + i), c = cum[i];
     for (let j = 0; j < c.length; j++) if (r < c[j]) return stops[i][j][0];
