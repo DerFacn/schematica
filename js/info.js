@@ -16,6 +16,7 @@ export const CHANGELOG = [
       '<b>Лінійка</b> (U): скільки завгодно точок, довжина кожного відрізка, сума, пряма відстань і відстані між усіма точками; наведіть на відрізок — середина й чверті з координатами.',
       'Візерунок <b>«Мапа висот»</b>: блоки від найнижчого до найвищого, фрактальний шум розкладає їх плямами з плавними кільцями-переходами; розмір плям, деталізація, контраст, зсув і площина налаштовуються, а прев’ю показує мапу ще до застосування.',
       'У «Фігурах 3D» — <b>Міст (за точками)</b>: проставте точки кліками, міст піде плавною кривою через них. Налаштовуються вигин, горб посередині, ширина, поручні з ліхтарями, опори та арки між ними (півкруглі, пологі, готичні, коробові або балка). Настил — поточний блок або візерунок, тож можна одразу зробити міст-дорогу. Над настилом можна додати <b>арки з вертикальними підвісками</b> (над кожним прольотом або одну на весь міст) і поперечні зв’язки.',
+      'Нова ліцензія <b>Schematica License 1.0</b>: безкоштовно для некомерційного використання, хостинг для інших — без реклами й з посиланням на автора, форки — з посиланням на оригінал; права на внески переходять до автора.',
     ]],
     en: ['Gradient roads, ruler, new shapes, bridges', [
       'Pattern <b>"Noisy gradient with a mix"</b>: bands of blocks along an axis, from the middle to the edges (a road) or from a centre outwards; each band mixes several blocks with <code>|</code>, and noise makes the borders wavy. "Example: road" gives a path in the middle with gravel and grass at the edges.',
@@ -23,6 +24,7 @@ export const CHANGELOG = [
       '<b>Ruler</b> (U): any number of points, each segment\'s length, the total, the straight distance and the distances between all points; hover a segment to see its middle and quarters with coordinates.',
       'Pattern <b>"Height map"</b>: blocks from the lowest to the highest, fractal noise lays them out in patches with smooth transition rings; patch size, detail, contrast, bias and plane are adjustable, and a preview shows the map before applying.',
       'In 3D shapes — <b>Bridge (by points)</b>: click points and the bridge follows a smooth curve through them. Adjustable bend, hump, width, railings with lanterns, piers and arches between them (round, segmental, gothic, basket or a beam). The deck uses the current block or pattern, so a bridge can be a road right away. Above the deck you can add <b>arches with vertical hangers</b> (over every span or one over the whole bridge) and cross ties.',
+      'New licence <b>Schematica License 1.0</b>: free for noncommercial use, hosting for others without ads and with credit to the author, forks must link to the original; rights in contributions pass to the author.',
     ]],
     ru: ['Градиент-дороги, линейка, новые фигуры, мосты', [
       'Узор <b>«Градиент с шумом и миксом»</b>: полосы блоков вдоль оси, от середины к краям (дорога) или от центра по кругу; в каждой полосе — микс нескольких блоков через <code>|</code>, а шум делает границы волнистыми. Кнопка «Пример: дорога» — тропа посередине, гравий и трава по краям.',
@@ -30,6 +32,7 @@ export const CHANGELOG = [
       '<b>Линейка</b> (U): сколько угодно точек, длина каждого отрезка, сумма, прямое расстояние и расстояния между всеми точками; наведите на отрезок — середина и четверти с координатами.',
       'Узор <b>«Карта высот»</b>: блоки от нижнего к верхнему, фрактальный шум раскладывает их пятнами с плавными кольцами-переходами; размер пятен, детализация, контраст, сдвиг и плоскость настраиваются, а превью показывает карту ещё до применения.',
       'В «Фигурах 3D» — <b>Мост (по точкам)</b>: поставьте точки кликами, мост пойдёт плавной кривой через них. Настраиваются изгиб, горб посередине, ширина, перила с фонарями, опоры и арки между ними (полукруглые, пологие, готические, коробовые или балка). Настил — текущий блок или узор, так что можно сразу сделать мост-дорогу. Над настилом можно добавить <b>арки с вертикальными подвесками</b> (над каждым пролётом или одну на весь мост) и поперечные связи.',
+      'Новая лицензия <b>Schematica License 1.0</b>: бесплатно для некоммерческого использования, хостинг для других — без рекламы и со ссылкой на автора, форки — со ссылкой на оригинал; права на вклад переходят к автору.',
     ]],
   },
   {
@@ -584,7 +587,7 @@ ${repoLink()}
   <li>Оригінальні текстури Minecraft беруться з вашого власного .jar і теж лишаються на вашому комп'ютері.</li>
 </ul>
 <h4>Ліцензія</h4>
-<p>PolyForm Noncommercial 1.0.0 (файл <code>LICENSE.md</code>). Можна користуватися, змінювати й робити форки для некомерційних цілей — з посиланням на оригінальний репозиторій. Комерційне використання не дозволене. Внески (pull request) вітаються, див. <code>CONTRIBUTING.md</code>.</p>`;
+<p>Schematica License 1.0 (файл <code>LICENSE.md</code>). Користуватися можна безкоштовно для некомерційних цілей; те, що ви побудували, — ваше. Хостити для інших — безкоштовно, без реклами, з посиланням на автора й оригінальний репозиторій. Форки — на тій самій ліцензії, з посиланням на оригінал. Комерційне використання — лише за згодою автора. Внески (pull request) вітаються, див. <code>CONTRIBUTING.md</code>.</p>`;
 const ABOUT_EN = () => `
 <h4>Schematica ${APP_VERSION}</h4>
 <p>An online CAD for designing Minecraft buildings in blocks: parametric shapes, sketches and curves with exact math, import from Fusion, export to Create / WorldEdit schematics.</p>
@@ -601,7 +604,7 @@ ${repoLink()}
   <li>The original Minecraft textures come from your own .jar and also stay on your computer.</li>
 </ul>
 <h4>Licence</h4>
-<p>PolyForm Noncommercial 1.0.0 (see <code>LICENSE.md</code>). You may use, change and fork it for noncommercial purposes, crediting the original repository. Commercial use is not allowed. Contributions (pull requests) are welcome, see <code>CONTRIBUTING.md</code>.</p>`;
+<p>Schematica License 1.0 (see <code>LICENSE.md</code>). Free to use for noncommercial purposes; what you build is yours. You may host it for others for free, without ads, crediting the author and the original repository. Forks use the same license and link to the original. Commercial use needs the author's permission. Contributions (pull requests) are welcome, see <code>CONTRIBUTING.md</code>.</p>`;
 const ABOUT_RU = () => `
 <h4>Schematica ${APP_VERSION}</h4>
 <p>Онлайн-CAD для проектирования построек Minecraft в блоках: параметрические фигуры, эскизы и кривые с точной математикой, импорт из Fusion, экспорт в схематики Create / WorldEdit.</p>
@@ -618,7 +621,7 @@ ${repoLink()}
   <li>Оригинальные текстуры Minecraft берутся из вашего собственного .jar и тоже остаются на вашем компьютере.</li>
 </ul>
 <h4>Лицензия</h4>
-<p>PolyForm Noncommercial 1.0.0 (файл <code>LICENSE.md</code>). Можно пользоваться, изменять и делать форки в некоммерческих целях — со ссылкой на оригинальный репозиторий. Коммерческое использование запрещено. Вклад (pull request) приветствуется, см. <code>CONTRIBUTING.md</code>.</p>`;
+<p>Schematica License 1.0 (файл <code>LICENSE.md</code>). Пользоваться можно бесплатно в некоммерческих целях; то, что вы построили, — ваше. Хостить для других — бесплатно, без рекламы, со ссылкой на автора и оригинальный репозиторий. Форки — на той же лицензии, со ссылкой на оригинал. Коммерческое использование — только с согласия автора. Вклад (pull request) приветствуется, см. <code>CONTRIBUTING.md</code>.</p>`;
 
 function changesHtml() {
   const en = LANG === 'en';

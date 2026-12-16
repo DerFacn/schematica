@@ -1,7 +1,7 @@
 # Schematica
 
-![version](https://img.shields.io/badge/version-0.6.0-4fc3ff)
-![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange)
+![version](https://img.shields.io/badge/version-0.9.0-4fc3ff)
+![license](https://img.shields.io/badge/license-Schematica%20License%201.0%20(noncommercial)-orange)
 ![no build](https://img.shields.io/badge/build-none%20(static%20HTML%2BJS)-brightgreen)
 ![languages](https://img.shields.io/badge/UI-UA%20%C2%B7%20EN%20%C2%B7%20RU-blueviolet)
 
@@ -12,8 +12,8 @@
 > **This entire project was written with the help of artificial intelligence** (Claude by Anthropic), based on the author's requirements.
 
 > [!NOTE]
-> **Ліцензія:** [PolyForm Noncommercial 1.0.0](LICENSE.md) — некомерційне використання, форки з посиланням на оригінал, внески вітаються ([CONTRIBUTING.md](CONTRIBUTING.md)).
-> **License:** [PolyForm Noncommercial 1.0.0](LICENSE.md) — noncommercial use, forks must credit the original, contributions welcome ([CONTRIBUTING.md](CONTRIBUTING.md)).
+> **Ліцензія:** [Schematica License 1.0](LICENSE.md) — безкоштовне некомерційне використання й хостинг із посиланням на автора, форки з посиланням на оригінал, внески вітаються ([CONTRIBUTING.md](CONTRIBUTING.md)).
+> **License:** [Schematica License 1.0](LICENSE.md) — free noncommercial use and hosting with credit to the author, forks must credit the original, contributions welcome ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ---
 
@@ -133,7 +133,12 @@ python -m http.server 8123
 - Старий формат MCEdit `.schematic` (до 1.13) не підтримується.
 
 ### Ліцензія
-[PolyForm Noncommercial 1.0.0](LICENSE.md). Schematica можна використовувати, змінювати й форкати для некомерційних цілей; збережіть `LICENSE.md` з рядком `Required Notice` і посилання на оригінальний репозиторій. Комерційне використання не дозволене. Внески вітаються — див. [CONTRIBUTING.md](CONTRIBUTING.md).
+[Schematica License 1.0](LICENSE.md) — код відкритий, але це не open source:
+- користуватися — безкоштовно для некомерційних цілей; те, що ви побудували (схематики, світи), — ваше;
+- хостити для інших — безкоштовно, без реклами й платного доступу, з видимим посиланням на автора й цей репозиторій;
+- форки й зміни — на тій самій ліцензії, зі збереженням `LICENSE.md` (рядок `Required Notice`), посиланням на оригінал і позначкою, що версія змінена;
+- внески вітаються, права на них переходять до автора — див. [CONTRIBUTING.md](CONTRIBUTING.md);
+- комерційне використання — лише автор або за його письмовою згодою.
 
 ---
 
@@ -253,4 +258,9 @@ Then open http://localhost:8123.
 - The legacy MCEdit `.schematic` format (pre-1.13) is not supported.
 
 ### License
-[PolyForm Noncommercial 1.0.0](LICENSE.md). You may use, change and fork Schematica for noncommercial purposes; keep `LICENSE.md` with its `Required Notice` line and link to the original repository. Commercial use is not allowed. Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+[Schematica License 1.0](LICENSE.md) — source-available, not open source:
+- use it for free for noncommercial purposes; what you build with it (schematics, worlds) is yours;
+- host it for others for free, without ads or paid access, with a visible link to the author and this repository;
+- forks and changes use the same license, keep `LICENSE.md` (with its `Required Notice` line), link to the original and say the version is modified;
+- contributions are welcome and their rights pass to the author — see [CONTRIBUTING.md](CONTRIBUTING.md);
+- commercial use is reserved to the author, or by their written permission.
