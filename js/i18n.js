@@ -310,11 +310,34 @@ const EN = {
   'У архіві немає текстур блоків (assets/<ns>/textures/block/*.png)': 'The archive has no block textures (assets/<ns>/textures/block/*.png)',
   'Це не NBT файл': 'Not an NBT file', 'Це не zip/jar архів': 'Not a zip/jar archive',
   'Schematica — CAD для схематик Minecraft': 'Schematica — CAD for Minecraft schematics',
+  "Лінійка: кліками ставте точки (по блоках або сітці). Наведіть на відрізок — побачите середину й чверті. Backspace — прибрати точку, Esc — завершити вимір, ще раз Esc — очистити": "Ruler: click to set points (on blocks or the grid). Hover a segment to see its middle and quarters. Backspace — remove a point, Esc — finish the measurement, Esc again — clear",
+  "Вимір завершено й лишається на екрані. Esc — прибрати, клік — новий вимір": "Measurement finished and kept on screen. Esc — remove it, click — new measurement",
+  "Вимір завершено. Клік — новий вимір, Esc — прибрати": "Measurement finished. Click — new measurement, Esc — remove",
+  "Esc (двічі)": "Esc (twice)",
+  "Не вдалося зберегти в браузері (сховище переповнене?)": "Could not save in the browser (storage full?)",
+  "Мої візерунки": "My patterns",
+  "Збережені налаштування візерунку (тип, блоки, шум, seed…). Клік по картці — завантажити й увімкнути. Зберігаються лише в цьому браузері; щоб перенести на інший комп'ютер — «Експорт» і «Імпорт».": "Saved pattern settings (type, blocks, noise, seed…). Click a card to load and turn it on. They are kept only in this browser; to move them to another computer use Export and Import.",
+  "Зберегти поточний…": "Save current…",
+  "Імпорт…": "Import…",
+  "Нещодавні": "Recent",
+  "Візерунок завантажено й увімкнено": "Pattern loaded and turned on",
+  "Назва візерунка:": "Pattern name:",
+  "Завантажити цей візерунок": "Load this pattern",
+  "Видалити": "Delete",
+  "Зберегти в «Мої візерунки»": "Save to My patterns",
+  "Видалити візерунок?": "Delete the pattern?",
+  "Поки порожньо. Налаштуйте візерунок і натисніть «Зберегти поточний…».": "Empty so far. Set up a pattern and press \"Save current…\".",
+  "Виберіть тип візерунку (не «Один блок»)": "Choose a pattern type (not \"Single block\")",
+  "Немає збережених візерунків": "No saved patterns",
+  "У файлі немає візерунків Schematica": "The file has no Schematica patterns",
+  "Розмір: виділіть прямокутну область інструментом Виділення (S) — на її гранях з'являться ручки": "Size: select a box area with the Select tool (S) — handles appear on its faces",
+  "Розмір виділення (T): тягніть кубик на грані — розширити або звузити виділення": "Selection size (T): drag a cube on a face to grow or shrink the selection",
 };
 const DICT = new Map(Object.entries(LANG === 'ru' ? RU : EN).map(([k, v]) => [norm(k), v]));
 
 const N = '([\\d\\s\\u00a0\\u202f.,]+)';
 const EN_PATTERNS = [
+  [/^Візерунок збережено: (.*)$/, (m, p) => `Pattern saved: ${p}`], [/^Імпортовано візерунків: (\d+)$/, (m, n) => `Patterns imported: ${n}`],
   [new RegExp(`^${N} блоків$`), (m, n) => `${n} blocks`],
   [new RegExp(`^${N} трикутників$`), (m, n) => `${n} triangles`],
   [new RegExp(`^${N} контурів$`), (m, n) => `${n} outlines`],
@@ -366,7 +389,7 @@ export function tr(s) {
 const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
 function trNode(n) {
   const v = n.nodeValue; if (!v || !CYR.test(v)) return;
-  if (n.parentElement?.closest('#infoBody, #palette, textarea')) return;
+  if (n.parentElement?.closest('#infoBody, #palette, textarea, [data-notr]')) return;
   const t = tr(v);
   if (t !== v) { const lead = v.match(/^\s*/)[0], tail = v.match(/\s*$/)[0]; n.nodeValue = lead + t + tail; }
 }

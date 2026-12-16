@@ -17,6 +17,7 @@ import * as D2 from './draw2d.js';
 import { buildBridge } from './bridge.js';
 import { PRESETS, presetBlocks, presetThumb } from './presets.js';
 import { LANG, setLang, tr, startTranslation } from './i18n.js';
+import { TOOL_GROUPS, groupName, toolText, toolTipHtml } from './toolhelp.js';
 
 const $ = s => document.querySelector(s);
 /** escape text that goes into HTML (file names and the like) */
@@ -41,7 +42,11 @@ const state = {
   brush: +(localStorage.getItem('schematica.brush') || 1), paintMode: localStorage.getItem('schematica.paintMode') || 'brush',
 };
 /** block source for every placing operation: the current block or the active pattern function */
-function blk() { return state.usePattern && state.pattern ? makePattern(state.pattern, state.block) : state.block; }
+function blk() {
+  if (!(state.usePattern && state.pattern)) return state.block;
+  notePatternUse();
+  return makePattern(state.pattern, state.block);
+}
 function blkAt(x, y, z) { const b = blk(); return typeof b === 'function' ? b(x, y, z) : b; }
 /** camera forward vector (decides which way stairs, doors, furnaces… face) */
 function lookDir() { const e = view.camera.matrixWorld.elements; return [-e[8], -e[9], -e[10]]; }
@@ -85,9 +90,41 @@ const TOOLS = [
 ];
 /** flat shapes drawn with two clicks in the plane of the clicked face */
 const SHAPE_TOOLS = new Set(['rect', 'circle', 'hex', 'oct', 'cross', 'arrow']);
-for (const [id, name, k] of TOOLS) {
-  const b = el('button', { title: `${name} (${k})` }, `${icon(id)}<span>${name}</span><kbd>${k}</kbd>`);
-  b.dataset.tool = id; b.onclick = () => setTool(id); $('#tools').append(b);
+/* rich tooltips (like in Adobe apps): hover a button for a moment — a picture, how to use it and the keys.
+   Once one is open, moving to the next button shows its tooltip at once. */
+const tipPop = el('div', { id: 'tipPop', role: 'tooltip' }); tipPop.dataset.notr = '1'; document.body.append(tipPop);
+let tipTimer = 0, tipShownAt = 0, tipFor = null;
+function hideTip() { clearTimeout(tipTimer); if (tipFor) tipShownAt = performance.now(); tipFor = null; tipPop.classList.remove('on'); }
+function showTip(target, html) {
+  tipPop.innerHTML = html(); tipFor = target;
+  const r = target.getBoundingClientRect(), h = tipPop.offsetHeight;
+  tipPop.style.left = Math.round(r.right + 10) + 'px';
+  tipPop.style.top = Math.round(Math.max(6, Math.min(window.innerHeight - h - 6, r.top - 8))) + 'px';
+  tipPop.classList.add('on');
+}
+function attachTip(target, html) {
+  target.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'touch') return;
+    clearTimeout(tipTimer);
+    const quick = tipFor || performance.now() - tipShownAt < 400;
+    tipTimer = setTimeout(() => showTip(target, html), quick ? 0 : 550);
+  });
+  target.addEventListener('pointerleave', hideTip);
+  target.addEventListener('pointerdown', hideTip);
+}
+// the left panel: tool buttons with icons only, in groups
+for (const g of TOOL_GROUPS) {
+  const box = el('div', { className: 'tool-group' }), row = el('div', { className: 'tg-grid' });
+  box.dataset.notr = '1';
+  box.append(el('div', { className: 'tg-title', textContent: groupName(g) }), row);
+  for (const id of g.tools) {
+    const k = TOOLS.find(t => t[0] === id)[2];
+    const b = el('button', {}, `${icon(id)}<kbd>${k}</kbd>`);
+    b.dataset.tool = id; b.setAttribute('aria-label', `${toolText(id).name} (${k})`);
+    b.onclick = () => setTool(id); attachTip(b, () => toolTipHtml(id));
+    row.append(b);
+  }
+  $('#tools').append(box);
 }
 function setTool(t) {
   const prev = state.tool;
@@ -108,8 +145,8 @@ function setTool(t) {
   if (t === 'hex' || t === 'oct') msg('Багатокутник: клік — центр, другий клік — радіус (у площині грані, по якій клікнули)');
   if (t === 'cross') msg('Хрестик: клік — перший кут, другий клік — протилежний кут');
   if (t === 'arrow') msg('Стрілка: клік — початок, другий клік — вістря. Товщина — під інструментами');
-  if (t === 'ruler') msg('Лінійка: кліками ставте точки (по блоках або сітці). Наведіть на відрізок — побачите середину й чверті. Backspace — прибрати точку, Esc — очистити');
-  if (prev === 'ruler' && t !== 'ruler') { rulerCursor = null; state.rulerHover = -1; drawRuler(); }   // the measurement stays until Esc
+  if (t === 'ruler') msg('Лінійка: кліками ставте точки (по блоках або сітці). Наведіть на відрізок — побачите середину й чверті. Backspace — прибрати точку, Esc — завершити вимір, ще раз Esc — очистити');
+  if (prev === 'ruler' && t !== 'ruler') { rulerCursor = null; state.rulerHover = -1; if (state.ruler.length) state.rulerDone = true; drawRuler(); }   // the measurement stays until Esc
   if (t === 'move') msg('Клік по блоку — виділити всю фігуру (Shift або Ctrl — додати, Alt — лише блоки того ж типу). Далі стрілки ←↑→↓ і PgUp/PgDn (Shift = ×5)');
   if (t === 'fill') msg('Клік у порожнє місце всередині контуру — заливка (площина у вкладці "Заповнення"). Shift+клік по блоку — перефарбувати область');
 }
@@ -149,6 +186,8 @@ const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
 const lerp3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const cellOf = p => p.map(v => Math.floor(v));
 let rulerLabels = [], rulerCursor = null;
+/** forget the measurement (Esc twice, the Clear button) */
+function clearRuler() { state.ruler.length = 0; state.rulerHover = -1; state.rulerDone = false; rulerCursor = null; drawRuler(); }
 function rulerSegs() { const r = state.ruler, out = []; for (let i = 1; i < r.length; i++) out.push([r[i - 1], r[i]]); return out; }
 function drawRuler() {
   const segs = rulerSegs(), labels = [];
@@ -167,7 +206,7 @@ function drawRuler() {
   }
   let preview = null;
   const last = state.ruler[state.ruler.length - 1];
-  if (state.tool === 'ruler' && last && rulerCursor) {
+  if (state.tool === 'ruler' && last && rulerCursor && !state.rulerDone) {
     preview = [last, rulerCursor];
     labels.push({ at: lerp3(last, rulerCursor, 0.5), text: fmt(dist(last, rulerCursor)), cls: 'seg live' });
   }
@@ -188,10 +227,11 @@ function updateRulerLabels() {
 function renderRulerInfo(box) {
   const r = state.ruler;
   const btns = el('div', { className: 'seg' });
-  const undo = el('button', { textContent: '↶ Точка', title: 'Прибрати останню точку (Backspace)' }); undo.onclick = () => { r.pop(); state.rulerHover = -1; drawRuler(); };
-  const clr = el('button', { textContent: 'Очистити', title: 'Esc' }); clr.onclick = () => { r.length = 0; state.rulerHover = -1; drawRuler(); };
+  const undo = el('button', { textContent: '↶ Точка', title: 'Прибрати останню точку (Backspace)' }); undo.onclick = () => { r.pop(); state.rulerHover = -1; state.rulerDone = false; drawRuler(); };
+  const clr = el('button', { textContent: 'Очистити', title: 'Esc (двічі)' }); clr.onclick = clearRuler;
   btns.append(undo, clr); box.append(el('div', { className: 'lbl', textContent: 'Лінійка' }), btns);
   if (r.length < 2) { box.append(el('div', { className: 'note', textContent: r.length ? 'Клікніть наступну точку' : 'Клікніть першу точку' })); return; }
+  if (state.rulerDone) box.append(el('div', { className: 'note', textContent: 'Вимір завершено. Клік — новий вимір, Esc — прибрати' }));
   const rows = []; let total = 0;
   for (let i = 1; i < r.length; i++) { const d = dist(r[i - 1], r[i]); total += d; rows.push(`<tr><td>P${i}→P${i + 1}</td><td>${fmt(d)}</td></tr>`); }
   rows.push(`<tr class="tot"><td>Разом</td><td>${fmt(total)}</td></tr>`);
@@ -705,6 +745,14 @@ function moveSel(axis, d) {
   const v = [0, 0, 0]; v[axis] = d;
   return floatOp((blocks, sel) => ({ placed: blocks.map(([x, y, z, id]) => [x + v[0], y + v[1], z + v[2], id]), sel: O.shiftSel(sel, v) }), 'Перемістити');
 }
+/** grow or shrink a box selection by d blocks on one face (side +1 = the max face, −1 = the min face).
+    Only the frame changes; blocks stay where they are. It never gets thinner than one block. */
+function resizeSel(axis, side, d) {
+  const s = state.sel; if (!s || s.mask || s.parts || !d) return;
+  const min = s.min.slice(), max = s.max.slice();
+  if (side > 0) max[axis] = Math.max(min[axis], max[axis] + d); else min[axis] = Math.min(max[axis], min[axis] + d);
+  if (min[axis] !== s.min[axis] || max[axis] !== s.max[axis]) setSel({ min, max });
+}
 /** quarter turns of the selection about its centre (right-handed, n × 90°) */
 function turnSel(axis, n) {
   if (!state.sel || !(n % 4)) return;
@@ -823,6 +871,38 @@ function setSel(box) {
 /* ------------------------------------------------------------------ fill & patterns */
 let fillForm, patForm;
 function fillOpts() { return fillForm.get(); }
+/** draw a pattern into a canvas: c = centre block, y0 = the layer for top-down maps, k = blocks per pixel */
+function paintPattern(cv, v, c, y0, k = 1) {
+  const N = cv.width, f = makePattern({ ...v, axis: +v.axis }, null), ctx = cv.getContext('2d'), img = ctx.createImageData(N, N), cache = new Map();
+  const rgb = id => { if (!cache.has(id)) { ctx.fillStyle = id ? blockColor(id) : '#000'; ctx.fillRect(0, 0, 1, 1); cache.set(id, ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)); } return cache.get(id); };
+  // a height gradient changes only with Y, so it is drawn from the side
+  const pl = v.type === 'height' ? v.plane : v.type === 'gradient' ? 'xy' : 'xz', h = N / 2;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const u = Math.round((i - h) * k), w = Math.round((j - h) * k);
+    const [x, y, z] = pl === 'xy' ? [c[0] + u, c[1] - w, c[2]] : pl === 'zy' ? [c[0], c[1] - w, c[2] + u] : [c[0] + u, y0, c[2] + w];
+    const col = rgb(typeof f === 'function' ? f(x, y, z) : f), o = (j * N + i) * 4;
+    img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+/* saved patterns ("My patterns") and the ones used lately, kept in this browser (localStorage) */
+const PAT_SAVED = 'schematica.patterns', PAT_RECENT = 'schematica.patternRecent', PAT_RECENT_MAX = 8;
+const readList = k => { try { const a = JSON.parse(localStorage.getItem(k)); return Array.isArray(a) ? a.filter(x => x && x.v && typeof x.v === 'object') : []; } catch { return []; } };
+const writeList = (k, a) => { try { localStorage.setItem(k, JSON.stringify(a)); } catch { msg('Не вдалося зберегти в браузері (сховище переповнене?)', true); } };
+/** pattern settings without the on/off switch: what makes two patterns "the same" */
+const patSpec = v => { const { use, ...rest } = v; return rest; };
+const patKey = v => JSON.stringify(patSpec(v));
+let recentKey = null;
+/** called whenever an operation takes blocks from the pattern: remembers it in "Recent" */
+function notePatternUse() {
+  const v = state.pattern; if (!v || v.type === 'single') return;
+  const k = patKey(v); if (k === recentKey) return;
+  recentKey = k;
+  const list = readList(PAT_RECENT).filter(x => patKey(x.v) !== k);
+  list.unshift({ v: patSpec(v), t: Date.now() });
+  writeList(PAT_RECENT, list.slice(0, PAT_RECENT_MAX));
+  panels.fill?.renderLibrary?.();
+}
 {
   const p = addPanel('fill', 'Заповнення');
   p.el.append(el('h4', { textContent: 'Розумна заливка по контуру' }), el('div', { className: 'note' },
@@ -883,18 +963,8 @@ function fillOpts() { return fillForm.get(); }
   p.drawPreview = () => {
     const v = patForm.get(), show = v.type !== 'single';
     pv.hidden = !show; if (!show) return;
-    const f = makePattern({ ...v, axis: +v.axis }, null);
     const b = state.sel || grid.bounds() || { min: [0, 0, 0], max: [0, 0, 0] };
-    const c = b.min.map((m, i) => Math.round((m + b.max[i]) / 2)), ctx = pv.getContext('2d'), img = ctx.createImageData(128, 128), cache = new Map();
-    const rgb = id => { if (!cache.has(id)) { ctx.fillStyle = id ? blockColor(id) : '#000'; ctx.fillRect(0, 0, 1, 1); cache.set(id, ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)); } return cache.get(id); };
-    const pl = v.type === 'height' ? v.plane : 'xz';
-    for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) {
-      const u = i - 64, w = j - 64;
-      const [x, y, z] = pl === 'xy' ? [c[0] + u, c[1] - w, c[2]] : pl === 'zy' ? [c[0], c[1] - w, c[2] + u] : [c[0] + u, b.min[1], c[2] + w];
-      const col = rgb(typeof f === 'function' ? f(x, y, z) : f), o = (j * 128 + i) * 4;
-      img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
+    paintPattern(pv, v, b.min.map((m, i) => Math.round((m + b.max[i]) / 2)), b.min[1]);
   };
   const b2 = el('div', { className: 'btns' });
   const add = el('button', { textContent: 'Поточний блок у список' }); add.dataset.icon = 'plus';
@@ -924,6 +994,75 @@ function fillOpts() { return fillForm.get(); }
   const reseed = el('button', { textContent: 'Інший seed' }); reseed.dataset.icon = 'rotate';
   reseed.onclick = () => { patForm.set({ seed: (patForm.get().seed | 0) + 1 }); syncPattern(); };
   b2.append(add, yAuto, road, spots, reseed); p.el.append(b2);
+
+  // ---- my patterns / recent: pick one again instead of setting everything up anew
+  p.el.append(el('h4', { textContent: 'Мої візерунки' }), el('div', { className: 'note' },
+    'Збережені налаштування візерунку (тип, блоки, шум, seed…). Клік по картці — завантажити й увімкнути. Зберігаються лише в цьому браузері; щоб перенести на інший комп\'ютер — «Експорт» і «Імпорт».'));
+  const b4 = el('div', { className: 'btns' });
+  const saveBtn = el('button', { className: 'primary', textContent: 'Зберегти поточний…' }); saveBtn.dataset.icon = 'save';
+  const expBtn = el('button', { textContent: 'Експорт' }); expBtn.dataset.icon = 'download';
+  const impBtn = el('button', { textContent: 'Імпорт…' }); impBtn.dataset.icon = 'upload';
+  b4.append(saveBtn, expBtn, impBtn); p.el.append(b4);
+  const savedBox = el('div', { className: 'pat-cards' }), recentHead = el('h5', { textContent: 'Нещодавні' }), recentBox = el('div', { className: 'pat-cards' });
+  p.el.append(savedBox, recentHead, recentBox);
+  const loadPat = v => { patForm.set({ ...v, use: true }); syncPattern(); msg('Візерунок завантажено й увімкнено'); };
+  const firstBlock = v => (v.list || '').trim().split(/[\n|]/)[0].trim().split(/\s+/)[0].replace('minecraft:', '');
+  const savePat = v => {
+    const name = prompt(tr('Назва візерунка:'), firstBlock(v));
+    if (name === null) return;
+    const nm = name.trim().slice(0, 80) || tr(PATTERNS[v.type] || v.type);
+    writeList(PAT_SAVED, [{ name: nm, v: patSpec(v), t: Date.now() }, ...readList(PAT_SAVED).filter(x => x.name !== nm)]);
+    p.renderLibrary(); msg('Візерунок збережено: ' + nm);
+  };
+  /** a card with a small picture of the pattern; the corner button saves (recent) or deletes (saved) */
+  const card = (item, saved) => {
+    const v = item.v, c = el('button', { className: 'pat-card', title: 'Завантажити цей візерунок' });
+    const cv = el('canvas', { width: 48, height: 48 });
+    const a = Math.round(((+v.a0 || 0) + (+v.a1 || 0)) / 2);
+    const mid = v.type === 'blend' ? (v.dir === 'radial' ? [+v.cx || 0, 0, +v.cz || 0] : [a, a, a]) : v.type === 'gradient' ? [0, Math.round(((+v.y0 || 0) + (+v.y1 || 0)) / 2), 0] : [0, 0, 0];
+    const span = v.type === 'gradient' ? Math.abs((+v.y1 || 0) - (+v.y0 || 0)) : v.type === 'blend' ? (v.dir === 'radial' ? 2 * (+v.r || 10) : Math.abs((+v.a1 || 0) - (+v.a0 || 0))) : v.type === 'height' ? 3 * (+v.hscale || 14) : 48;
+    guard(() => paintPattern(cv, v, mid, mid[1], Math.max(0.25, Math.min(4, (span + 4) / 44))));
+    c.append(cv, el('span', { className: 'nm', textContent: saved ? item.name : (firstBlock(v) || '—') }), el('small', { textContent: PATTERNS[v.type] || v.type }));
+    c.onclick = () => loadPat(v);
+    const act = el('span', { className: 'pat-act', title: saved ? 'Видалити' : 'Зберегти в «Мої візерунки»', innerHTML: icon(saved ? 'trash' : 'save') });
+    act.onclick = e => {
+      e.stopPropagation();
+      if (!saved) return savePat(v);
+      if (!confirm(tr('Видалити візерунок?') + ' ' + item.name)) return;
+      writeList(PAT_SAVED, readList(PAT_SAVED).filter(x => !(x.name === item.name && x.t === item.t))); p.renderLibrary();
+    };
+    c.append(act);
+    return c;
+  };
+  p.renderLibrary = () => {
+    const saved = readList(PAT_SAVED), recent = readList(PAT_RECENT);
+    savedBox.innerHTML = ''; recentBox.innerHTML = '';
+    if (!saved.length) savedBox.append(el('div', { className: 'note', textContent: 'Поки порожньо. Налаштуйте візерунок і натисніть «Зберегти поточний…».' }));
+    saved.forEach(x => savedBox.append(card(x, true)));
+    recentHead.hidden = !recent.length;
+    recent.forEach(x => recentBox.append(card(x, false)));
+  };
+  saveBtn.onclick = () => { const v = patForm.get(); if (v.type === 'single') return msg('Виберіть тип візерунку (не «Один блок»)', true); savePat(v); };
+  expBtn.onclick = () => {
+    const saved = readList(PAT_SAVED); if (!saved.length) return msg('Немає збережених візерунків', true);
+    download(JSON.stringify({ schematicaPatterns: 1, items: saved }, null, 1), 'schematica-patterns.json', 'application/json');
+  };
+  impBtn.onclick = () => {
+    const inp = el('input', { type: 'file', accept: '.json' });
+    inp.onchange = () => guardA(async () => {
+      const f = inp.files[0]; if (!f) return;
+      const data = JSON.parse(await f.text());
+      const items = (Array.isArray(data?.items) ? data.items : [])
+        .filter(x => x && typeof x.name === 'string' && x.v && typeof x.v === 'object' && Object.hasOwn(PATTERNS, x.v.type))
+        .map(x => ({ name: x.name.slice(0, 80), v: patSpec(x.v), t: +x.t || Date.now() }));
+      if (!items.length) return msg('У файлі немає візерунків Schematica', true);
+      const names = new Set(items.map(x => x.name));
+      writeList(PAT_SAVED, [...items, ...readList(PAT_SAVED).filter(x => !names.has(x.name))]); p.renderLibrary();
+      msg(`Імпортовано візерунків: ${items.length}`);
+    });
+    inp.click();
+  };
+  p.renderLibrary();
 
   p.el.append(el('h4', { textContent: 'Перефарбування (у виділенні або всій моделі)' }));
   const b3 = el('div', { className: 'btns' });
@@ -1080,7 +1219,7 @@ canvas.addEventListener('pointermove', e => {
     const cur = t ? t.map(v => v + 0.5) : null;
     if (hv !== state.rulerHover || String(cur) !== String(rulerCursor)) {
       state.rulerHover = hv; rulerCursor = cur;
-      if (t && state.ruler.length) { const d = dist(state.ruler[state.ruler.length - 1], cur); $('#stCursor').textContent += `  · ↔ ${fmt(d)}`; }
+      if (t && state.ruler.length && !state.rulerDone) { const d = dist(state.ruler[state.ruler.length - 1], cur); $('#stCursor').textContent += `  · ↔ ${fmt(d)}`; }
       drawRuler();
     }
   }
@@ -1103,7 +1242,9 @@ canvas.addEventListener('pointerdown', e => {
       putBlock(t, h.normal); grid.emit();
       break;
     }
-    case 'ruler': state.ruler.push(t.map(v => v + 0.5)); drawRuler(); break;
+    case 'ruler':
+      if (state.rulerDone) { state.ruler.length = 0; state.rulerDone = false; }   // a finished measurement: the next click starts a new one
+      state.ruler.push(t.map(v => v + 0.5)); drawRuler(); break;
     case 'rect': case 'circle': case 'hex': case 'oct': case 'cross': case 'arrow': {
       if (!state.shapeStart) { const ax = planeAxis(h); state.shapeStart = { t, ax, v: t[ax] }; view.setGhost(shapeCells(t), '#4fc3ff'); break; }
       const c = planeCell(e, state.shapeStart.ax, state.shapeStart.v) || t;
@@ -1233,6 +1374,7 @@ const gizmo = new Gizmo(view, {
   angleStep: () => gizmoTarget() === 'preview' ? panels[state.tab].angleStep || 90 : 90,
   onMove(axis, d) { const t = gizmoTarget(); if (t === 'sel') gizmoStep(moveSel(axis, d), 'Перемістити'); else if (t === 'preview') nudgePreview(axis, d); },
   onRotate(axis, n) { const t = gizmoTarget(); if (t === 'sel') gizmoStep(turnSel(axis, n), 'Поворот'); else if (t === 'preview') turnPreview(axis, n); },
+  onResize(axis, side, d) { if (gizmoTarget() === 'sel') resizeSel(axis, side, d); },
   onEnd() {
     // the whole drag is one undo step
     if (gizmoDrag && gizmoDrag.n > 1 && floatValid()) {
@@ -1247,17 +1389,27 @@ view.onFrame = () => {
   updateRulerLabels();
   const t = gizmoTarget();
   gizmo.setTarget(t === 'sel' ? boxCentre(state.sel) : t === 'preview' ? boxCentre(state.previewBounds) : null);
+  gizmo.setBox(t === 'sel' && !state.sel.mask && !state.sel.parts ? state.sel : null);
   gizmo.frame();
   if (gizmoShown !== !!t) { gizmoShown = !!t; $('#gizmoBar').hidden = !t; }
 };
 function setGizmoMode(m) {
   gizmo.setMode(m);
+  if (m === 'size' && (!state.sel || state.sel.mask || state.sel.parts)) msg('Розмір: виділіть прямокутну область інструментом Виділення (S) — на її гранях з\'являться ручки');
   document.querySelectorAll('#gizmoBar [data-gz]').forEach(b => b.classList.toggle('on', b.dataset.gz === m));
 }
 document.querySelectorAll('#gizmoBar [data-gz]').forEach(b => { b.onclick = () => setGizmoMode(b.dataset.gz); });
 setGizmoMode('move');
 
 /* ------------------------------------------------------------------ keyboard */
+/** the key by its physical place on a US keyboard: B is B on a Ukrainian / Russian / German layout too.
+    Letters → 'a'…'z', digits (top row or numpad) → '0'…'9', other keys → e.key ('arrowup', 'escape'…) */
+function keyOf(e) {
+  const c = e.code || '';
+  if (c.startsWith('Key')) return c.slice(3).toLowerCase();
+  const d = /^(?:Digit|Numpad)(\d)$/.exec(c); if (d) return d[1];
+  return (e.key || '').toLowerCase();
+}
 window.addEventListener('keydown', e => {
   if (view.fp.active) return; // first-person mode handles its own keys
   if (e.key === 'F1') { e.preventDefault(); info.open(); return; }
@@ -1265,8 +1417,7 @@ window.addEventListener('keydown', e => {
   const tag = document.activeElement?.tagName;
   const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   const ctrl = e.ctrlKey || e.metaKey;
-  // physical key (works on any keyboard layout, e.g. Ukrainian)
-  const k = e.code && e.code.startsWith('Key') ? e.code.slice(3).toLowerCase() : e.key.toLowerCase();
+  const k = keyOf(e);
   if (ctrl && k === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (ctrl && k === 'y' && !typing) { e.preventDefault(); redo(); return; }
   if (ctrl && k === 's') { e.preventDefault(); saveProject(); return; }
@@ -1284,6 +1435,7 @@ window.addEventListener('keydown', e => {
   if (k === 'w') { setGizmoMode('move'); return; }
   if (k === 'r') { setGizmoMode('rotate'); return; }
   if (k === 'q') { setGizmoMode('off'); return; }
+  if (k === 't') { setGizmoMode('size'); return; }
   if (e.code === 'BracketLeft') { togglePanel('left'); return; }
   if (e.code === 'BracketRight') { togglePanel('right'); return; }
   const arrows = { ArrowUp: 'fwd', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right', PageUp: 'up', PageDown: 'down' };
@@ -1296,8 +1448,10 @@ window.addEventListener('keydown', e => {
     nudgeAny(axis, vec[axis] * st);
     return;
   }
-  if (e.key === 'Backspace' && state.tool === 'ruler' && state.ruler.length) { e.preventDefault(); state.ruler.pop(); state.rulerHover = -1; drawRuler(); return; }
-  if (e.key === 'Escape' && state.ruler.length) { state.ruler.length = 0; state.rulerHover = -1; rulerCursor = null; drawRuler(); return; }
+  if (e.key === 'Backspace' && state.tool === 'ruler' && state.ruler.length) { e.preventDefault(); state.ruler.pop(); state.rulerHover = -1; state.rulerDone = false; drawRuler(); return; }
+  // ruler: the first Esc stops measuring (the rubber line to the cursor goes, the points stay), the second clears them
+  if (e.key === 'Escape' && state.ruler.length && state.tool === 'ruler' && !state.rulerDone) { state.rulerDone = true; rulerCursor = null; drawRuler(); msg('Вимір завершено й лишається на екрані. Esc — прибрати, клік — новий вимір'); return; }
+  if (e.key === 'Escape' && state.ruler.length) { clearRuler(); return; }
   if (e.key === 'Escape') { if (state.preview && !state.previewHidden && !state.sel) { setPreviewHidden(true); return; } state.selStart = null; state.lineStart = null; if (state.tool === 'line' || state.shapeStart) view.setGhost(null); state.shapeStart = null; setSel(null); if (panels[state.tab]?.gen) refreshPreview(); }
   if (e.key === 'Delete' && state.sel) O.clearBox(grid, state.sel);
   if (e.key === 'Enter' && panels[state.tab]?.gen) applyPreview();

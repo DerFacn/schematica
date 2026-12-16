@@ -1,6 +1,6 @@
 # Schematica
 
-![version](https://img.shields.io/badge/version-0.9.0-4fc3ff)
+![version](https://img.shields.io/badge/version-0.10.0-4fc3ff)
 ![license](https://img.shields.io/badge/license-Schematica%20License%201.0%20(noncommercial)-orange)
 ![no build](https://img.shields.io/badge/build-none%20(static%20HTML%2BJS)-brightgreen)
 ![languages](https://img.shields.io/badge/UI-UA%20%C2%B7%20EN%20%C2%B7%20RU-blueviolet)
@@ -27,6 +27,8 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 ### Можливості
 - **Пресети:** готові будівлі для старту — будиночок, ангар, млин, заправка, заводик, маяк, театр, замок, міст.
 - **Мости за точками** (криві, з опорами й арками), **градієнт-візерунки з шумом** (дороги), **лінійка** з кількома точками.
+- **Мої візерунки:** збережені налаштування візерунків і список нещодавніх — у браузері, з експортом / імпортом у файл.
+- **Ліва панель з підказками:** інструменти згруповані, а при наведенні на кнопку видно малюнок, опис і клавіші.
 - **Моделі блоків:** сходи, плити, двері (1×2), паркани й панелі, що з'єднуються, факели, рослини, ліхтарі…
 - **Приватність:** усе працює локально в браузері, сторінка нікуди не надсилає дані (CSP).
 - **Вбудовані текстури** для всіх блоків (свої, у стилі Bare Bones); оригінальні — з вашого клієнта Minecraft (.jar).
@@ -55,13 +57,13 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 | Мова | список мов у верхній панелі (UA / EN / RU) |
 | Інструменти | B ставити · E ламати · P фарбувати · I піпетка · S виділення · M переміщення · G заливка · L лінія · K рамка · C коло · 6/8 шести-/восьмикутник · X хрестик · A стрілка · U лінійка · O точка фігури (B: затисніть і ведіть — малювати) |
 | Рух фігури / виділення | ←↑→↓ (відносно камери), PgUp/PgDn або Ctrl+↑↓ по Y, Shift — крок 5 |
-| Маніпулятор | W стрілки (рух) · R кільця (поворот) · Q сховати |
+| Маніпулятор | W стрілки (рух) · R кільця (поворот) · T розмір виділення (тягніть кубики на гранях) · Q сховати |
 | Перегляд фігури | H — сховати/показати, Esc — сховати |
 | Панелі | `[` / `]` або кнопки ◧ ◨; праву панель можна тягнути за край |
 | Інше | Ctrl+Z/Y, Ctrl+C/X/V, Del, F — показати все, Enter — застосувати |
 | Довідка | F1 або кнопка «Інфо»: керівництво, лог версій, про проект |
 
-Гарячі клавіші прив'язані до фізичних клавіш, тому працюють і на українській розкладці.
+Гарячі клавіші прив'язані до фізичних клавіш, тому працюють і на українській розкладці. Наведіть на кнопку інструмента — побачите підказку з малюнком і клавішами. Лінійка: перший Esc завершує вимір, другий — прибирає його.
 
 Робоча область — ±65 536 блоків по кожній осі; сітка під моделлю росте автоматично.
 
@@ -124,6 +126,7 @@ python -m http.server 8123
 | `js/draw2d.js` | Плоскі фігури: багатокутники, хрестик, стрілка |
 | `js/bridge.js` | Генератор мостів |
 | `js/icons.js` | Набір іконок інтерфейсу |
+| `js/toolhelp.js` | Підказки інструментів лівої панелі: малюнки, тексти (UA / EN / RU), групи |
 | `js/info.js` | Вікно «Інфо»: керівництво, **лог версій** (`CHANGELOG`), версія застосунку |
 | `docker/`, `docker-compose.yml` | Розгортання |
 
@@ -152,6 +155,8 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 ### Features
 - **Presets:** ready-made builds to start from — cottage, hangar, windmill, gas station, small factory, lighthouse, theatre, castle, bridge.
 - **Bridges by points** (curved, with piers and arches), **noisy gradient patterns** (roads), a multi-point **ruler**.
+- **My patterns:** saved pattern settings and a list of recent ones — in the browser, with export / import to a file.
+- **Left panel with tooltips:** tools are grouped, and hovering a button shows a picture, a description and the keys.
 - **Block models:** stairs, slabs, doors (1×2), connecting fences and panes, torches, plants, lanterns…
 - **Privacy:** everything runs locally in the browser; the page sends data nowhere (CSP).
 - **Built-in textures** for every block (our own, Bare Bones style); the originals come from your Minecraft client (.jar).
@@ -180,13 +185,13 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 | Language | language drop-down in the top bar (UA / EN / RU) |
 | Tools | B place · E erase · P paint · I pick · S select · M move · G fill · L line · K rectangle · C circle · 6/8 hexagon/octagon · X cross · A arrow · U ruler · O shape point (B: hold and drag to draw) |
 | Move figure / selection | ←↑→↓ (camera-relative), PgUp/PgDn or Ctrl+↑↓ for Y, Shift = 5 blocks |
-| Manipulator | W arrows (move) · R rings (rotate) · Q hide |
+| Manipulator | W arrows (move) · R rings (rotate) · T selection size (drag the cubes on the faces) · Q hide |
 | Shape preview | H toggle, Esc hide |
 | Panels | `[` / `]` or the ◧ ◨ buttons; drag the right panel's edge to resize |
 | Other | Ctrl+Z/Y, Ctrl+C/X/V, Del, F frame all, Enter apply |
 | Help | F1 or the “Info” button: user guide, changelog, about |
 
-Shortcuts are bound to physical keys, so they work on any keyboard layout.
+Shortcuts are bound to physical keys, so they work on any keyboard layout. Hover a tool button to see a tooltip with a picture and its keys. Ruler: the first Esc finishes the measurement, the second removes it.
 
 The working area is ±65,536 blocks on each axis; the ground grid grows automatically.
 
@@ -249,6 +254,7 @@ Then open http://localhost:8123.
 | `js/draw2d.js` | Flat shapes: polygons, cross, arrow |
 | `js/bridge.js` | Bridge generator |
 | `js/icons.js` | UI icon set |
+| `js/toolhelp.js` | Left-panel tool tooltips: pictures, texts (UA / EN / RU), groups |
 | `js/info.js` | Info dialog: user guide, **changelog** (`CHANGELOG`), app version |
 | `docker/`, `docker-compose.yml` | Deployment |
 

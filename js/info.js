@@ -3,11 +3,38 @@
 import { LANG } from './i18n.js';
 import { icon } from './icons.js';
 
-export const APP_VERSION = '0.9.0';
+export const APP_VERSION = '0.10.0';
 export const REPO_URL = 'https://github.com/DerFacn/schematica';
 
 /** newest first; every entry has uk and en text */
 export const CHANGELOG = [
+  {
+    v: '0.10.0',
+    uk: ['Ліва панель із підказками, мої візерунки, розмір виділення', [
+      'Ліва панель: інструменти зібрані в групи (<b>Блоки</b>, <b>Виділення</b>, <b>Малювання</b>, <b>Вимір і позиція</b>) і стали кнопками-іконками. Наведіть на кнопку — з\'явиться <b>підказка з малюнком</b>, як користуватися інструментом, і плашкою клавіш.',
+      '<b>Мої візерунки</b> у вкладці «Заповнення»: збережіть налаштування візерунку (мапа висот, дорога, мікс…) і потім вибирайте їх одним кліком. Останні використані візерунки самі потрапляють у «Нещодавні». Усе зберігається в браузері; «Експорт» / «Імпорт» переносять візерунки на інший комп\'ютер.',
+      'Маніпулятор: новий режим <b>Розмір (T)</b> — на гранях рамки виділення з\'являються кубики, тягніть їх, щоб розширити чи звузити виділення, як у Blender.',
+      'Лінійка: перший Esc завершує вимір (лінія до курсора зникає, вимір лишається на екрані), другий — прибирає його. Клік після завершення починає новий вимір.',
+      'Усі клавіші прив\'язані до місця на клавіатурі: на українській чи російській розкладці працюють ті самі кнопки, зокрема 6 / 8 і цифри на numpad.',
+      'Нова ліцензія <b>Schematica License 1.0</b>: безкоштовно для некомерційного використання, хостинг для інших — без реклами й з посиланням на автора, форки — з посиланням на оригінал; права на внески переходять до автора.',
+    ]],
+    en: ['Left panel with tooltips, my patterns, selection size', [
+      'Left panel: tools are grouped (<b>Blocks</b>, <b>Selection</b>, <b>Drawing</b>, <b>Measure &amp; position</b>) and are icon buttons now. Hover a button to see a <b>tooltip with a picture</b>, how to use the tool and its keys.',
+      '<b>My patterns</b> in the Fill tab: save pattern settings (height map, road, mix…) and pick them again with one click. Patterns you used lately show up in "Recent" by themselves. Everything is kept in the browser; Export / Import move patterns to another computer.',
+      'Manipulator: a new <b>Size (T)</b> mode — cubes appear on the faces of the selection box; drag them to grow or shrink the selection, like in Blender.',
+      'Ruler: the first Esc finishes the measurement (the line to the cursor goes, the measurement stays on screen), the second removes it. A click after that starts a new one.',
+      'All keys are bound to their place on the keyboard: the same keys work on any layout, including 6 / 8 and the numpad digits.',
+      'New licence <b>Schematica License 1.0</b>: free for noncommercial use, hosting for others without ads and with credit to the author, forks must link to the original; rights in contributions pass to the author.',
+    ]],
+    ru: ['Левая панель с подсказками, мои узоры, размер выделения', [
+      'Левая панель: инструменты собраны в группы (<b>Блоки</b>, <b>Выделение</b>, <b>Рисование</b>, <b>Замер и позиция</b>) и стали кнопками-иконками. Наведите на кнопку — появится <b>подсказка с рисунком</b>, как пользоваться инструментом, и плашкой клавиш.',
+      '<b>Мои узоры</b> во вкладке «Заполнение»: сохраните настройки узора (карта высот, дорога, микс…) и потом выбирайте их одним кликом. Последние использованные узоры сами попадают в «Недавние». Всё хранится в браузере; «Экспорт» / «Импорт» переносят узоры на другой компьютер.',
+      'Манипулятор: новый режим <b>Размер (T)</b> — на гранях рамки выделения появляются кубики, тяните их, чтобы расширить или сузить выделение, как в Blender.',
+      'Линейка: первый Esc завершает замер (линия к курсору исчезает, замер остаётся на экране), второй — убирает его. Клик после завершения начинает новый замер.',
+      'Все клавиши привязаны к месту на клавиатуре: на русской или украинской раскладке работают те же кнопки, включая 6 / 8 и цифры на numpad.',
+      'Новая лицензия <b>Schematica License 1.0</b>: бесплатно для некоммерческого использования, хостинг для других — без рекламы и со ссылкой на автора, форки — со ссылкой на оригинал; права на вклад переходят к автору.',
+    ]],
+  },
   {
     v: '0.9.0',
     uk: ['Градієнт-дороги, лінійка, нові фігури, мости', [
@@ -16,7 +43,6 @@ export const CHANGELOG = [
       '<b>Лінійка</b> (U): скільки завгодно точок, довжина кожного відрізка, сума, пряма відстань і відстані між усіма точками; наведіть на відрізок — середина й чверті з координатами.',
       'Візерунок <b>«Мапа висот»</b>: блоки від найнижчого до найвищого, фрактальний шум розкладає їх плямами з плавними кільцями-переходами; розмір плям, деталізація, контраст, зсув і площина налаштовуються, а прев’ю показує мапу ще до застосування.',
       'У «Фігурах 3D» — <b>Міст (за точками)</b>: проставте точки кліками, міст піде плавною кривою через них. Налаштовуються вигин, горб посередині, ширина, поручні з ліхтарями, опори та арки між ними (півкруглі, пологі, готичні, коробові або балка). Настил — поточний блок або візерунок, тож можна одразу зробити міст-дорогу. Над настилом можна додати <b>арки з вертикальними підвісками</b> (над кожним прольотом або одну на весь міст) і поперечні зв’язки.',
-      'Нова ліцензія <b>Schematica License 1.0</b>: безкоштовно для некомерційного використання, хостинг для інших — без реклами й з посиланням на автора, форки — з посиланням на оригінал; права на внески переходять до автора.',
     ]],
     en: ['Gradient roads, ruler, new shapes, bridges', [
       'Pattern <b>"Noisy gradient with a mix"</b>: bands of blocks along an axis, from the middle to the edges (a road) or from a centre outwards; each band mixes several blocks with <code>|</code>, and noise makes the borders wavy. "Example: road" gives a path in the middle with gravel and grass at the edges.',
@@ -24,7 +50,6 @@ export const CHANGELOG = [
       '<b>Ruler</b> (U): any number of points, each segment\'s length, the total, the straight distance and the distances between all points; hover a segment to see its middle and quarters with coordinates.',
       'Pattern <b>"Height map"</b>: blocks from the lowest to the highest, fractal noise lays them out in patches with smooth transition rings; patch size, detail, contrast, bias and plane are adjustable, and a preview shows the map before applying.',
       'In 3D shapes — <b>Bridge (by points)</b>: click points and the bridge follows a smooth curve through them. Adjustable bend, hump, width, railings with lanterns, piers and arches between them (round, segmental, gothic, basket or a beam). The deck uses the current block or pattern, so a bridge can be a road right away. Above the deck you can add <b>arches with vertical hangers</b> (over every span or one over the whole bridge) and cross ties.',
-      'New licence <b>Schematica License 1.0</b>: free for noncommercial use, hosting for others without ads and with credit to the author, forks must link to the original; rights in contributions pass to the author.',
     ]],
     ru: ['Градиент-дороги, линейка, новые фигуры, мосты', [
       'Узор <b>«Градиент с шумом и миксом»</b>: полосы блоков вдоль оси, от середины к краям (дорога) или от центра по кругу; в каждой полосе — микс нескольких блоков через <code>|</code>, а шум делает границы волнистыми. Кнопка «Пример: дорога» — тропа посередине, гравий и трава по краям.',
@@ -32,7 +57,6 @@ export const CHANGELOG = [
       '<b>Линейка</b> (U): сколько угодно точек, длина каждого отрезка, сумма, прямое расстояние и расстояния между всеми точками; наведите на отрезок — середина и четверти с координатами.',
       'Узор <b>«Карта высот»</b>: блоки от нижнего к верхнему, фрактальный шум раскладывает их пятнами с плавными кольцами-переходами; размер пятен, детализация, контраст, сдвиг и плоскость настраиваются, а превью показывает карту ещё до применения.',
       'В «Фигурах 3D» — <b>Мост (по точкам)</b>: поставьте точки кликами, мост пойдёт плавной кривой через них. Настраиваются изгиб, горб посередине, ширина, перила с фонарями, опоры и арки между ними (полукруглые, пологие, готические, коробовые или балка). Настил — текущий блок или узор, так что можно сразу сделать мост-дорогу. Над настилом можно добавить <b>арки с вертикальными подвесками</b> (над каждым пролётом или одну на весь мост) и поперечные связи.',
-      'Новая лицензия <b>Schematica License 1.0</b>: бесплатно для некоммерческого использования, хостинг для других — без рекламы и со ссылкой на автора, форки — со ссылкой на оригинал; права на вклад переходят к автору.',
     ]],
   },
   {
@@ -278,21 +302,15 @@ const GUIDE_UK = `
   <tr><td>E · 1–9 · колесо</td><td>у прогулянці: інвентар (будь-який блок у активну комірку) і вибір комірки хотбару</td></tr>
 </table>
 
-<h4>Інструменти (ліва панель, ЛКМ)</h4>
+<h4>Інструменти (ліва панель)</h4>
+<p>Інструменти зібрані в групи: <b>Блоки</b>, <b>Виділення</b>, <b>Малювання</b>, <b>Вимір і позиція</b>. <b>Наведіть на кнопку й зачекайте мить</b> — з'явиться підказка з малюнком, як користуватися інструментом, і його клавішами. Маленька літера в куті кнопки — її клавіша.</p>
 <table>
-  <tr><td>B — Ставити</td><td>ставить поточний блок на грань під курсором або на сітку; <b>затисніть і ведіть</b> — малювати в площині першого блоку. Двері ставляться 1×2, ліжко 2×1; сходи й двері дивляться туди, куди ви, печі й скрині — до вас, факел на стіні — настінний</td></tr>
-  <tr><td>E — Ламати</td><td>видаляє блоки, можна протягувати; розмір пензля 1/3/5/9</td></tr>
-  <tr><td>P — Фарбувати</td><td><b>Пензель</b> (1/3/5/9, протягувати) · <b>Грань</b> — уся видима поверхня того ж блоку в цій площині · <b>Фігура</b> — усі з'єднані блоки того ж типу</td></tr>
-  <tr><td>I — Піпетка</td><td>бере блок зі сцени як поточний</td></tr>
-  <tr><td>S — Виділення</td><td>два кліки — два протилежні кути рамки; <b>Ctrl</b>+кліки — додати ще одну область (операції працюють з усіма)</td></tr>
-  <tr><td>M — Переміщення</td><td>клік по блоку виділяє всю зв'язну фігуру (Shift або Ctrl — додати ще, Alt — лише той самий тип блоку)</td></tr>
-  <tr><td>G — Заливка</td><td>«Авто»: клік у дірку — заливається горизонтальний шар, обмежений блоками (будь-якої форми). Shift+клік по блоку — перефарбувати зв'язну область</td></tr>
-  <tr><td>L — Лінія</td><td>клік — початок, наступні кліки — ламана лінія; Esc або інший інструмент — завершити</td></tr>
-  <tr><td>K — Рамка · C — Коло</td><td>клік — перший кут / центр, другий клік — протилежний кут / радіус; площина — грань, по якій клікнули (підлога чи стіна). Під інструментами: <b>Контур</b> або <b>Заповнена</b></td></tr>
-  <tr><td>6 / 8 · X · A</td><td>шести- й восьмикутник (центр → радіус), <b>хрестик</b> ✕ або ✚ (кут → кут), <b>стрілка</b> (початок → вістря); товщина хрестика й стрілки — під інструментами</td></tr>
-  <tr><td>U — Лінійка</td><td>кліками ставте скільки завгодно точок: видно довжину кожного відрізка, суму й відстані між точками; наведіть на відрізок — з'являться середина й чверті з координатами. Backspace — прибрати точку, Esc — очистити</td></tr>
-  <tr><td>O — Точка фігури</td><td>клік у сцені записує позицію в активну фігуру</td></tr>
+  <tr><td>Блоки</td><td><kbd class="k">B</kbd> ставити · <kbd class="k">E</kbd> ламати · <kbd class="k">P</kbd> фарбувати · <kbd class="k">I</kbd> піпетка · <kbd class="k">G</kbd> заливка</td></tr>
+  <tr><td>Виділення</td><td><kbd class="k">S</kbd> виділення · <kbd class="k">M</kbd> переміщення</td></tr>
+  <tr><td>Малювання</td><td><kbd class="k">L</kbd> лінія · <kbd class="k">K</kbd> рамка · <kbd class="k">C</kbd> коло · <kbd class="k">6</kbd> / <kbd class="k">8</kbd> шести- й восьмикутник · <kbd class="k">X</kbd> хрестик · <kbd class="k">A</kbd> стрілка</td></tr>
+  <tr><td>Вимір і позиція</td><td><kbd class="k">U</kbd> лінійка · <kbd class="k">O</kbd> точка фігури</td></tr>
 </table>
+<p>Клавіші прив'язані до місця на клавіатурі, а не до літери: на українській чи російській розкладці працюють ті самі кнопки (B — це та, де «И»).</p>
 <p>Блок вибирається в палітрі зліва (є пошук; там майже всі блоки Minecraft до 1.21.1) або вводиться вручну, напр. <code>minecraft:oak_stairs[facing=east]</code> чи блок моду <code>create:andesite_casing</code>. <b>air</b> (повітря) — порожнеча: ставити чи заливати ним = видаляти блоки.</p>
 
 <h4>Фігури, ескізи, криві (права панель)</h4>
@@ -319,6 +337,7 @@ const GUIDE_UK = `
 <table>
   <tr><td>W — стрілки</td><td>тягніть стрілку — рух виділення або фігури вздовж осі, крок 1 блок</td></tr>
   <tr><td>R — кільця</td><td>тягніть кільце — поворот навколо осі: виділення по 90°, фігури 3D по 15°, ескізи й криві по 90° (напр. горизонтальна спіраль)</td></tr>
+  <tr><td>T — ручки розміру</td><td>для рамки виділення: тягніть кубик на грані — розширити або звузити виділення по цій осі</td></tr>
   <tr><td>Q</td><td>сховати маніпулятор (кнопки є й угорі зліва сцени)</td></tr>
 </table>
 
@@ -379,21 +398,15 @@ const GUIDE_EN = `
   <tr><td>E · 1–9 · wheel</td><td>in walk mode: inventory (any block into the active slot) and hotbar slot selection</td></tr>
 </table>
 
-<h4>Tools (left panel, LMB)</h4>
+<h4>Tools (left panel)</h4>
+<p>Tools are grouped: <b>Blocks</b>, <b>Selection</b>, <b>Drawing</b>, <b>Measure &amp; position</b>. <b>Hover a button for a moment</b> to see a tooltip with a picture, how to use the tool and its keys. The small letter in the button's corner is its key.</p>
 <table>
-  <tr><td>B — Place</td><td>places the current block on the face under the cursor or on the grid; <b>hold and drag</b> to draw in the plane of the first one. Doors take 1×2, beds 2×1; stairs and doors face where you look, furnaces and chests face you, a torch on a wall becomes a wall torch</td></tr>
-  <tr><td>E — Erase</td><td>removes blocks, drag to erase more; brush size 1/3/5/9</td></tr>
-  <tr><td>P — Paint</td><td><b>Brush</b> (1/3/5/9, drag) · <b>Face</b> — the whole visible surface of the same block in that plane · <b>Shape</b> — all connected blocks of the same type</td></tr>
-  <tr><td>I — Pick</td><td>takes a block from the scene as the current one</td></tr>
-  <tr><td>S — Select</td><td>two clicks — two opposite corners of the box; <b>Ctrl</b>+clicks — add another area (operations act on all of them)</td></tr>
-  <tr><td>M — Move</td><td>clicking a block selects the whole connected shape (Shift or Ctrl — add, Alt — same block type only)</td></tr>
-  <tr><td>G — Fill</td><td>“Auto”: click into a hole — the horizontal layer bounded by blocks (any shape) is filled. Shift+click a block — repaint the connected area</td></tr>
-  <tr><td>L — Line</td><td>click — start, next clicks — polyline; Esc or another tool — finish</td></tr>
-  <tr><td>K — Rectangle · C — Circle</td><td>click — first corner / centre, second click — opposite corner / radius; the plane is the clicked face (floor or wall). Under the tools: <b>Outline</b> or <b>Filled</b></td></tr>
-  <tr><td>6 / 8 · X · A</td><td>hexagon and octagon (centre → radius), <b>cross</b> ✕ or ✚ (corner → corner), <b>arrow</b> (start → tip); thickness of the cross and arrow is under the tools</td></tr>
-  <tr><td>U — Ruler</td><td>click any number of points: you see each segment's length, the total and the distances between points; hover a segment to see its middle and quarters with coordinates. Backspace — remove a point, Esc — clear</td></tr>
-  <tr><td>O — Shape point</td><td>a click in the scene sets the position of the active shape</td></tr>
+  <tr><td>Blocks</td><td><kbd class="k">B</kbd> place · <kbd class="k">E</kbd> erase · <kbd class="k">P</kbd> paint · <kbd class="k">I</kbd> pick · <kbd class="k">G</kbd> fill</td></tr>
+  <tr><td>Selection</td><td><kbd class="k">S</kbd> select · <kbd class="k">M</kbd> move</td></tr>
+  <tr><td>Drawing</td><td><kbd class="k">L</kbd> line · <kbd class="k">K</kbd> rectangle · <kbd class="k">C</kbd> circle · <kbd class="k">6</kbd> / <kbd class="k">8</kbd> hexagon and octagon · <kbd class="k">X</kbd> cross · <kbd class="k">A</kbd> arrow</td></tr>
+  <tr><td>Measure &amp; position</td><td><kbd class="k">U</kbd> ruler · <kbd class="k">O</kbd> shape point</td></tr>
 </table>
+<p>Keys are bound to their place on the keyboard, not to the letter, so they work on any layout.</p>
 <p>Choose a block in the palette on the left (searchable; it has nearly every Minecraft block up to 1.21.1) or type an id, e.g. <code>minecraft:oak_stairs[facing=east]</code> or a mod block such as <code>create:andesite_casing</code>. <b>air</b> is emptiness: placing or filling with it removes blocks.</p>
 
 <h4>Shapes, sketches, curves (right panel)</h4>
@@ -420,6 +433,7 @@ const GUIDE_EN = `
 <table>
   <tr><td>W — arrows</td><td>drag an arrow to move the selection or shape along its axis, 1-block steps</td></tr>
   <tr><td>R — rings</td><td>drag a ring to turn around its axis: selection in 90° steps, 3D shapes in 15°, sketches and curves in 90° (e.g. a horizontal spiral)</td></tr>
+  <tr><td>T — size handles</td><td>for a box selection: drag a cube on a face to grow or shrink the selection along that axis</td></tr>
   <tr><td>Q</td><td>hide the manipulator (the buttons are also at the top left of the scene)</td></tr>
 </table>
 
@@ -480,21 +494,15 @@ const GUIDE_RU = `
   <tr><td>E · 1–9 · колесо</td><td>в прогулке: инвентарь (любой блок в активную ячейку) и выбор ячейки хотбара</td></tr>
 </table>
 
-<h4>Инструменты (левая панель, ЛКМ)</h4>
+<h4>Инструменты (левая панель)</h4>
+<p>Инструменты собраны в группы: <b>Блоки</b>, <b>Выделение</b>, <b>Рисование</b>, <b>Замер и позиция</b>. <b>Наведите на кнопку и подождите миг</b> — появится подсказка с рисунком, как пользоваться инструментом, и его клавишами. Маленькая буква в углу кнопки — её клавиша.</p>
 <table>
-  <tr><td>B — Ставить</td><td>ставит текущий блок на грань под курсором или на сетку; <b>зажмите и ведите</b> — рисовать в плоскости первого блока. Двери ставятся 1×2, кровать 2×1; ступеньки и двери смотрят туда, куда вы, печи и сундуки — к вам, факел на стене — настенный</td></tr>
-  <tr><td>E — Ломать</td><td>удаляет блоки, можно протягивать; размер кисти 1/3/5/9</td></tr>
-  <tr><td>P — Красить</td><td><b>Кисть</b> (1/3/5/9, протягивать) · <b>Грань</b> — вся видимая поверхность того же блока в этой плоскости · <b>Фигура</b> — все соединённые блоки того же типа</td></tr>
-  <tr><td>I — Пипетка</td><td>берёт блок из сцены как текущий</td></tr>
-  <tr><td>S — Выделение</td><td>два клика — два противоположных угла рамки; <b>Ctrl</b>+клики — добавить ещё одну область (операции работают со всеми)</td></tr>
-  <tr><td>M — Перемещение</td><td>клик по блоку выделяет всю связную фигуру (Shift или Ctrl — добавить ещё, Alt — только тот же тип блока)</td></tr>
-  <tr><td>G — Заливка</td><td>«Авто»: клик в дыру — заливается горизонтальный слой, ограниченный блоками (любой формы). Shift+клик по блоку — перекрасить связную область</td></tr>
-  <tr><td>L — Линия</td><td>клик — начало, следующие клики — ломаная линия; Esc или другой инструмент — завершить</td></tr>
-  <tr><td>K — Рамка · C — Круг</td><td>клик — первый угол / центр, второй клик — противоположный угол / радиус; плоскость — грань, по которой кликнули (пол или стена). Под инструментами: <b>Контур</b> или <b>Заполненная</b></td></tr>
-  <tr><td>6 / 8 · X · A</td><td>шести- и восьмиугольник (центр → радиус), <b>крестик</b> ✕ или ✚ (угол → угол), <b>стрелка</b> (начало → остриё); толщина крестика и стрелки — под инструментами</td></tr>
-  <tr><td>U — Линейка</td><td>кликами ставьте сколько угодно точек: видна длина каждого отрезка, сумма и расстояния между точками; наведите на отрезок — появятся середина и четверти с координатами. Backspace — убрать точку, Esc — очистить</td></tr>
-  <tr><td>O — Точка фигуры</td><td>клик в сцене записывает позицию в активную фигуру</td></tr>
+  <tr><td>Блоки</td><td><kbd class="k">B</kbd> ставить · <kbd class="k">E</kbd> ломать · <kbd class="k">P</kbd> красить · <kbd class="k">I</kbd> пипетка · <kbd class="k">G</kbd> заливка</td></tr>
+  <tr><td>Выделение</td><td><kbd class="k">S</kbd> выделение · <kbd class="k">M</kbd> перемещение</td></tr>
+  <tr><td>Рисование</td><td><kbd class="k">L</kbd> линия · <kbd class="k">K</kbd> рамка · <kbd class="k">C</kbd> круг · <kbd class="k">6</kbd> / <kbd class="k">8</kbd> шести- и восьмиугольник · <kbd class="k">X</kbd> крестик · <kbd class="k">A</kbd> стрелка</td></tr>
+  <tr><td>Замер и позиция</td><td><kbd class="k">U</kbd> линейка · <kbd class="k">O</kbd> точка фигуры</td></tr>
 </table>
+<p>Клавиши привязаны к месту на клавиатуре, а не к букве: на русской или украинской раскладке работают те же кнопки (B — та, где «И»).</p>
 <p>Блок выбирается в палитре слева (есть поиск; там почти все блоки Minecraft до 1.21.1) или вводится вручную, напр. <code>minecraft:oak_stairs[facing=east]</code> или блок мода <code>create:andesite_casing</code>. <b>air</b> (воздух) — пустота: ставить или заливать им = удалять блоки.</p>
 
 <h4>Фигуры, эскизы, кривые (правая панель)</h4>
@@ -521,6 +529,7 @@ const GUIDE_RU = `
 <table>
   <tr><td>W — стрелки</td><td>тяните стрелку — движение выделения или фигуры вдоль оси, шаг 1 блок</td></tr>
   <tr><td>R — кольца</td><td>тяните кольцо — поворот вокруг оси: выделение по 90°, фигуры 3D по 15°, эскизы и кривые по 90° (напр. горизонтальная спираль)</td></tr>
+  <tr><td>T — ручки размера</td><td>для рамки выделения: тяните кубик на грани — расширить или сузить выделение по этой оси</td></tr>
   <tr><td>Q</td><td>скрыть манипулятор (кнопки есть и вверху слева сцены)</td></tr>
 </table>
 
