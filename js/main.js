@@ -1404,11 +1404,14 @@ setGizmoMode('move');
 /* ------------------------------------------------------------------ keyboard */
 /** the key by its physical place on a US keyboard: B is B on a Ukrainian / Russian / German layout too.
     Letters → 'a'…'z', digits (top row or numpad) → '0'…'9', other keys → e.key ('arrowup', 'escape'…) */
+// a Latin layout (QWERTY, QWERTZ, AZERTY) keeps its letters; on another layout (Cyrillic) the key in the
+// same place on the keyboard counts. Digits always come from the key itself (AZERTY needs Shift for them).
 function keyOf(e) {
-  const c = e.code || '';
-  if (c.startsWith('Key')) return c.slice(3).toLowerCase();
+  const c = e.code || '', key = (e.key || '').toLowerCase();
   const d = /^(?:Digit|Numpad)(\d)$/.exec(c); if (d) return d[1];
-  return (e.key || '').toLowerCase();
+  if (/^[a-z]$/.test(key)) return key;
+  if (c.startsWith('Key')) return c.slice(3).toLowerCase();
+  return key;
 }
 window.addEventListener('keydown', e => {
   if (view.fp.active) return; // first-person mode handles its own keys
@@ -1688,7 +1691,7 @@ renderPacks();
 packs.restore();
 
 /* ------------------------------------------------------------------ language */
-$('#langCur').textContent = { uk: 'УКР', en: 'EN', ru: 'РУС' }[LANG];
+$('#langCur').textContent = { uk: 'УКР', en: 'EN', ru: 'РУС', de: 'DE' }[LANG];
 document.querySelectorAll('[data-lang]').forEach(b => {
   b.classList.toggle('on', b.dataset.lang === LANG);
   b.onclick = () => {

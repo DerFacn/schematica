@@ -1,10 +1,22 @@
-// UI language. The interface is written in Ukrainian; for English / Russian every visible text node,
-// title and placeholder is looked up in the dictionary below (whitespace-normalised), and a
+// UI language. The interface is written in Ukrainian; for English / Russian / German every visible text
+// node, title and placeholder is looked up in a dictionary (whitespace-normalised), and a
 // MutationObserver keeps translating whatever the app renders later (messages, info lines…).
-export const LANG = ['en', 'ru'].includes(localStorage.getItem('schematica.lang')) ? localStorage.getItem('schematica.lang') : 'uk';
-export function setLang(l) { localStorage.setItem('schematica.lang', l); }
-
 import { RU, RU_PATTERNS } from './i18n-ru.js';
+import { DE_BY_EN, DE_PATTERNS } from './i18n-de.js';
+
+export const LANGS = ['uk', 'en', 'ru', 'de'];
+/** the language the user picked; on the first visit the browser's language, else English */
+function pickLang() {
+  const saved = localStorage.getItem('schematica.lang');
+  if (LANGS.includes(saved)) return saved;
+  for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || '']) {
+    const base = String(l).toLowerCase().split('-')[0];
+    if (LANGS.includes(base)) return base;
+  }
+  return 'en';
+}
+export const LANG = pickLang();
+export function setLang(l) { localStorage.setItem('schematica.lang', l); }
 
 const norm = s => s.replace(/\s+/g, ' ').trim();
 
@@ -333,7 +345,10 @@ const EN = {
   "Розмір: виділіть прямокутну область інструментом Виділення (S) — на її гранях з'являться ручки": "Size: select a box area with the Select tool (S) — handles appear on its faces",
   "Розмір виділення (T): тягніть кубик на грані — розширити або звузити виділення": "Selection size (T): drag a cube on a face to grow or shrink the selection",
 };
-const DICT = new Map(Object.entries(LANG === 'ru' ? RU : EN).map(([k, v]) => [norm(k), v]));
+/** German is kept by English text; a few Ukrainian words share one English word but not one German one */
+const DE_BY_UK = { 'Суцільне': 'Massiv', 'Вирізати (Cut)': 'Abziehen (Cut)', 'Тіло': 'Körper', 'Коробка': 'Kasten' };
+const DE = Object.fromEntries(Object.entries(EN).map(([k, v]) => [k, DE_BY_UK[k] ?? DE_BY_EN[v] ?? v]));
+const DICT = new Map(Object.entries(LANG === 'ru' ? RU : LANG === 'de' ? DE : EN).map(([k, v]) => [norm(k), v]));
 
 const N = '([\\d\\s\\u00a0\\u202f.,]+)';
 const EN_PATTERNS = [
@@ -375,7 +390,7 @@ const EN_PATTERNS = [
   [/^(.*): перегляд там, куди дивиться камера — W\/R для руху й повороту, Enter — поставити$/, (m, p) => `${tr(p)}: preview where the camera looks — W/R to move and turn, Enter to place`],
 ];
 
-const PATTERNS = LANG === 'ru' ? RU_PATTERNS(tr) : EN_PATTERNS;
+const PATTERNS = LANG === 'ru' ? RU_PATTERNS(tr) : LANG === 'de' ? DE_PATTERNS(tr) : EN_PATTERNS;
 
 export function tr(s) {
   if (LANG === 'uk' || !s) return s;

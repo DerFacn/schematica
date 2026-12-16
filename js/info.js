@@ -10,29 +10,41 @@ export const REPO_URL = 'https://github.com/DerFacn/schematica';
 export const CHANGELOG = [
   {
     v: '0.10.0',
-    uk: ['Ліва панель із підказками, мої візерунки, розмір виділення', [
+    uk: ['Ліва панель із підказками, мої візерунки, розмір виділення, німецька', [
+      'Нова мова: <b>німецька</b>. При першому відкритті мова береться з браузера (українська, англійська, російська чи німецька), інакше — англійська; вибір у списку вгорі праворуч запам\'ятовується.',
       'Ліва панель: інструменти зібрані в групи (<b>Блоки</b>, <b>Виділення</b>, <b>Малювання</b>, <b>Вимір і позиція</b>) і стали кнопками-іконками. Наведіть на кнопку — з\'явиться <b>підказка з малюнком</b>, як користуватися інструментом, і плашкою клавіш.',
       '<b>Мої візерунки</b> у вкладці «Заповнення»: збережіть налаштування візерунку (мапа висот, дорога, мікс…) і потім вибирайте їх одним кліком. Останні використані візерунки самі потрапляють у «Нещодавні». Усе зберігається в браузері; «Експорт» / «Імпорт» переносять візерунки на інший комп\'ютер.',
       'Маніпулятор: новий режим <b>Розмір (T)</b> — на гранях рамки виділення з\'являються кубики, тягніть їх, щоб розширити чи звузити виділення, як у Blender.',
       'Лінійка: перший Esc завершує вимір (лінія до курсора зникає, вимір лишається на екрані), другий — прибирає його. Клік після завершення починає новий вимір.',
-      'Усі клавіші прив\'язані до місця на клавіатурі: на українській чи російській розкладці працюють ті самі кнопки, зокрема 6 / 8 і цифри на numpad.',
+      'Гарячі клавіші працюють на будь-якій розкладці: на українській чи російській діє клавіша на тому ж місці, що й латинська літера, а 6 / 8 — і з цифр на numpad.',
       'Нова ліцензія <b>Schematica License 1.0</b>: безкоштовно для некомерційного використання, хостинг для інших — без реклами й з посиланням на автора, форки — з посиланням на оригінал; права на внески переходять до автора.',
     ]],
-    en: ['Left panel with tooltips, my patterns, selection size', [
+    en: ['Left panel with tooltips, my patterns, selection size, German', [
+      'New language: <b>German</b>. On the first visit the browser\'s language is used (Ukrainian, English, Russian or German), otherwise English; the choice in the list at the top right is remembered.',
       'Left panel: tools are grouped (<b>Blocks</b>, <b>Selection</b>, <b>Drawing</b>, <b>Measure &amp; position</b>) and are icon buttons now. Hover a button to see a <b>tooltip with a picture</b>, how to use the tool and its keys.',
       '<b>My patterns</b> in the Fill tab: save pattern settings (height map, road, mix…) and pick them again with one click. Patterns you used lately show up in "Recent" by themselves. Everything is kept in the browser; Export / Import move patterns to another computer.',
       'Manipulator: a new <b>Size (T)</b> mode — cubes appear on the faces of the selection box; drag them to grow or shrink the selection, like in Blender.',
       'Ruler: the first Esc finishes the measurement (the line to the cursor goes, the measurement stays on screen), the second removes it. A click after that starts a new one.',
-      'All keys are bound to their place on the keyboard: the same keys work on any layout, including 6 / 8 and the numpad digits.',
+      'Shortcuts work on any layout: on a Cyrillic one the key in the place of the Latin letter works, and 6 / 8 work from the numpad too.',
       'New licence <b>Schematica License 1.0</b>: free for noncommercial use, hosting for others without ads and with credit to the author, forks must link to the original; rights in contributions pass to the author.',
     ]],
-    ru: ['Левая панель с подсказками, мои узоры, размер выделения', [
+    ru: ['Левая панель с подсказками, мои узоры, размер выделения, немецкий', [
+      'Новый язык: <b>немецкий</b>. При первом открытии язык берётся из браузера (украинский, английский, русский или немецкий), иначе — английский; выбор в списке вверху справа запоминается.',
       'Левая панель: инструменты собраны в группы (<b>Блоки</b>, <b>Выделение</b>, <b>Рисование</b>, <b>Замер и позиция</b>) и стали кнопками-иконками. Наведите на кнопку — появится <b>подсказка с рисунком</b>, как пользоваться инструментом, и плашкой клавиш.',
       '<b>Мои узоры</b> во вкладке «Заполнение»: сохраните настройки узора (карта высот, дорога, микс…) и потом выбирайте их одним кликом. Последние использованные узоры сами попадают в «Недавние». Всё хранится в браузере; «Экспорт» / «Импорт» переносят узоры на другой компьютер.',
       'Манипулятор: новый режим <b>Размер (T)</b> — на гранях рамки выделения появляются кубики, тяните их, чтобы расширить или сузить выделение, как в Blender.',
       'Линейка: первый Esc завершает замер (линия к курсору исчезает, замер остаётся на экране), второй — убирает его. Клик после завершения начинает новый замер.',
-      'Все клавиши привязаны к месту на клавиатуре: на русской или украинской раскладке работают те же кнопки, включая 6 / 8 и цифры на numpad.',
+      'Горячие клавиши работают на любой раскладке: на русской или украинской действует клавиша на месте латинской буквы, а 6 / 8 — и с цифр на numpad.',
       'Новая лицензия <b>Schematica License 1.0</b>: бесплатно для некоммерческого использования, хостинг для других — без рекламы и со ссылкой на автора, форки — со ссылкой на оригинал; права на вклад переходят к автору.',
+    ]],
+    de: ['Linke Leiste mit Tooltips, meine Muster, Auswahlgröße, Deutsch', [
+      'Neue Sprache: <b>Deutsch</b>. Beim ersten Besuch wird die Sprache des Browsers gewählt (Ukrainisch, Englisch, Russisch oder Deutsch), sonst Englisch; die Auswahl oben rechts bleibt gespeichert.',
+      'Linke Leiste: Die Werkzeuge sind gruppiert (<b>Blöcke</b>, <b>Auswahl</b>, <b>Zeichnen</b>, <b>Messen &amp; Position</b>) und sind jetzt Symbolknöpfe. Fahre über einen Knopf, um einen <b>Tooltip mit Bild</b>, eine Anleitung und die Tasten zu sehen.',
+      '<b>Meine Muster</b> im Reiter „Füllen“: Speichere Mustereinstellungen (Höhenkarte, Straße, Mischung…) und wähle sie später mit einem Klick. Zuletzt benutzte Muster landen von selbst unter „Zuletzt“. Alles bleibt im Browser; Export / Import bringen die Muster auf einen anderen Computer.',
+      'Manipulator: neuer Modus <b>Größe (T)</b> — auf den Flächen des Auswahlrahmens erscheinen Würfel; ziehe sie, um die Auswahl zu vergrößern oder zu verkleinern, wie in Blender.',
+      'Lineal: Das erste Esc beendet die Messung (die Linie zum Mauszeiger verschwindet, die Messung bleibt sichtbar), das zweite entfernt sie. Ein Klick danach beginnt eine neue Messung.',
+      'Tastenkürzel funktionieren auf jeder Belegung: Auf QWERTZ gilt der aufgedruckte Buchstabe, auf einer kyrillischen die Taste an der Stelle des lateinischen Buchstabens; 6 / 8 gehen auch über den Nummernblock.',
+      'Neue Lizenz <b>Schematica License 1.0</b>: kostenlos für nichtkommerzielle Nutzung, Hosting für andere ohne Werbung und mit Nennung des Autors, Forks mit Link auf das Original; die Rechte an Beiträgen gehen an den Autor.',
     ]],
   },
   {
@@ -57,6 +69,13 @@ export const CHANGELOG = [
       '<b>Линейка</b> (U): сколько угодно точек, длина каждого отрезка, сумма, прямое расстояние и расстояния между всеми точками; наведите на отрезок — середина и четверти с координатами.',
       'Узор <b>«Карта высот»</b>: блоки от нижнего к верхнему, фрактальный шум раскладывает их пятнами с плавными кольцами-переходами; размер пятен, детализация, контраст, сдвиг и плоскость настраиваются, а превью показывает карту ещё до применения.',
       'В «Фигурах 3D» — <b>Мост (по точкам)</b>: поставьте точки кликами, мост пойдёт плавной кривой через них. Настраиваются изгиб, горб посередине, ширина, перила с фонарями, опоры и арки между ними (полукруглые, пологие, готические, коробовые или балка). Настил — текущий блок или узор, так что можно сразу сделать мост-дорогу. Над настилом можно добавить <b>арки с вертикальными подвесками</b> (над каждым пролётом или одну на весь мост) и поперечные связи.',
+    ]],
+    de: ['Verlaufsstraßen, Lineal, neue Formen, Brücken', [
+      'Muster <b>„Verlauf mit Rauschen und Mischung“</b>: Bänder von Blöcken entlang einer Achse, von der Mitte zu den Rändern (eine Straße) oder von einem Mittelpunkt nach außen; jedes Band mischt mehrere Blöcke mit <code>|</code>, und Rauschen macht die Grenzen wellig. „Beispiel: Straße“ ergibt einen Weg in der Mitte mit Kies und Gras an den Rändern.',
+      'Neue Werkzeuge: <b>Sechseck</b> (6), <b>Achteck</b> (8), <b>Kreuz</b> ✕ / ✚ (X) und <b>Pfeil</b> (A) mit einstellbarer Dicke.',
+      '<b>Lineal</b> (U): beliebig viele Punkte, die Länge jeder Strecke, die Summe, die direkte Entfernung und die Abstände zwischen allen Punkten; fahre über eine Strecke, um Mitte und Viertel mit Koordinaten zu sehen.',
+      'Muster <b>„Höhenkarte“</b>: Blöcke von der niedrigsten bis zur höchsten Stufe, fraktales Rauschen verteilt sie in Flecken mit weichen Übergangsringen; Fleckengröße, Detail, Kontrast, Verschiebung und Ebene sind einstellbar, und eine Vorschau zeigt die Karte vor dem Anwenden.',
+      'Bei den 3D-Formen — <b>Brücke (nach Punkten)</b>: Klicke Punkte, und die Brücke folgt einer weichen Kurve durch sie. Einstellbar sind Krümmung, Buckel, Breite, Geländer mit Laternen, Pfeiler und Bögen dazwischen (rund, flach, gotisch, Korbbogen oder ein Träger). Die Fahrbahn nutzt den aktuellen Block oder das Muster, also kann eine Brücke gleich eine Straße sein. Über der Fahrbahn lassen sich <b>Bögen mit senkrechten Hängern</b> (über jedem Feld oder einer über der ganzen Brücke) und Querverbände ergänzen.',
     ]],
   },
   {
@@ -85,6 +104,14 @@ export const CHANGELOG = [
       'Новые пресеты: <b>Театр</b> (амфитеатр со сценой и колоннадой), <b>Замок</b>, <b>Мост</b>. Пресет появляется там, куда смотрит камера, и ракурс не сбрасывается.',
       'Безопасность: политика CSP (страница никуда не отправляет данные), проверка Three.js по хешу, очистка названий блоков из чужих файлов, в формулах — только математика. Раздел «Приватность и безопасность» в «Инфо».',
     ]],
+    de: ['Blockmodelle, Laufen, neue Vorlagen, Sicherheit', [
+      '<b>Echte Blockmodelle</b>: Treppen, Stufen, Türen, Falltüren, Zäune, Mauern, Glasscheiben und Gitter (sie verbinden sich mit Nachbarn), Fackeln, Blumen und Pflanzen, Laternen, Leitern, Teppiche, Knöpfe… Jeder belegt weiterhin eine Zelle.',
+      'Intelligentes Setzen: Türen werden 1×2 gesetzt, Betten 2×1, hohe Pflanzen zwei Blöcke hoch; Treppen und Türen schauen in deine Blickrichtung, Öfen und Truhen zu dir, Stämme folgen der angeklickten Fläche, eine Fackel an der Wand wird zur Wandfackel. Wird eine Türhälfte abgebaut, verschwinden beide.',
+      'Laufmodus: Du stehst auf dem Raster, nicht auf dem niedrigsten Block des Modells; der Sprung ist höher, sodass man auf einen Block springen kann. Blöcke lassen sich auf den leeren Boden setzen.',
+      'Die Kamera fliegt nicht mehr übers Feld davon: Ziehen mit der rechten Maustaste dreht um das, was in der Bildmitte ist, und Zoomen nahe am Horizont zieht den Drehpunkt nicht mehr weit weg.',
+      'Neue Vorlagen: <b>Theater</b> (Amphitheater mit Bühne und Säulengang), <b>Burg</b>, <b>Brücke</b>. Eine Vorlage erscheint dort, wohin die Kamera schaut, und die Ansicht wird nicht zurückgesetzt.',
+      'Sicherheit: eine CSP-Richtlinie (die Seite sendet nirgendwohin Daten), Three.js per Hash geprüft, Blocknamen aus fremden Dateien werden bereinigt, Formeln erlauben nur Mathematik. Siehe „Datenschutz und Sicherheit“ unter Info.',
+    ]],
   },
   {
     v: '0.7.0',
@@ -108,6 +135,13 @@ export const CHANGELOG = [
       '<b>Ставить</b>: зажмите ЛКМ и ведите — блоки рисуются в плоскости первого (одно действие для «Отменить»).',
       'Новые инструменты <b>Рамка</b> (K) и <b>Круг</b> (C): контур или заполненные, на полу или на стене.',
       'На старте камера смотрит сверху, а шаблон фигуры не показывается, пока вы его не откроете.',
+    ]],
+    de: ['Texturen, Vorlagen, Rechteck und Kreis', [
+      '<b>Eingebaute Texturen</b> für jeden Block im „Bare Bones“-Stil: Bretter, Rinde und Jahresringe, Ziegel, Bruchstein, Erze, Wolle, Glas, Laub, Pflanzen, Öfen, Bücherregale, Truhen, TNT… — Blöcke sind auf einen Blick zu unterscheiden. Ein-/ausschalten im Reiter „Ansicht“. Mojangs Originaltexturen dürfen nicht mitgeliefert werden, aber wenn du deinen eigenen Minecraft-Client (.jar) lädst, bekommst du genau diese.',
+      'Neuer Reiter <b>Vorlagen</b>: Häuschen, Hangar, Windmühle, Tankstelle, Kleine Fabrik, Leuchtturm — mit Vorschaubildern. Die Vorschau erscheint neben deinem Modell und lässt sich mit dem Manipulator verschieben und drehen.',
+      '<b>Setzen</b>: Linke Maustaste halten und ziehen zeichnet Blöcke in der Ebene des ersten (ein Rückgängig-Schritt).',
+      'Neue Werkzeuge <b>Rechteck</b> (K) und <b>Kreis</b> (C): Umriss oder gefüllt, auf dem Boden oder an einer Wand.',
+      'Beim Start schaut die Kamera von oben, und es wird keine Formvorschau gezeigt, bis du eine Form öffnest.',
     ]],
   },
   {
@@ -139,6 +173,15 @@ export const CHANGELOG = [
       'Иконка вкладки браузера, единый стиль числовых полей (свои кнопки ±), галочек и списков.',
       'Лицензия PolyForm Noncommercial 1.0.0: форки — со ссылкой на оригинал, без коммерческого использования; вклад приветствуется (CONTRIBUTING.md).',
     ]],
+    de: ['Manipulator, volle Blockliste, Russisch', [
+      'Ein <b>Manipulator</b> wie bei Autodesk: Pfeile (W) — ziehen, um die Auswahl oder die Form entlang einer Achse zu verschieben; Ringe (R) — drehen um X / Y / Z (Auswahl in 90°-Schritten, 3D-Formen in 15°, Skizzen und Kurven in 90°, z. B. eine waagerechte Spirale oder Helix). Q blendet ihn aus. Ein ganzer Zug ist ein Rückgängig-Schritt.',
+      'Eine bewegte Auswahl zerstört nicht mehr, worüber sie fährt: Die Blöcke kommen zurück, sobald die Auswahl weiterzieht. Endgültig abgelegt wird sie, wenn du etwas anderes tust.',
+      '<b>Luft</b> ist jetzt Leere: Setzen, Füllen oder Fluten mit Luft entfernt Blöcke (z. B. Öffnungen zwischen Säulen).',
+      'Palette: fast jeder Minecraft-Block bis 1.21.1 (Treppen, Stufen, Mauern, Türen, Fackeln, Trichter, Kolben…). Create-Blöcke wurden entfernt — ein Texturpaket oder die Mod-.jar liefert sie. Für Vanilla-Texturen lade den Minecraft-Client (.jar).',
+      'Sprache: eine Auswahlliste — Ukrainisch, Englisch, <b>Russisch</b>.',
+      'Symbol im Browser-Tab; ein Stil für Zahlenfelder (eigene ±-Knöpfe), Häkchen und Listen.',
+      'Lizenz PolyForm Noncommercial 1.0.0: Forks müssen das Original nennen, keine kommerzielle Nutzung; Beiträge sind willkommen (CONTRIBUTING.md).',
+    ]],
   },
   {
     v: '0.5.1',
@@ -153,6 +196,10 @@ export const CHANGELOG = [
     ru: ['Мультивыделение', [
       '<b>Мультивыделение</b>: Ctrl+клик инструментом Выделение добавляет ещё одну область; заполнение, удаление, замена, стены, копирование и движение стрелками работают со всеми областями сразу. Ctrl/Shift+клик инструментом Перемещение добавляет фигуры.',
       'Исправлена двойная подпись на кнопке языка; экспорт и материалы «только выделение» учитывают выделенную фигуру.',
+    ]],
+    de: ['Mehrfachauswahl', [
+      '<b>Mehrfachauswahl</b>: Strg+Klick mit dem Auswahlwerkzeug fügt einen weiteren Bereich hinzu; Füllen, Löschen, Ersetzen, Wände, Kopieren und Verschieben mit den Pfeilen wirken auf alle Bereiche zugleich. Strg/Shift+Klick mit dem Verschiebewerkzeug fügt Formen hinzu.',
+      'Doppelte Beschriftung des Sprachknopfs behoben; Export und Materialien „nur Auswahl“ berücksichtigen eine ausgewählte Form.',
     ]],
   },
   {
@@ -171,6 +218,11 @@ export const CHANGELOG = [
       'Редактор обновлён визуально: вместо эмодзи и символов — одинаковые линейные иконки на кнопках, вкладках, в меню экспорта и диалогах; кнопки сгруппированы.',
       'Прогулка: <b>хотбар</b> на 9 ячеек (1–9 или колесо мыши) и <b>инвентарь</b> (E) с поиском — выбор любого блока, включая блоки текстур-пака.',
       'Esc в инвентаре ставит прогулку на паузу; клик — продолжить, ещё раз Esc — выйти.',
+    ]],
+    de: ['Symbole und Inventar im Laufmodus', [
+      'Neues Aussehen: einheitliche Liniensymbole ersetzen Emoji und Zeichen auf Knöpfen, Reitern, im Exportmenü und in Dialogen; Knöpfe sind gruppiert.',
+      'Laufmodus: eine <b>Schnellleiste</b> mit 9 Plätzen (1–9 oder Mausrad) und ein <b>Inventar</b> (E) mit Suche — wähle jeden Block, auch Blöcke aus Texturpaketen.',
+      'Esc im Inventar pausiert das Laufen; Klick zum Weiterlaufen, noch einmal Esc zum Beenden.',
     ]],
   },
   {
@@ -208,6 +260,17 @@ export const CHANGELOG = [
       'Смена инструмента убирает недорисованную линию.',
       'Английский язык интерфейса.',
     ]],
+    de: ['Kamera, Laufmodus, Texturen, Englisch', [
+      'Neue Kamera: Beim Schwenken bleibt der Punkt unter dem Mauszeiger, Zoom geht zum Mauszeiger, die Geschwindigkeit hängt nicht mehr von der Rastergröße ab. <b>Shift</b> — schneller.',
+      'Das Raster passt sich dem Zoom an: aus der Nähe jeder Block, aus der Ferne nur Chunks (16) und Regionen (256).',
+      'Modus <b>Laufen</b> (V): in der Ego-Sicht laufen mit Kollisionen, Springen, Sprinten (zweimal W oder R — wie in Minecraft; Browser lassen Seiten Strg+W nicht abfangen), Fliegen (F), Blöcke abbauen/setzen.',
+      '<b>Texturpakete</b>: Lade ein Ressourcenpaket .zip oder eine Mod-/Client-.jar — Blöcke bekommen Texturen, neue Texturen werden zu Blöcken in der Palette.',
+      'Färben: Pinselgröße (1/3/5/9) und Füllen — die ganze sichtbare <b>Fläche</b> oder die ganze <b>Form</b> desselben Blocks. Die Pinselgröße gilt auch fürs Abbauen.',
+      'Füllen (G) im Modus „Auto“ füllt die waagerechte Schicht an der Klickstelle — z. B. ein Loch beliebiger Form (einen Stern) im Boden.',
+      'Formvorlagen bewegen die Kamera nicht mehr.',
+      'Ein Werkzeugwechsel verwirft eine unfertige Linie.',
+      'Englische Oberfläche (Knopf EN / УКР oben).',
+    ]],
   },
   {
     v: '0.3.0',
@@ -234,6 +297,14 @@ export const CHANGELOG = [
       'Сетка под моделью автоматически растёт, когда строите за её пределами.',
       'Рабочая область увеличена до ±65 536 блоков по каждой оси (раньше ±2048).',
       'Иконки для инструментов, ровное выравнивание названий и горячих клавиш.',
+    ]],
+    de: ['Feinschliff der Oberfläche', [
+      'Knopf <b>Info</b> (F1): Anleitung, Änderungsprotokoll, Link zum Repository.',
+      'Die rechte Leiste lässt sich jetzt ganz einklappen, wie die linke.',
+      'Das Exportmenü wird nicht mehr von der Szene verdeckt.',
+      'Das Bodenraster wächst automatisch, wenn du über seinen Rand baust.',
+      'Arbeitsbereich auf ±65.536 Blöcke je Achse erweitert (vorher ±2048).',
+      'Werkzeugsymbole, ausgerichtete Namen und Tastenkürzel.',
     ]],
   },
   {
@@ -262,6 +333,14 @@ export const CHANGELOG = [
       'Горячие клавиши работают на любой раскладке.',
       'Docker Compose (BusyBox, nginx — опционально), порт 24817, двуязычный README.',
     ]],
+    de: ['Verschieben, Füllen, eigenes Hosting', [
+      'Die rechte Leiste kann ausgeblendet und durch Ziehen am Rand in der Breite verändert werden.',
+      'Die Formvorschau verschwindet nach „Anwenden“; <kbd class="k">H</kbd> oder der Knopf „Vorschau“ zeigt sie wieder.',
+      'Werkzeug <b>Verschieben (M)</b>: Klicke eine Form, um sie auszuwählen; Pfeile und Bild↑/Bild↓ verschieben sie auf allen drei Achsen.',
+      'Reiter <b>Füllen</b>: Umrissfüllung, das Füllwerkzeug (G), Blockmuster, Umfärben.',
+      'Tastenkürzel funktionieren auf jeder Tastaturbelegung.',
+      'Docker Compose (BusyBox, optional nginx), Port 24817, zweisprachige README.',
+    ]],
   },
   {
     v: '0.1.0',
@@ -285,6 +364,13 @@ export const CHANGELOG = [
       'Кривые: синусоида, парабола, цепная, спираль, винт, Безье, параметрические.',
       'Операции с выделением: копирование, перемещение, поворот, зеркало, масштаб, массивы.',
       'Импорт STL / OBJ / DXF (из Fusion), .nbt / .schem / .litematic. Экспорт: Create .nbt (1.21.1), .schem, .mcfunction.',
+    ]],
+    de: ['Erste Version', [
+      '3D-Blockeditor: setzen, abbauen, färben, Pipette, auswählen, Linie; Rückgängig/Wiederholen.',
+      'Parametrische Körper, Schnitte und hohle Schalen; Skizzen (Bögen: Halbellipse, Parabel, Kettenlinie, gotisch) → extrudieren, drehen, Rippen.',
+      'Kurven: Sinus, Parabel, Kettenlinie, Spirale, Helix, Bézier, parametrisch.',
+      'Auswahloperationen: kopieren, verschieben, drehen, spiegeln, skalieren, Reihen.',
+      'Import STL / OBJ / DXF (aus Fusion), .nbt / .schem / .litematic. Export: Create-.nbt (1.21.1), .schem, .mcfunction.',
     ]],
   },
 ];
@@ -310,7 +396,7 @@ const GUIDE_UK = `
   <tr><td>Малювання</td><td><kbd class="k">L</kbd> лінія · <kbd class="k">K</kbd> рамка · <kbd class="k">C</kbd> коло · <kbd class="k">6</kbd> / <kbd class="k">8</kbd> шести- й восьмикутник · <kbd class="k">X</kbd> хрестик · <kbd class="k">A</kbd> стрілка</td></tr>
   <tr><td>Вимір і позиція</td><td><kbd class="k">U</kbd> лінійка · <kbd class="k">O</kbd> точка фігури</td></tr>
 </table>
-<p>Клавіші прив'язані до місця на клавіатурі, а не до літери: на українській чи російській розкладці працюють ті самі кнопки (B — це та, де «И»).</p>
+<p>Клавіші показано латинськими літерами. На українській чи російській розкладці працює клавіша на тому ж місці (B — це та, де «И»).</p>
 <p>Блок вибирається в палітрі зліва (є пошук; там майже всі блоки Minecraft до 1.21.1) або вводиться вручну, напр. <code>minecraft:oak_stairs[facing=east]</code> чи блок моду <code>create:andesite_casing</code>. <b>air</b> (повітря) — порожнеча: ставити чи заливати ним = видаляти блоки.</p>
 
 <h4>Фігури, ескізи, криві (права панель)</h4>
@@ -380,7 +466,7 @@ const GUIDE_UK = `
   <tr><td>H</td><td>сховати / показати перегляд фігури</td></tr>
   <tr><td>[ і ]</td><td>сховати / показати ліву і праву панель</td></tr>
   <tr><td>F1</td><td>це вікно</td></tr>
-  <tr><td>Кнопка мови</td><td>українська / English / русский</td></tr>
+  <tr><td>Кнопка мови</td><td>українська / English / русский / Deutsch</td></tr>
 </table>
 <p class="note">Проект автоматично зберігається в браузері. Для бекапу — «Зберегти» (.json).</p>
 `;
@@ -406,7 +492,7 @@ const GUIDE_EN = `
   <tr><td>Drawing</td><td><kbd class="k">L</kbd> line · <kbd class="k">K</kbd> rectangle · <kbd class="k">C</kbd> circle · <kbd class="k">6</kbd> / <kbd class="k">8</kbd> hexagon and octagon · <kbd class="k">X</kbd> cross · <kbd class="k">A</kbd> arrow</td></tr>
   <tr><td>Measure &amp; position</td><td><kbd class="k">U</kbd> ruler · <kbd class="k">O</kbd> shape point</td></tr>
 </table>
-<p>Keys are bound to their place on the keyboard, not to the letter, so they work on any layout.</p>
+<p>Keys are shown as Latin letters. On a non-Latin layout (e.g. Cyrillic) the key in the same place works.</p>
 <p>Choose a block in the palette on the left (searchable; it has nearly every Minecraft block up to 1.21.1) or type an id, e.g. <code>minecraft:oak_stairs[facing=east]</code> or a mod block such as <code>create:andesite_casing</code>. <b>air</b> is emptiness: placing or filling with it removes blocks.</p>
 
 <h4>Shapes, sketches, curves (right panel)</h4>
@@ -476,7 +562,7 @@ const GUIDE_EN = `
   <tr><td>H</td><td>hide / show the shape preview</td></tr>
   <tr><td>[ and ]</td><td>hide / show the left and right panels</td></tr>
   <tr><td>F1</td><td>this window</td></tr>
-  <tr><td>Language button</td><td>українська / English / русский</td></tr>
+  <tr><td>Language button</td><td>українська / English / русский / Deutsch</td></tr>
 </table>
 <p class="note">The project is saved in the browser automatically. For a backup use “Save” (.json).</p>
 `;
@@ -502,7 +588,7 @@ const GUIDE_RU = `
   <tr><td>Рисование</td><td><kbd class="k">L</kbd> линия · <kbd class="k">K</kbd> рамка · <kbd class="k">C</kbd> круг · <kbd class="k">6</kbd> / <kbd class="k">8</kbd> шести- и восьмиугольник · <kbd class="k">X</kbd> крестик · <kbd class="k">A</kbd> стрелка</td></tr>
   <tr><td>Замер и позиция</td><td><kbd class="k">U</kbd> линейка · <kbd class="k">O</kbd> точка фигуры</td></tr>
 </table>
-<p>Клавиши привязаны к месту на клавиатуре, а не к букве: на русской или украинской раскладке работают те же кнопки (B — та, где «И»).</p>
+<p>Клавиши показаны латинскими буквами. На русской или украинской раскладке работает клавиша на том же месте (B — та, где «И»).</p>
 <p>Блок выбирается в палитре слева (есть поиск; там почти все блоки Minecraft до 1.21.1) или вводится вручную, напр. <code>minecraft:oak_stairs[facing=east]</code> или блок мода <code>create:andesite_casing</code>. <b>air</b> (воздух) — пустота: ставить или заливать им = удалять блоки.</p>
 
 <h4>Фигуры, эскизы, кривые (правая панель)</h4>
@@ -572,7 +658,7 @@ const GUIDE_RU = `
   <tr><td>H</td><td>скрыть / показать предпросмотр фигуры</td></tr>
   <tr><td>[ и ]</td><td>скрыть / показать левую и правую панель</td></tr>
   <tr><td>F1</td><td>это окно</td></tr>
-  <tr><td>Кнопка языка</td><td>українська / English / русский</td></tr>
+  <tr><td>Кнопка языка</td><td>українська / English / русский / Deutsch</td></tr>
 </table>
 <p class="note">Проект автоматически сохраняется в браузере. Для бэкапа — «Сохранить» (.json).</p>
 `;
@@ -632,13 +718,128 @@ ${repoLink()}
 <h4>Лицензия</h4>
 <p>Schematica License 1.0 (файл <code>LICENSE.md</code>). Пользоваться можно бесплатно в некоммерческих целях; то, что вы построили, — ваше. Хостить для других — бесплатно, без рекламы, со ссылкой на автора и оригинальный репозиторий. Форки — на той же лицензии, со ссылкой на оригинал. Коммерческое использование — только с согласия автора. Вклад (pull request) приветствуется, см. <code>CONTRIBUTING.md</code>.</p>`;
 
+const GUIDE_DE = `
+<h4>Kamera</h4>
+<table>
+  <tr><td>RMT + ziehen</td><td>Kamera drehen</td></tr>
+  <tr><td>MMT + ziehen</td><td>schwenken — der Punkt unter dem Mauszeiger folgt der Maus</td></tr>
+  <tr><td>Mausrad</td><td>zum Mauszeiger hin zoomen</td></tr>
+  <tr><td>Shift</td><td>zusammen mit Mausrad / MMT halten — dreimal schneller</td></tr>
+  <tr><td>F / „Alles“</td><td>das ganze Modell (oder die Auswahl) zeigen</td></tr>
+  <tr><td>Iso, Oben, Vorne, Seite</td><td>Standardansichten</td></tr>
+  <tr><td>V / „Laufen“</td><td>Laufen in der Ego-Sicht: WASD, Leertaste — springen, Shift — schleichen, zweimal W oder R — sprinten, F — fliegen, LMT/RMT — abbauen/setzen, Esc — beenden</td></tr>
+  <tr><td>E · 1–9 · Mausrad</td><td>im Laufmodus: Inventar (jeder Block in den aktiven Platz) und Wahl des Schnellleisten-Platzes</td></tr>
+</table>
+
+<h4>Werkzeuge (linke Leiste)</h4>
+<p>Die Werkzeuge sind gruppiert: <b>Blöcke</b>, <b>Auswahl</b>, <b>Zeichnen</b>, <b>Messen &amp; Position</b>. <b>Fahre über einen Knopf und warte kurz</b> — ein Tooltip zeigt ein Bild, die Bedienung und die Tasten des Werkzeugs. Der kleine Buchstabe in der Ecke des Knopfes ist seine Taste.</p>
+<table>
+  <tr><td>Blöcke</td><td><kbd class="k">B</kbd> setzen · <kbd class="k">E</kbd> abbauen · <kbd class="k">P</kbd> färben · <kbd class="k">I</kbd> Pipette · <kbd class="k">G</kbd> füllen</td></tr>
+  <tr><td>Auswahl</td><td><kbd class="k">S</kbd> auswählen · <kbd class="k">M</kbd> verschieben</td></tr>
+  <tr><td>Zeichnen</td><td><kbd class="k">L</kbd> Linie · <kbd class="k">K</kbd> Rechteck · <kbd class="k">C</kbd> Kreis · <kbd class="k">6</kbd> / <kbd class="k">8</kbd> Sechs- und Achteck · <kbd class="k">X</kbd> Kreuz · <kbd class="k">A</kbd> Pfeil</td></tr>
+  <tr><td>Messen &amp; Position</td><td><kbd class="k">U</kbd> Lineal · <kbd class="k">O</kbd> Formpunkt</td></tr>
+</table>
+<p>Die Tasten sind als lateinische Buchstaben angegeben; auf QWERTZ gilt der aufgedruckte Buchstabe (Strg+Z ist Rückgängig). Auf einer nicht-lateinischen Belegung (z. B. kyrillisch) funktioniert die Taste an derselben Stelle.</p>
+<p>Wähle einen Block in der Palette links (mit Suche; fast jeder Minecraft-Block bis 1.21.1) oder tippe eine ID, z. B. <code>minecraft:oak_stairs[facing=east]</code> oder einen Mod-Block wie <code>create:andesite_casing</code>. <b>air</b> ist Leere: Setzen oder Füllen damit entfernt Blöcke.</p>
+
+<h4>Formen, Skizzen, Kurven (rechte Leiste)</h4>
+<ol>
+  <li>Öffne den Reiter <b>3D-Formen</b>, <b>Skizze</b> oder <b>Kurven</b> und wähle eine Vorlage oder einen Typ.</li>
+  <li>Lege Position (kleinste Ecke) und Größen fest — <b>alles in Blöcken</b>. Die halbdurchsichtige blaue Vorschau zeigt das Ergebnis.</li>
+  <li>Die Position kommt per Klick („Position per Klick“ oder Werkzeug O), oder verschiebe die Vorschau mit den Pfeilen.</li>
+  <li><b>Operation</b>: Vereinigen / Abziehen / Ersetzen / Schnittmenge — wie in Fusion.</li>
+  <li><b>Füllung</b>: massiv oder eine Schale der Dicke t. „Schnitt“ behält eine Hälfte des Körpers (Kuppel, Schale, Bogen).</li>
+  <li>„Anwenden“ (Enter) setzt die Blöcke. „Anwenden und auswählen“ wählt die neue Form gleich zum Verschieben aus.</li>
+</ol>
+<p><b>Beispiel — Hangar mit elliptischer Decke:</b> Skizze → „Hangar: Halbellipse“ → Breite 41, Höhe 20, Länge 60 → Anwenden. Für ein Gerippe „Rippen alle N“ setzen. Tore: 3D-Formen → Quader, Operation „Abziehen“.</p>
+
+<h4>Formen verschieben</h4>
+<table>
+  <tr><td>←↑→↓</td><td>waagerecht relativ zur Kamera („hoch“ = von dir weg)</td></tr>
+  <tr><td>Bild↑ / Bild↓, Strg+↑↓</td><td>senkrecht (Y)</td></tr>
+  <tr><td>Shift + Pfeil</td><td>Schritt von 5 Blöcken</td></tr>
+  <tr><td>Ohne Auswahl</td><td>die Pfeile verschieben die Formvorschau</td></tr>
+</table>
+<p>Blöcke, über die die Auswahl fährt, gehen nicht verloren: Sie kommen zurück, sobald die Auswahl weiterzieht. Endgültig abgelegt wird die Auswahl, wenn du etwas anderes tust.</p>
+
+<h4>Manipulator (Pfeile und Ringe)</h4>
+<table>
+  <tr><td>W — Pfeile</td><td>einen Pfeil ziehen — Auswahl oder Form entlang der Achse verschieben, in Schritten von 1 Block</td></tr>
+  <tr><td>R — Ringe</td><td>einen Ring ziehen — um die Achse drehen: Auswahl in 90°-Schritten, 3D-Formen in 15°, Skizzen und Kurven in 90° (z. B. eine waagerechte Spirale)</td></tr>
+  <tr><td>T — Größengriffe</td><td>für einen Auswahlrahmen: einen Würfel auf einer Fläche ziehen — die Auswahl entlang dieser Achse vergrößern oder verkleinern</td></tr>
+  <tr><td>Q</td><td>Manipulator ausblenden (die Knöpfe sind auch oben links in der Szene)</td></tr>
+</table>
+
+<h4>Reiter „Füllen“</h4>
+<ul>
+  <li><b>Umschlossene Bereiche füllen</b> — füllt alles, was von Blöcken umgeben ist, pro Schicht (X / Y / Z) oder in 3D. „Geschlossener Boden“ — die Unterseite des Rahmens zählt als Wand (für Bögen auf dem Boden).</li>
+  <li><b>Muster</b> — gewichtete Blockmischung, Schachbrett, Streifen, Höhenverlauf, Verlauf mit Rauschen, Höhenkarte. Wenn aktiviert, nutzen es alle Werkzeuge und Formen. Unter <b>Meine Muster</b> lassen sich Einstellungen speichern und wieder laden.</li>
+  <li>Alles / nur die Oberfläche umfärben, eine Blockart durch eine andere ersetzen.</li>
+</ul>
+
+<h4>Texturpakete (Reiter „Ansicht“)</h4>
+<ul>
+  <li>Lade ein Ressourcenpaket <b>.zip</b> — Blöcke werden mit seinen Texturen gezeichnet.</li>
+  <li>Für Vanilla-Texturen lade den Minecraft-Client selbst: <code>.minecraft/versions/1.21.1/1.21.1.jar</code>; für Create — die Mod-<code>.jar</code> aus dem Ordner <code>mods</code>.</li>
+  <li>Texturen aus dem Paket, die nicht in der eingebauten Liste sind, erscheinen in der Palette als neue Blöcke zum Bauen.</li>
+  <li>Pakete werden im Browser gespeichert. Das Häkchen „Texturen anzeigen“ schaltet sie ein/aus.</li>
+</ul>
+
+<h4>Import aus Fusion und anderen Programmen</h4>
+<ul>
+  <li><b>STL / OBJ</b> (Fusion: Rechtsklick auf einen Körper → Save as Mesh) — Umwandlung in Blöcke, Maßstab in Blöcken.</li>
+  <li><b>DXF</b> (Fusion: Rechtsklick auf eine Skizze → Save as DXF) — Umrisse zu Blöcken, mit Extrusion.</li>
+  <li><b>.nbt / .schem / .litematic</b> — vorhandene Schematics.</li>
+</ul>
+
+<h4>Ins Spiel bringen (NeoForge 1.21.1 + Create)</h4>
+<ol>
+  <li><b>Create:</b> Export → <code>.nbt</code> → nach <code>.minecraft/schematics/</code>. Im Spiel: Schematic Table + leere Schematic → Datei wählen → platzieren → Schematicannon.</li>
+  <li><b>Ohne Mods:</b> dieselbe <code>.nbt</code> nach <code>saves/&lt;Welt&gt;/generated/minecraft/structures/name.nbt</code>, dann <code>/place template minecraft:name ~ ~ ~</code>.</li>
+  <li><b>WorldEdit:</b> <code>.schem</code> nach <code>config/worldedit/schematics/</code>, dann <code>//schem load name</code> und <code>//paste</code>.</li>
+  <li><b>Datenpaket:</b> <code>.mcfunction</code> baut ab der Position des Spielers.</li>
+</ol>
+
+<h4>Sonstiges</h4>
+<table>
+  <tr><td>Strg+Z / Strg+Y</td><td>rückgängig / wiederholen</td></tr>
+  <tr><td>Strg+C / X / V</td><td>kopieren / ausschneiden / unter dem Mauszeiger einfügen</td></tr>
+  <tr><td>Entf</td><td>Auswahl löschen</td></tr>
+  <tr><td>Esc</td><td>Vorschau ausblenden, danach Auswahl aufheben</td></tr>
+  <tr><td>H</td><td>Formvorschau aus-/einblenden</td></tr>
+  <tr><td>[ und ]</td><td>linke und rechte Leiste aus-/einblenden</td></tr>
+  <tr><td>F1</td><td>dieses Fenster</td></tr>
+  <tr><td>Sprachliste</td><td>українська / English / русский / Deutsch</td></tr>
+</table>
+<p class="note">Das Projekt wird automatisch im Browser gespeichert. Für eine Sicherung „Speichern“ (.json) nutzen.</p>
+`;
+
+const ABOUT_DE = () => `
+<h4>Schematica ${APP_VERSION}</h4>
+<p>Ein Online-CAD zum Entwerfen von Minecraft-Bauten in Blöcken: parametrische Formen, Skizzen und Kurven mit exakter Mathematik, Import aus Fusion, Export als Create- / WorldEdit-Schematics.</p>
+${repoLink()}
+<p>Dort gibt es den Quellcode, und Fehlerberichte und Ideen sind willkommen.</p>
+<div class="info">${icon('warning')}Das ganze Projekt — Code, Dokumentation und Konfiguration — wurde mit Hilfe künstlicher Intelligenz (Claude von Anthropic) nach den Vorgaben des Autors geschrieben.</div>
+<h4>Technik</h4>
+<p>Reines JavaScript (ES-Module, ohne Build-Schritt) und Three.js für 3D. Alles läuft im Browser — dein Modell und deine Texturpakete werden nirgendwohin hochgeladen.</p>
+<h4>Datenschutz und Sicherheit</h4>
+<ul>
+  <li><b>Alles bleibt lokal.</b> Kein Server, keine Konten, keine Werbung, keine Analyse. Modell, Texturpakete und Einstellungen bleiben in deinem Browser; geöffnete Dateien werden nirgendwohin gesendet.</li>
+  <li>Die Seite hat eine Sicherheitsrichtlinie (CSP): Code wird nur von der Seite selbst und aus der Bibliothek Three.js geladen, die der Browser per Hash prüft, und die Seite darf keine Daten irgendwohin senden.</li>
+  <li>Schematics und Pakete von anderen sind sicher zu öffnen: Blocknamen aus Dateien werden von allem bereinigt, was zu HTML oder Skript werden könnte, und Formeln akzeptieren nur Zahlen, Variablen und mathematische Funktionen.</li>
+  <li>Die Original-Minecraft-Texturen kommen aus deiner eigenen .jar und bleiben ebenfalls auf deinem Computer.</li>
+</ul>
+<h4>Lizenz</h4>
+<p>Schematica License 1.0 (siehe <code>LICENSE.md</code>). Kostenlos für nichtkommerzielle Zwecke; was du baust, gehört dir. Du darfst es für andere kostenlos und ohne Werbung hosten, mit Nennung des Autors und des Original-Repositorys. Forks stehen unter derselben Lizenz und verlinken das Original. Kommerzielle Nutzung braucht die Erlaubnis des Autors. Beiträge (Pull Requests) sind willkommen, siehe <code>CONTRIBUTING.md</code>.</p>`;
+
 function changesHtml() {
   const en = LANG === 'en';
   return CHANGELOG.map((e, i) => {
-    const [title, items] = e[LANG] || e.uk;
+    const [title, items] = e[LANG] || e.en || e.uk;
     return `<div class="ver-entry${i === 0 ? ' latest' : ''}"><h4>v${e.v}<small>${title}</small></h4><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
   }).join('') + (en
     ? `<p class="note">Full history — in the <a href="${REPO_URL}/commits" target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>`
+    : LANG === 'de' ? `<p class="note">Die ganze Geschichte — im <a href="${REPO_URL}/commits" target="_blank" rel="noopener noreferrer">GitHub-Repository</a>.</p>`
     : LANG === 'ru' ? `<p class="note">Полная история изменений — в <a href="${REPO_URL}/commits" target="_blank" rel="noopener noreferrer">репозитории на GitHub</a>.</p>`
     : `<p class="note">Повна історія змін — у <a href="${REPO_URL}/commits" target="_blank" rel="noopener noreferrer">репозиторії на GitHub</a>.</p>`);
 }
@@ -649,9 +850,10 @@ export function initInfo() {
   const en = LANG === 'en';
   document.getElementById('infoVer').textContent = 'v' + APP_VERSION;
   const ru = LANG === 'ru';
-  body.innerHTML = `<section data-sec="guide" class="help">${en ? GUIDE_EN : ru ? GUIDE_RU : GUIDE_UK}</section>
+  const de = LANG === 'de';
+  body.innerHTML = `<section data-sec="guide" class="help">${en ? GUIDE_EN : ru ? GUIDE_RU : de ? GUIDE_DE : GUIDE_UK}</section>
     <section data-sec="changes">${changesHtml()}</section>
-    <section data-sec="about">${en ? ABOUT_EN() : ru ? ABOUT_RU() : ABOUT_UK()}</section>`;
+    <section data-sec="about">${en ? ABOUT_EN() : ru ? ABOUT_RU() : de ? ABOUT_DE() : ABOUT_UK()}</section>`;
   const tabs = dlg.querySelectorAll('header button.tab');
   const show = sec => {
     tabs.forEach(b => b.classList.toggle('on', b.dataset.sec === sec));

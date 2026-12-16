@@ -3,7 +3,7 @@
 ![version](https://img.shields.io/badge/version-0.10.0-4fc3ff)
 ![license](https://img.shields.io/badge/license-Schematica%20License%201.0%20(noncommercial)-orange)
 ![no build](https://img.shields.io/badge/build-none%20(static%20HTML%2BJS)-brightgreen)
-![languages](https://img.shields.io/badge/UI-UA%20%C2%B7%20EN%20%C2%B7%20RU-blueviolet)
+![languages](https://img.shields.io/badge/UI-UA%20%C2%B7%20EN%20%C2%B7%20RU%20%C2%B7%20DE-blueviolet)
 
 **[Українська](#українська) · [English](#english)**
 
@@ -44,7 +44,7 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
   - Лінійний і круговий масиви, порожнина, стіни, каркас.
 - **Розумна заливка:** заливає простір, замкнений блоками будь-якої форми, пошарово або в 3D, з опцією «основа закрита». Є також інструмент-відро.
 - **Блоки:** майже всі блоки Minecraft до 1.21.1; ванільні текстури — з клієнта Minecraft (`.jar`). `air` — порожнеча (видаляє блоки).
-- **Мова інтерфейсу:** українська, English, русский.
+- **Мова інтерфейсу:** українська, English, русский, Deutsch. При першому відкритті береться мова браузера, інакше — англійська.
 - **Візерунки блоків:** випадковий мікс за вагами, шахівниця, смуги, градієнт по висоті. Працюють для всіх операцій. Можна перефарбувати все або тільки поверхню, чи замінити один тип блоку іншим.
 - **Імпорт:** STL / OBJ із Fusion 360 (вокселізація), DXF-ескізи, а також `.nbt`, `.schem` і `.litematic`.
 - **Експорт:** `.nbt` (Create / ванільна структура, DataVersion 3955 = 1.21.1), `.schem` (Sponge v3), `.mcfunction`, список матеріалів, PNG.
@@ -54,7 +54,7 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 |---|---|
 | Обертати / панорама / масштаб | ПКМ / СКМ / колесо (зум до курсора); Shift — швидше |
 | Прогулянка від першої особи | V або «Прогулянка»: WASD, пробіл, двічі W або R — біг, E — інвентар, 1–9 — хотбар, F — політ, Esc — вийти |
-| Мова | список мов у верхній панелі (UA / EN / RU) |
+| Мова | список мов у верхній панелі (UA / EN / RU / DE) |
 | Інструменти | B ставити · E ламати · P фарбувати · I піпетка · S виділення · M переміщення · G заливка · L лінія · K рамка · C коло · 6/8 шести-/восьмикутник · X хрестик · A стрілка · U лінійка · O точка фігури (B: затисніть і ведіть — малювати) |
 | Рух фігури / виділення | ←↑→↓ (відносно камери), PgUp/PgDn або Ctrl+↑↓ по Y, Shift — крок 5 |
 | Маніпулятор | W стрілки (рух) · R кільця (поворот) · T розмір виділення (тягніть кубики на гранях) · Q сховати |
@@ -63,7 +63,7 @@ Schematica — це онлайн-CAD для будівель у Minecraft, де 
 | Інше | Ctrl+Z/Y, Ctrl+C/X/V, Del, F — показати все, Enter — застосувати |
 | Довідка | F1 або кнопка «Інфо»: керівництво, лог версій, про проект |
 
-Гарячі клавіші прив'язані до фізичних клавіш, тому працюють і на українській розкладці. Наведіть на кнопку інструмента — побачите підказку з малюнком і клавішами. Лінійка: перший Esc завершує вимір, другий — прибирає його.
+Гарячі клавіші працюють і на українській розкладці (діє клавіша на місці латинської літери). Наведіть на кнопку інструмента — побачите підказку з малюнком і клавішами. Лінійка: перший Esc завершує вимір, другий — прибирає його.
 
 Робоча область — ±65 536 блоків по кожній осі; сітка під моделлю росте автоматично.
 
@@ -118,7 +118,7 @@ python -m http.server 8123
 | `js/main.js` | Інтерфейс |
 | `js/controls.js` | Камера (орбіта, панорама, зум) і прогулянка від першої особи |
 | `js/textures.js` | Текстур-паки: читання zip/jar, кеш у браузері |
-| `js/i18n.js`, `js/i18n-ru.js` | Англійський і російський переклад інтерфейсу |
+| `js/i18n.js`, `js/i18n-ru.js`, `js/i18n-de.js` | Англійський, російський і німецький переклад інтерфейсу, вибір мови |
 | `js/gizmo.js` | Маніпулятор руху й повороту |
 | `js/proctex.js` | Вбудовані намальовані текстури блоків |
 | `js/presets.js` | Готові будівлі для вкладки «Пресети» |
@@ -126,7 +126,7 @@ python -m http.server 8123
 | `js/draw2d.js` | Плоскі фігури: багатокутники, хрестик, стрілка |
 | `js/bridge.js` | Генератор мостів |
 | `js/icons.js` | Набір іконок інтерфейсу |
-| `js/toolhelp.js` | Підказки інструментів лівої панелі: малюнки, тексти (UA / EN / RU), групи |
+| `js/toolhelp.js` | Підказки інструментів лівої панелі: малюнки, тексти (UA / EN / RU / DE), групи |
 | `js/info.js` | Вікно «Інфо»: керівництво, **лог версій** (`CHANGELOG`), версія застосунку |
 | `docker/`, `docker-compose.yml` | Розгортання |
 
@@ -172,7 +172,7 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
   - Linear and circular patterns, hollow, walls, frame.
 - **Smart fill:** fills space enclosed by blocks of any shape, slice by slice or in 3D, with a "closed base" option. There is also a bucket tool.
 - **Blocks:** nearly every Minecraft block up to 1.21.1; vanilla textures come from the Minecraft client (`.jar`). `air` is emptiness (removes blocks).
-- **UI languages:** Ukrainian, English, Russian.
+- **UI languages:** Ukrainian, English, Russian, German. On the first visit the browser language is used, otherwise English.
 - **Block patterns:** weighted random mix, checkerboard, stripes, height gradient. They work for every operation. You can repaint everything or only the surface, or replace one block type with another.
 - **Import:** STL / OBJ from Fusion 360 (voxelized), DXF sketches, plus `.nbt`, `.schem` and `.litematic`.
 - **Export:** `.nbt` (Create / vanilla structure, DataVersion 3955 = 1.21.1), `.schem` (Sponge v3), `.mcfunction`, material list, PNG.
@@ -182,7 +182,7 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 |---|---|
 | Orbit / pan / zoom | RMB / MMB / wheel (zoom to cursor); Shift — faster |
 | First-person walk | V or “Walk”: WASD, Space, double-tap W or R — sprint, E — inventory, 1–9 — hotbar, F — fly, Esc — exit |
-| Language | language drop-down in the top bar (UA / EN / RU) |
+| Language | language drop-down in the top bar (UA / EN / RU / DE) |
 | Tools | B place · E erase · P paint · I pick · S select · M move · G fill · L line · K rectangle · C circle · 6/8 hexagon/octagon · X cross · A arrow · U ruler · O shape point (B: hold and drag to draw) |
 | Move figure / selection | ←↑→↓ (camera-relative), PgUp/PgDn or Ctrl+↑↓ for Y, Shift = 5 blocks |
 | Manipulator | W arrows (move) · R rings (rotate) · T selection size (drag the cubes on the faces) · Q hide |
@@ -191,7 +191,7 @@ The app is fully static (HTML + JavaScript, Three.js). There is no server, datab
 | Other | Ctrl+Z/Y, Ctrl+C/X/V, Del, F frame all, Enter apply |
 | Help | F1 or the “Info” button: user guide, changelog, about |
 
-Shortcuts are bound to physical keys, so they work on any keyboard layout. Hover a tool button to see a tooltip with a picture and its keys. Ruler: the first Esc finishes the measurement, the second removes it.
+Shortcuts work on any keyboard layout (on a Cyrillic one, the key in the place of the Latin letter). Hover a tool button to see a tooltip with a picture and its keys. Ruler: the first Esc finishes the measurement, the second removes it.
 
 The working area is ±65,536 blocks on each axis; the ground grid grows automatically.
 
@@ -246,7 +246,7 @@ Then open http://localhost:8123.
 | `js/main.js` | User interface |
 | `js/controls.js` | Camera (orbit, pan, zoom) and first-person walk |
 | `js/textures.js` | Texture packs: zip/jar reader, browser cache |
-| `js/i18n.js`, `js/i18n-ru.js` | English and Russian UI translation |
+| `js/i18n.js`, `js/i18n-ru.js`, `js/i18n-de.js` | English, Russian and German UI translation, language choice |
 | `js/gizmo.js` | Move / rotate manipulator |
 | `js/proctex.js` | Built-in drawn block textures |
 | `js/presets.js` | Ready-made builds for the Presets tab |
@@ -254,7 +254,7 @@ Then open http://localhost:8123.
 | `js/draw2d.js` | Flat shapes: polygons, cross, arrow |
 | `js/bridge.js` | Bridge generator |
 | `js/icons.js` | UI icon set |
-| `js/toolhelp.js` | Left-panel tool tooltips: pictures, texts (UA / EN / RU), groups |
+| `js/toolhelp.js` | Left-panel tool tooltips: pictures, texts (UA / EN / RU / DE), groups |
 | `js/info.js` | Info dialog: user guide, **changelog** (`CHANGELOG`), app version |
 | `docker/`, `docker-compose.yml` | Deployment |
 

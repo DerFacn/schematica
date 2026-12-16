@@ -84,98 +84,114 @@ export const TOOL_HELP = {
     uk: { name: 'Ставити', desc: 'Ставить поточний блок на грань під курсором або на сітку.', tips: ['Затисніть і ведіть — блоки малюються в площині першого блоку (одна дія для «Скасувати»).', 'Двері ставляться 1×2, ліжко 2×1; сходи й двері дивляться туди, куди ви; печі й скрині — фасадом до вас; факел на стіні стає настінним.'], keys: [['B', 'вибрати'], ['ЛКМ', 'поставити'], ['ЛКМ + тягнути', 'малювати']] },
     en: { name: 'Place', desc: 'Places the current block on the face under the cursor or on the grid.', tips: ['Hold and drag to draw blocks in the plane of the first one (one undo step).', 'Doors take 1×2, beds 2×1; stairs and doors face where you look, furnaces and chests face you, a torch on a wall becomes a wall torch.'], keys: [['B', 'select'], ['LMB', 'place'], ['LMB + drag', 'draw']] },
     ru: { name: 'Ставить', desc: 'Ставит текущий блок на грань под курсором или на сетку.', tips: ['Зажмите и ведите — блоки рисуются в плоскости первого блока (одно действие для «Отменить»).', 'Двери ставятся 1×2, кровать 2×1; ступеньки и двери смотрят туда, куда вы; печи и сундуки — фасадом к вам; факел на стене становится настенным.'], keys: [['B', 'выбрать'], ['ЛКМ', 'поставить'], ['ЛКМ + тянуть', 'рисовать']] },
+    de: { name: 'Setzen', desc: 'Setzt den aktuellen Block auf die Fläche unter dem Mauszeiger oder auf das Raster.', tips: ['Gedrückt halten und ziehen — Blöcke werden in der Ebene des ersten gezeichnet (ein Rückgängig-Schritt).', 'Türen werden 1×2 gesetzt, Betten 2×1; Treppen und Türen schauen in deine Blickrichtung, Öfen und Truhen zu dir, eine Fackel an der Wand wird zur Wandfackel.'], keys: [['B', 'wählen'], ['LMT', 'setzen'], ['LMT + ziehen', 'zeichnen']] },
   },
   erase: {
     uk: { name: 'Ламати', desc: 'Видаляє блоки під курсором. Можна протягувати.', tips: ['Розмір пензля 1 / 3 / 5 / 9 — під інструментами.', 'Половинки дверей і ліжок видаляються разом.'], keys: [['E', 'вибрати'], ['ЛКМ + тягнути', 'ламати']] },
     en: { name: 'Erase', desc: 'Removes blocks under the cursor. You can drag.', tips: ['Brush size 1 / 3 / 5 / 9 — under the tools.', 'Both halves of doors and beds go together.'], keys: [['E', 'select'], ['LMB + drag', 'erase']] },
     ru: { name: 'Ломать', desc: 'Удаляет блоки под курсором. Можно протягивать.', tips: ['Размер кисти 1 / 3 / 5 / 9 — под инструментами.', 'Половинки дверей и кроватей удаляются вместе.'], keys: [['E', 'выбрать'], ['ЛКМ + тянуть', 'ломать']] },
+    de: { name: 'Abbauen', desc: 'Entfernt Blöcke unter dem Mauszeiger. Ziehen geht auch.', tips: ['Pinselgröße 1 / 3 / 5 / 9 — unter den Werkzeugen.', 'Beide Hälften von Türen und Betten verschwinden zusammen.'], keys: [['E', 'wählen'], ['LMT + ziehen', 'abbauen']] },
   },
   paint: {
     uk: { name: 'Фарбувати', desc: 'Замінює блоки на поточний (або візерунок), не додаючи нових.', tips: ['<b>Пензель</b> 1 / 3 / 5 / 9 — протягуйте.', '<b>Грань</b> — уся видима поверхня того ж блоку в цій площині.', '<b>Фігура</b> — усі з\'єднані блоки того ж типу.'], keys: [['P', 'вибрати'], ['ЛКМ', 'фарбувати']] },
     en: { name: 'Paint', desc: 'Replaces blocks with the current one (or the pattern) without adding new ones.', tips: ['<b>Brush</b> 1 / 3 / 5 / 9 — drag.', '<b>Face</b> — the whole visible surface of the same block in that plane.', '<b>Shape</b> — all connected blocks of the same type.'], keys: [['P', 'select'], ['LMB', 'paint']] },
     ru: { name: 'Красить', desc: 'Заменяет блоки на текущий (или узор), не добавляя новых.', tips: ['<b>Кисть</b> 1 / 3 / 5 / 9 — протягивайте.', '<b>Грань</b> — вся видимая поверхность того же блока в этой плоскости.', '<b>Фигура</b> — все соединённые блоки того же типа.'], keys: [['P', 'выбрать'], ['ЛКМ', 'красить']] },
+    de: { name: 'Färben', desc: 'Ersetzt Blöcke durch den aktuellen (oder das Muster), ohne neue hinzuzufügen.', tips: ['<b>Pinsel</b> 1 / 3 / 5 / 9 — ziehen.', '<b>Fläche</b> — die ganze sichtbare Fläche desselben Blocks in dieser Ebene.', '<b>Form</b> — alle verbundenen Blöcke derselben Art.'], keys: [['P', 'wählen'], ['LMT', 'färben']] },
   },
   pick: {
     uk: { name: 'Піпетка', desc: 'Клік по блоку в сцені — він стає поточним.', tips: ['Зручно, щоб продовжити будувати тим самим блоком або скопіювати його id для заміни.'], keys: [['I', 'вибрати'], ['ЛКМ', 'взяти блок']] },
     en: { name: 'Pick', desc: 'Click a block in the scene to make it the current one.', tips: ['Handy to keep building with the same block or to copy its id for Replace.'], keys: [['I', 'select'], ['LMB', 'take block']] },
     ru: { name: 'Пипетка', desc: 'Клик по блоку в сцене — он становится текущим.', tips: ['Удобно, чтобы продолжить строить тем же блоком или скопировать его id для замены.'], keys: [['I', 'выбрать'], ['ЛКМ', 'взять блок']] },
+    de: { name: 'Pipette', desc: 'Klick auf einen Block in der Szene macht ihn zum aktuellen.', tips: ['Praktisch, um mit demselben Block weiterzubauen oder seine ID zum Ersetzen zu kopieren.'], keys: [['I', 'wählen'], ['LMT', 'Block nehmen']] },
   },
   fill: {
     uk: { name: 'Заливка', desc: 'Клік у порожнє місце всередині контуру — заливає простір, замкнений блоками будь-якої форми.', tips: ['Режим «Авто» заливає горизонтальний шар у місці кліку (навіть крізь дірку). Площина — у вкладці «Заповнення».', 'Shift+клік по блоку — перефарбувати зв\'язну область.'], keys: [['G', 'вибрати'], ['ЛКМ', 'залити'], ['Shift + ЛКМ', 'перефарбувати']] },
     en: { name: 'Fill', desc: 'Click an empty spot inside an outline — fills the space enclosed by blocks of any shape.', tips: ['"Auto" fills the horizontal layer where you click (even through a hole). The plane is set in the Fill tab.', 'Shift+click a block — repaint the connected area.'], keys: [['G', 'select'], ['LMB', 'fill'], ['Shift + LMB', 'repaint']] },
     ru: { name: 'Заливка', desc: 'Клик в пустое место внутри контура — заливает пространство, замкнутое блоками любой формы.', tips: ['Режим «Авто» заливает горизонтальный слой в месте клика (даже сквозь дыру). Плоскость — во вкладке «Заполнение».', 'Shift+клик по блоку — перекрасить связную область.'], keys: [['G', 'выбрать'], ['ЛКМ', 'залить'], ['Shift + ЛКМ', 'перекрасить']] },
+    de: { name: 'Füllen', desc: 'Klick auf eine leere Stelle in einem Umriss — füllt den von Blöcken umschlossenen Raum, in jeder Form.', tips: ['„Auto“ füllt die waagerechte Schicht an der Klickstelle (auch durch ein Loch). Die Ebene steht im Reiter „Füllen“.', 'Shift+Klick auf einen Block — den verbundenen Bereich umfärben.'], keys: [['G', 'wählen'], ['LMT', 'füllen'], ['Shift + LMT', 'umfärben']] },
   },
   select: {
     uk: { name: 'Виділення', desc: 'Два кліки — два протилежні кути рамки.', tips: ['Ctrl+кліки — додати ще одну область; операції працюють з усіма.', 'Маніпулятор: W — рухати, R — повертати, <b>T — тягнути грані й міняти розмір рамки</b>.', 'Операції з виділенням — у вкладці «Виділення».'], keys: [['S', 'вибрати'], ['Ctrl + ЛКМ', 'додати область'], ['T', 'розмір'], ['Esc', 'скинути']] },
     en: { name: 'Select', desc: 'Two clicks — two opposite corners of the box.', tips: ['Ctrl+clicks add another area; operations act on all of them.', 'Manipulator: W moves, R turns, <b>T drags the faces to resize the box</b>.', 'Selection operations are in the Selection tab.'], keys: [['S', 'select'], ['Ctrl + LMB', 'add area'], ['T', 'resize'], ['Esc', 'clear']] },
     ru: { name: 'Выделение', desc: 'Два клика — два противоположных угла рамки.', tips: ['Ctrl+клики — добавить ещё одну область; операции работают со всеми.', 'Манипулятор: W — двигать, R — поворачивать, <b>T — тянуть грани и менять размер рамки</b>.', 'Операции с выделением — во вкладке «Выделение».'], keys: [['S', 'выбрать'], ['Ctrl + ЛКМ', 'добавить область'], ['T', 'размер'], ['Esc', 'сбросить']] },
+    de: { name: 'Auswahl', desc: 'Zwei Klicks — zwei gegenüberliegende Ecken des Rahmens.', tips: ['Strg+Klicks fügen einen weiteren Bereich hinzu; Operationen wirken auf alle.', 'Manipulator: W verschiebt, R dreht, <b>T zieht die Flächen und ändert die Größe des Rahmens</b>.', 'Operationen mit der Auswahl — im Reiter „Auswahl“.'], keys: [['S', 'wählen'], ['Strg + LMT', 'Bereich hinzufügen'], ['T', 'Größe'], ['Esc', 'aufheben']] },
   },
   move: {
     uk: { name: 'Переміщення', desc: 'Клік по блоку виділяє всю з\'єднану фігуру — далі її можна рухати.', tips: ['Shift або Ctrl — додати ще фігуру, Alt — лише блоки того ж типу.', 'Стрілки ←↑→↓ і PgUp / PgDn рухають (Shift — по 5), або тягніть стрілки маніпулятора.', 'Блоки, над якими проїжджає фігура, не губляться.'], keys: [['M', 'вибрати'], ['←↑→↓', 'рух'], ['PgUp / PgDn', 'вгору / вниз'], ['Del', 'видалити']] },
     en: { name: 'Move', desc: 'Click a block to select the whole connected shape, then move it.', tips: ['Shift or Ctrl adds another shape, Alt takes only blocks of the same type.', 'Arrow keys and PgUp / PgDn move it (Shift — by 5), or drag the manipulator arrows.', 'Blocks the shape passes over are not lost.'], keys: [['M', 'select'], ['←↑→↓', 'move'], ['PgUp / PgDn', 'up / down'], ['Del', 'delete']] },
     ru: { name: 'Перемещение', desc: 'Клик по блоку выделяет всю связную фигуру — дальше её можно двигать.', tips: ['Shift или Ctrl — добавить ещё фигуру, Alt — только блоки того же типа.', 'Стрелки ←↑→↓ и PgUp / PgDn двигают (Shift — по 5), или тяните стрелки манипулятора.', 'Блоки, над которыми проезжает фигура, не теряются.'], keys: [['M', 'выбрать'], ['←↑→↓', 'движение'], ['PgUp / PgDn', 'вверх / вниз'], ['Del', 'удалить']] },
+    de: { name: 'Verschieben', desc: 'Klick auf einen Block wählt die ganze verbundene Form aus — dann lässt sie sich verschieben.', tips: ['Shift oder Strg fügt eine weitere Form hinzu, Alt nimmt nur Blöcke derselben Art.', 'Pfeiltasten und Bild↑ / Bild↓ verschieben (Shift — um 5), oder ziehe die Pfeile des Manipulators.', 'Blöcke, über die die Form fährt, gehen nicht verloren.'], keys: [['M', 'wählen'], ['←↑→↓', 'verschieben'], ['Bild↑ / Bild↓', 'hoch / runter'], ['Entf', 'löschen']] },
   },
   line: {
     uk: { name: 'Лінія', desc: 'Клік — початок, наступний клік — кінець лінії з блоків.', tips: ['Кожен наступний клік продовжує ламану від останньої точки.', 'Esc або інший інструмент — завершити.'], keys: [['L', 'вибрати'], ['Esc', 'завершити']] },
     en: { name: 'Line', desc: 'Click the start, click again for the end of a line of blocks.', tips: ['Every next click continues the polyline from the last point.', 'Esc or another tool finishes it.'], keys: [['L', 'select'], ['Esc', 'finish']] },
     ru: { name: 'Линия', desc: 'Клик — начало, следующий клик — конец линии из блоков.', tips: ['Каждый следующий клик продолжает ломаную от последней точки.', 'Esc или другой инструмент — завершить.'], keys: [['L', 'выбрать'], ['Esc', 'завершить']] },
+    de: { name: 'Linie', desc: 'Klick — Anfang, nächster Klick — Ende einer Linie aus Blöcken.', tips: ['Jeder weitere Klick setzt den Linienzug ab dem letzten Punkt fort.', 'Esc oder ein anderes Werkzeug beendet ihn.'], keys: [['L', 'wählen'], ['Esc', 'beenden']] },
   },
   rect: {
     uk: { name: 'Рамка', desc: 'Клік — перший кут, другий клік — протилежний кут.', tips: ['Малюється в площині грані, по якій клікнули: на підлозі чи на стіні.', '<b>Контур</b> або <b>Заповнена</b> — під інструментами.'], keys: [['K', 'вибрати'], ['Esc', 'скасувати']] },
     en: { name: 'Rectangle', desc: 'Click the first corner, then the opposite corner.', tips: ['Drawn in the plane of the clicked face: on the floor or on a wall.', '<b>Outline</b> or <b>Filled</b> — under the tools.'], keys: [['K', 'select'], ['Esc', 'cancel']] },
     ru: { name: 'Рамка', desc: 'Клик — первый угол, второй клик — противоположный угол.', tips: ['Рисуется в плоскости грани, по которой кликнули: на полу или на стене.', '<b>Контур</b> или <b>Заполненная</b> — под инструментами.'], keys: [['K', 'выбрать'], ['Esc', 'отменить']] },
+    de: { name: 'Rechteck', desc: 'Klick — erste Ecke, zweiter Klick — gegenüberliegende Ecke.', tips: ['Wird in der Ebene der angeklickten Fläche gezeichnet: auf dem Boden oder an einer Wand.', '<b>Umriss</b> oder <b>Gefüllt</b> — unter den Werkzeugen.'], keys: [['K', 'wählen'], ['Esc', 'abbrechen']] },
   },
   circle: {
     uk: { name: 'Коло', desc: 'Клік — центр, другий клік — радіус.', tips: ['Площина — грань, по якій клікнули.', '<b>Контур</b> або <b>Заповнене</b> — під інструментами.'], keys: [['C', 'вибрати'], ['Esc', 'скасувати']] },
     en: { name: 'Circle', desc: 'Click the centre, then click for the radius.', tips: ['The plane is the clicked face.', '<b>Outline</b> or <b>Filled</b> — under the tools.'], keys: [['C', 'select'], ['Esc', 'cancel']] },
     ru: { name: 'Круг', desc: 'Клик — центр, второй клик — радиус.', tips: ['Плоскость — грань, по которой кликнули.', '<b>Контур</b> или <b>Заполненный</b> — под инструментами.'], keys: [['C', 'выбрать'], ['Esc', 'отменить']] },
+    de: { name: 'Kreis', desc: 'Klick — Mitte, zweiter Klick — Radius.', tips: ['Die Ebene ist die angeklickte Fläche.', '<b>Umriss</b> oder <b>Gefüllt</b> — unter den Werkzeugen.'], keys: [['C', 'wählen'], ['Esc', 'abbrechen']] },
   },
   hex: {
     uk: { name: 'Шестикутник', desc: 'Клік — центр, другий клік — радіус.', tips: ['Контур або заповнений — під інструментами.'], keys: [['6', 'вибрати'], ['Esc', 'скасувати']] },
     en: { name: 'Hexagon', desc: 'Click the centre, then click for the radius.', tips: ['Outline or filled — under the tools.'], keys: [['6', 'select'], ['Esc', 'cancel']] },
     ru: { name: 'Шестиугольник', desc: 'Клик — центр, второй клик — радиус.', tips: ['Контур или заполненный — под инструментами.'], keys: [['6', 'выбрать'], ['Esc', 'отменить']] },
+    de: { name: 'Sechseck', desc: 'Klick — Mitte, zweiter Klick — Radius.', tips: ['Umriss oder gefüllt — unter den Werkzeugen.'], keys: [['6', 'wählen'], ['Esc', 'abbrechen']] },
   },
   oct: {
     uk: { name: 'Восьмикутник', desc: 'Клік — центр, другий клік — радіус.', tips: ['Зручно для веж і колон. Контур або заповнений — під інструментами.'], keys: [['8', 'вибрати'], ['Esc', 'скасувати']] },
     en: { name: 'Octagon', desc: 'Click the centre, then click for the radius.', tips: ['Good for towers and columns. Outline or filled — under the tools.'], keys: [['8', 'select'], ['Esc', 'cancel']] },
     ru: { name: 'Восьмиугольник', desc: 'Клик — центр, второй клик — радиус.', tips: ['Удобно для башен и колонн. Контур или заполненный — под инструментами.'], keys: [['8', 'выбрать'], ['Esc', 'отменить']] },
+    de: { name: 'Achteck', desc: 'Klick — Mitte, zweiter Klick — Radius.', tips: ['Gut für Türme und Säulen. Umriss oder gefüllt — unter den Werkzeugen.'], keys: [['8', 'wählen'], ['Esc', 'abbrechen']] },
   },
   cross: {
     uk: { name: 'Хрестик', desc: 'Клік — перший кут, другий клік — протилежний кут.', tips: ['Вид ✕ (діагоналі) або ✚ (прямий) і товщина 1–5 — під інструментами.'], keys: [['X', 'вибрати'], ['Esc', 'скасувати']] },
     en: { name: 'Cross', desc: 'Click the first corner, then the opposite corner.', tips: ['Style ✕ (diagonals) or ✚ (straight) and thickness 1–5 — under the tools.'], keys: [['X', 'select'], ['Esc', 'cancel']] },
     ru: { name: 'Крестик', desc: 'Клик — первый угол, второй клик — противоположный угол.', tips: ['Вид ✕ (диагонали) или ✚ (прямой) и толщина 1–5 — под инструментами.'], keys: [['X', 'выбрать'], ['Esc', 'отменить']] },
+    de: { name: 'Kreuz', desc: 'Klick — erste Ecke, zweiter Klick — gegenüberliegende Ecke.', tips: ['Art ✕ (diagonal) oder ✚ (gerade) und Dicke 1–5 — unter den Werkzeugen.'], keys: [['X', 'wählen'], ['Esc', 'abbrechen']] },
   },
   arrow: {
     uk: { name: 'Стрілка', desc: 'Клік — початок, другий клік — вістря.', tips: ['Товщина 1–5 — під інструментами. Зручно для вказівників на дорогах.'], keys: [['A', 'вибрати'], ['Esc', 'скасувати']] },
     en: { name: 'Arrow', desc: 'Click the start, then the tip.', tips: ['Thickness 1–5 — under the tools. Handy for signs on roads.'], keys: [['A', 'select'], ['Esc', 'cancel']] },
     ru: { name: 'Стрелка', desc: 'Клик — начало, второй клик — остриё.', tips: ['Толщина 1–5 — под инструментами. Удобно для указателей на дорогах.'], keys: [['A', 'выбрать'], ['Esc', 'отменить']] },
+    de: { name: 'Pfeil', desc: 'Klick — Anfang, zweiter Klick — Spitze.', tips: ['Dicke 1–5 — unter den Werkzeugen. Praktisch für Wegweiser auf Straßen.'], keys: [['A', 'wählen'], ['Esc', 'abbrechen']] },
   },
   ruler: {
     uk: { name: 'Лінійка', desc: 'Кліками ставте скільки завгодно точок: видно довжину кожного відрізка, суму й відстані між точками.', tips: ['Наведіть на відрізок — з\'являться середина й чверті з координатами.', 'Перший Esc завершує вимір (лінія до курсора зникає, вимір лишається), другий — прибирає його. Клік після завершення починає новий вимір.'], keys: [['U', 'вибрати'], ['Backspace', 'прибрати точку'], ['Esc', 'завершити'], ['Esc ×2', 'очистити']] },
     en: { name: 'Ruler', desc: 'Click any number of points: you see each segment\'s length, the total and the distances between points.', tips: ['Hover a segment to see its middle and quarters with coordinates.', 'The first Esc finishes the measurement (the line to the cursor goes, the measurement stays), the second removes it. A click after that starts a new one.'], keys: [['U', 'select'], ['Backspace', 'remove point'], ['Esc', 'finish'], ['Esc ×2', 'clear']] },
     ru: { name: 'Линейка', desc: 'Кликами ставьте сколько угодно точек: видна длина каждого отрезка, сумма и расстояния между точками.', tips: ['Наведите на отрезок — появятся середина и четверти с координатами.', 'Первый Esc завершает замер (линия к курсору исчезает, замер остаётся), второй — убирает его. Клик после завершения начинает новый замер.'], keys: [['U', 'выбрать'], ['Backspace', 'убрать точку'], ['Esc', 'завершить'], ['Esc ×2', 'очистить']] },
+    de: { name: 'Lineal', desc: 'Klicke beliebig viele Punkte: Du siehst die Länge jeder Strecke, die Summe und die Abstände zwischen den Punkten.', tips: ['Fahre über eine Strecke — Mitte und Viertel erscheinen mit Koordinaten.', 'Das erste Esc beendet die Messung (die Linie zum Mauszeiger verschwindet, die Messung bleibt), das zweite entfernt sie. Ein Klick danach beginnt eine neue.'], keys: [['U', 'wählen'], ['Rücktaste', 'Punkt entfernen'], ['Esc', 'beenden'], ['Esc ×2', 'leeren']] },
   },
   point: {
     uk: { name: 'Точка фігури', desc: 'Клік у сцені записує позицію (мінімальний кут) в активну фігуру, ескіз, криву чи імпорт.', tips: ['Для мосту кожен клік додає точку, доки не виберете інший інструмент.'], keys: [['O', 'вибрати'], ['ЛКМ', 'поставити позицію']] },
     en: { name: 'Shape point', desc: 'A click in the scene sets the position (min corner) of the active shape, sketch, curve or import.', tips: ['For a bridge every click adds a point until you pick another tool.'], keys: [['O', 'select'], ['LMB', 'set position']] },
     ru: { name: 'Точка фигуры', desc: 'Клик в сцене записывает позицию (минимальный угол) в активную фигуру, эскиз, кривую или импорт.', tips: ['Для моста каждый клик добавляет точку, пока не выберете другой инструмент.'], keys: [['O', 'выбрать'], ['ЛКМ', 'поставить позицию']] },
+    de: { name: 'Formpunkt', desc: 'Ein Klick in die Szene setzt die Position (kleinste Ecke) der aktiven Form, Skizze, Kurve oder des Imports.', tips: ['Bei einer Brücke fügt jeder Klick einen Punkt hinzu, bis du ein anderes Werkzeug wählst.'], keys: [['O', 'wählen'], ['LMT', 'Position setzen']] },
   },
 };
 
 /** groups of the left panel, in order */
 export const TOOL_GROUPS = [
-  { uk: 'Блоки', en: 'Blocks', ru: 'Блоки', tools: ['place', 'erase', 'paint', 'pick', 'fill'] },
-  { uk: 'Виділення', en: 'Selection', ru: 'Выделение', tools: ['select', 'move'] },
-  { uk: 'Малювання', en: 'Drawing', ru: 'Рисование', tools: ['line', 'rect', 'circle', 'hex', 'oct', 'cross', 'arrow'] },
-  { uk: 'Вимір і позиція', en: 'Measure & position', ru: 'Замер и позиция', tools: ['ruler', 'point'] },
+  { uk: 'Блоки', en: 'Blocks', ru: 'Блоки', de: 'Blöcke', tools: ['place', 'erase', 'paint', 'pick', 'fill'] },
+  { uk: 'Виділення', en: 'Selection', ru: 'Выделение', de: 'Auswahl', tools: ['select', 'move'] },
+  { uk: 'Малювання', en: 'Drawing', ru: 'Рисование', de: 'Zeichnen', tools: ['line', 'rect', 'circle', 'hex', 'oct', 'cross', 'arrow'] },
+  { uk: 'Вимір і позиція', en: 'Measure & position', ru: 'Замер и позиция', de: 'Messen & Position', tools: ['ruler', 'point'] },
 ];
-export const groupName = g => g[LANG] || g.uk;
-export const toolText = id => TOOL_HELP[id]?.[LANG] || TOOL_HELP[id]?.uk;
+export const groupName = g => g[LANG] || g.en || g.uk;
+export const toolText = id => TOOL_HELP[id]?.[LANG] || TOOL_HELP[id]?.en || TOOL_HELP[id]?.uk;
 
 /** the tooltip body for a tool (HTML; all text is ours, not user input) */
 export function toolTipHtml(id) {
   const t = toolText(id); if (!t) return '';
-  const head = LANG === 'en' ? 'Keys' : LANG === 'ru' ? 'Клавиши' : 'Клавіші';
+  const head = LANG === 'en' ? 'Keys' : LANG === 'ru' ? 'Клавиши' : LANG === 'de' ? 'Tasten' : 'Клавіші';
   const kb = k => k.split(' + ').map(p => `<kbd>${p}</kbd>`).join('<i>+</i>');
   return `<div class="tip-head"><b>${t.name}</b><kbd class="tip-key">${t.keys[0][0]}</kbd></div>
     ${toolArt(id)}

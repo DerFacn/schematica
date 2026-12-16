@@ -20,22 +20,26 @@ no server, no npm**. File map: see the "Структура / Project layout" tab
 - Run: `python -m http.server 8123` (the `schematica` entry in `.claude/launch.json`), open http://localhost:8123.
 - Syntax check without a browser: `node --check js/<file>.js`.
 - `window.schematica` exposes `{ grid, view, state, S, O, packs, setSel, moveSel, turnSel, undo, redo }` for tests.
-- Check other languages with `localStorage.setItem('schematica.lang', 'en' | 'ru')` + reload; set back to `uk`.
+- Check other languages with `localStorage.setItem('schematica.lang', 'en' | 'ru' | 'de')` + reload. Without that
+  key the language comes from the browser (`navigator.languages`: uk / en / ru / de), otherwise English — so to
+  test auto-detection remove the key; when done set it back to `uk` (the author's choice).
 - After testing in the browser pane, remove test data: `schematica.autosave`, `schematica.patterns`,
   `schematica.patternRecent` (all app storage keys start with `schematica.`).
 
 ## Conventions
 
-- **UI text is written in Ukrainian in the code.** English / Russian come from dictionaries keyed by the Ukrainian
-  text: `EN` in `js/i18n.js`, `RU` in `js/i18n-ru.js`. A MutationObserver translates every text node, `title` and
-  `placeholder`. So every new visible string needs an entry in **both** dictionaries; messages with variables
-  need a regex in `EN_PATTERNS` / `RU_PATTERNS`. Blocks that carry their own three-language text
-  (`js/info.js`, `js/toolhelp.js`) are skipped by the translator (`#infoBody`, `[data-notr]`).
-- **Release:** bump `APP_VERSION` in `js/info.js`, add a `CHANGELOG` entry at the top with `uk`, `en`, `ru`, and
+- **UI text is written in Ukrainian in the code.** English / Russian / German come from dictionaries: `EN` in
+  `js/i18n.js` and `RU` in `js/i18n-ru.js` are keyed by the Ukrainian text; `DE_BY_EN` in `js/i18n-de.js` is keyed
+  by the **English** text (missing → English). A MutationObserver translates every text node, `title` and
+  `placeholder`. So every new visible string needs an entry in **all three** dictionaries; messages with variables
+  need a regex in `EN_PATTERNS` / `RU_PATTERNS` / `DE_PATTERNS`. Blocks that carry their own per-language text
+  (`js/info.js`, `js/toolhelp.js`: `uk`, `en`, `ru`, `de`) are skipped by the translator (`#infoBody`, `[data-notr]`).
+- **Release:** bump `APP_VERSION` in `js/info.js`, add a `CHANGELOG` entry at the top with `uk`, `en`, `ru`, `de`, and
   update the version badge in README.md. Update the README feature list / controls table and the guide in
-  `js/info.js` (all three languages) when behaviour changes.
-- **Keys:** use `keyOf(e)` in `js/main.js` — keys are bound to the physical key (`e.code`), so B works on a
-  Cyrillic layout too. Show keys as Latin letters.
+  `js/info.js` (all four languages) when behaviour changes.
+- **Keys:** use `keyOf(e)` in `js/main.js` — a Latin `e.key` wins (so QWERTZ / AZERTY keep their letters), else
+  the physical key (`e.code`), so B works on a Cyrillic layout too; digits always from `e.code`. Show keys as
+  Latin letters.
 - **Tools:** a tool is an entry in `TOOLS` (main.js: id, Ukrainian name, key), a group in `TOOL_GROUPS`, texts in
   `TOOL_HELP` and a picture in `ART` (`js/toolhelp.js`), and an icon in `js/icons.js`. The left panel shows icons
   only; the name, a picture, the description and the keys are in the rich tooltip.
